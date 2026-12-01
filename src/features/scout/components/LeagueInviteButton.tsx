@@ -1,38 +1,135 @@
-import { Link2 } from "lucide-react"
+import { useId, useState } from "react"
+
+import { Check, Copy, Link2, Share } from "lucide-react"
 import { toast } from "sonner"
 
 import { localizedUrl } from "@/helpers/localized-url"
 
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from "@/components/ui/dialog"
+import { Field, FieldLabel } from "@/components/ui/field"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput
+} from "@/components/ui/input-group"
+import { Textarea } from "@/components/ui/textarea"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
+const COPIED_MS = 2000
+
 type LeagueInviteButtonProps = { code: string; name: string }
 
-/** Shares the league's link: the system share sheet on phones, the clipboard elsewhere. */
+/** Opens a dialog with the league's invite link and a ready message to send with it. */
 export function LeagueInviteButton({ code, name }: LeagueInviteButtonProps) {
-  const invite = () => {
-    const url = localizedUrl(`/league/${code}`, getLocale())
-    const text = m.league_invite_text({ name })
-    if (typeof navigator.share === "function") {
-      navigator.share({ text, url }).catch((error: unknown) => {
-        // Closing the share sheet rejects too; only a real failure is worth a message.
-        if (!(error instanceof DOMException && error.name === "AbortError")) {
-          toast.error(m.league_invite_failed())
-        }
-      })
-      return
-    }
-    navigator.clipboard
-      .writeText(`${text} ${url}`)
-      .then(() => toast.success(m.league_invite_copied()))
-      .catch(() => toast.error(m.league_invite_failed()))
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button size="sm" />}>
+        <Link2 aria-hidden />
+        {m.league_invite()}
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{m.league_invite()}</DialogTitle>
+          <DialogDescription>{m.league_invite_hint({ name })}</DialogDescription>
+        </DialogHeader>
+        <InviteForm code={code} name={name} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** The dialog's body; mounted only while the dialog is open, so it can read browser APIs. */
+function InviteForm({ code, name }: LeagueInviteButtonProps) {
+  const url = localizedUrl(`/league/${code}`, getLocale())
+  const [message, setMessage] = useState<string>(() => m.league_invite_message({ name, url }))
+  const linkId = useId()
+  const messageId = useId()
+  const link = useCopy(m.league_invite_copied)
+  const text = useCopy(m.league_invite_message_copied)
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function"
+
+  const share = () => {
+    navigator.share({ text: message }).catch((error: unknown) => {
+      // Closing the share sheet rejects too; only a real failure is worth a message.
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        toast.error(m.league_invite_failed())
+      }
+    })
   }
 
   return (
-    <Button size="sm" onClick={invite}>
-      <Link2 aria-hidden />
-      {m.league_invite()}
-    </Button>
+    <>
+      <Field className="gap-1.5">
+        <FieldLabel htmlFor={linkId}>{m.league_invite_link_label()}</FieldLabel>
+        <InputGroup>
+          <InputGroupInput
+            id={linkId}
+            readOnly
+            value={url}
+            className="font-mono text-xs"
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton onClick={() => link.copy(url)}>
+              {link.copied ? <Check aria-hidden className="text-success" /> : <Copy aria-hidden />}
+              {m.league_invite_copy_link()}
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </Field>
+
+      <Field className="gap-1.5">
+        <FieldLabel htmlFor={messageId}>{m.league_invite_message_label()}</FieldLabel>
+        <Textarea
+          id={messageId}
+          rows={4}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          className="resize-none text-sm"
+        />
+      </Field>
+
+      <DialogFooter>
+        {canShare ? (
+          <Button variant="outline" onClick={share}>
+            <Share aria-hidden />
+            {m.league_invite_share()}
+          </Button>
+        ) : null}
+        <Button onClick={() => text.copy(message)}>
+          {text.copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+          {m.league_invite_copy_message()}
+        </Button>
+      </DialogFooter>
+    </>
   )
+}
+
+/** Copies text, shows a toast and keeps a check mark on the button for a moment. */
+function useCopy(copiedMessage: () => string) {
+  const [copied, setCopied] = useState(false)
+
+  const copy = (value: string) => {
+    navigator.clipboard
+      .writeText(value)
+      .then(() => {
+        setCopied(true)
+        setTimeout(() => setCopied(false), COPIED_MS)
+        toast.success(copiedMessage())
+      })
+      .catch(() => toast.error(m.league_invite_copy_failed()))
+  }
+
+  return { copied, copy }
 }
