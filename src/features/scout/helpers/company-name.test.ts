@@ -29,6 +29,25 @@ describe("companyName", () => {
     expect(slugOf("https://vercel.com")).toBe("vercel")
   })
 
+  it("names the company, not its parent group", () => {
+    expect(companyName("Turkcell Group Company Atmosware")).toEqual({
+      slug: "atmosware",
+      label: "Atmosware",
+      org: "atmosware"
+    })
+    expect(slugOf("Atmosware")).toBe("atmosware")
+    expect(slugOf("Turkcell")).toBe("turkcell")
+  })
+
+  it("joins the names of one employer that no general rule joins", () => {
+    for (const raw of ["TRT", "TRT World", "TRTWORLD", "@trtworld"]) {
+      expect(companyName(raw)?.slug).toBe("trt")
+      expect(companyName(raw)?.label).toBe("TRT")
+    }
+    expect(companyName("TRT")?.org).toBe("trtworld")
+    expect(companyName("@TRTWORLD")?.org).toBe("TRTWORLD")
+  })
+
   it("takes the first @org or the first part of a list", () => {
     expect(slugOf("next.js team @vercel")).toBe("vercel")
     expect(slugOf("@vercel | @nuxt")).toBe("vercel")

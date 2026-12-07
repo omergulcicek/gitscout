@@ -17,6 +17,20 @@ const SEPARATOR = /\s*(?:[,|·/;&]|\s-\s|\s\.\s)\s*/
 const TRAILING_WORDS =
   /\s+(?:group|tech|technology|technologies|inc|corp|corporation|llc|ltd|limited|gmbh|co|company|a\.?\s?ş|as)\.?$/i
 
+/** "Turkcell Group Company Atmosware": the employer is the part after the parent group. */
+const SUBSIDIARY = /^.+?\s+group\s+company\s+(?=\S)/i
+
+/**
+ * Employers checked by hand: names no general rule joins (TRT and its account `trtworld`) and the GitHub account a
+ * plain name stands for, so a league forms even when few people write the `@org`.
+ */
+const KNOWN: Record<string, CompanyName> = {
+  atmosware: { slug: "atmosware", label: "Atmosware", org: "atmosware" },
+  trt: { slug: "trt", label: "TRT", org: "trtworld" },
+  trtworld: { slug: "trt", label: "TRT", org: "trtworld" },
+  "trt-world": { slug: "trt", label: "TRT", org: "trtworld" }
+}
+
 const DOMAIN_END = /\.(?:com\.tr|com|io|net|org|dev|co|ai|app)$/i
 
 const TURKISH: Record<string, string> = {
@@ -75,16 +89,19 @@ export function companyName(raw: string | null | undefined): CompanyName | null 
     ? fromUrl(text.split(/\s/)[0] ?? "")
     : (handle ?? text.split(SEPARATOR)[0] ?? "")
   if (!candidate) return null
-  const label = clean(candidate)
-  const slug = label
+  const cleaned = clean(candidate.replace(SUBSIDIARY, ""))
+  const base = cleaned
     .replace(/[ıİşŞğĞüÜöÖçÇ]/g, (letter) => TURKISH[letter] ?? letter)
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-  if (slug.length < 2 || slug.length > 40 || label.length > 40) return null
-  return { slug, label, org: handle && candidate === handle ? handle : null }
+  const org = handle && candidate === handle ? handle : null
+  const known = KNOWN[base]
+  if (known) return { ...known, org: org ?? known.org }
+  if (base.length < 2 || base.length > 40 || cleaned.length > 40) return null
+  return { slug: base, label: cleaned, org }
 }
 
 const HANDLES = /(?:^|[\s(,|/;&])@([a-z0-9][\w.-]*)/gi
