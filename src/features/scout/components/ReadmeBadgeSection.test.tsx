@@ -29,13 +29,23 @@ const player = {
   badges: []
 } as unknown as ListPlayer
 
-function renderSection() {
+function renderSection(viewer: { kind: "owner" } | { kind: "unknown" } = { kind: "unknown" }) {
   const user = userEvent.setup()
-  render(<ReadmeBadgeSection player={player} />)
+  render(<ReadmeBadgeSection player={player} viewer={viewer} />)
   return user
 }
 
 describe("ReadmeBadgeSection", () => {
+  it("speaks to the owner only when the owner is known", () => {
+    const { unmount } = render(<ReadmeBadgeSection player={player} viewer={{ kind: "owner" }} />)
+    expect(screen.getByText(/shows your rating/i)).toBeInTheDocument()
+    unmount()
+
+    renderSection()
+    expect(screen.getByText(/on its owner's profile readme/i)).toBeInTheDocument()
+    expect(screen.queryByText(/shows your rating/i)).not.toBeInTheDocument()
+  })
+
   it("varsayılan olarak orta boy kartı seçer", () => {
     renderSection()
 

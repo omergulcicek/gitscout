@@ -75,8 +75,11 @@ export function CardActions({
       )
   }
 
+  // First person only when the sharer is known to be the owner; anyone else, or a signed-out owner, gets
+  // wording that reads right from either.
+  const voice = isOwner ? "own" : "neutral"
   // The short X text already ends with the card's link, so no target adds the URL a second time.
-  const text = () => shareText(player, "x", getLocale())
+  const text = () => shareText(player, "x", getLocale(), voice)
   // Canonical card URL: no query string, in the page's language.
   const cardUrl = () => localizedUrl(`/u/${player.login}`, getLocale())
 
@@ -90,14 +93,14 @@ export function CardActions({
 
   // The longer LinkedIn text carries the card's link, so the card's OG image becomes the preview.
   const shareOnLinkedin = () => {
-    void shareOnLinkedIn(shareText(player, "linkedin", getLocale())).then((result) => {
+    void shareOnLinkedIn(shareText(player, "linkedin", getLocale(), voice)).then((result) => {
       if (result === "opened") track("linkedin")
     })
   }
 
   // The text ends with the card's link, so the chat shows the card's OG image as its preview.
   const shareOnWhatsapp = () =>
-    openUrl("whatsapp", whatsappShareUrl(shareText(player, "whatsapp", getLocale())))
+    openUrl("whatsapp", whatsappShareUrl(shareText(player, "whatsapp", getLocale(), voice)))
 
   const copyLink = () => {
     track("link")

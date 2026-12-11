@@ -24,7 +24,9 @@ const INPUT: SeasonShareInput = {
   card: { login: "octocat", ovr: 78, rarity: "gold", position: "Backend" },
   season,
   standing: { pool: { scope: "all" }, size: 0, aheadShare: 0 },
-  final: false
+  final: false,
+  name: "The Octocat",
+  voice: "own"
 }
 
 describe("RecapShareButton", () => {

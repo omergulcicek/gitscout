@@ -84,7 +84,8 @@ export function LeaderboardPage() {
                 className="h-8 bg-card ps-8"
               />
             </div>
-            <div className="-mx-4 -my-1 flex items-center gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-1 sm:flex-wrap sm:overflow-visible sm:px-0">
+            {/* `relative` keeps the Columns button's hidden label inside the scroller instead of widening the page. */}
+            <div className="relative -mx-4 -my-1 flex items-center gap-2 overflow-x-auto px-4 py-1 max-sm:scroll-fade-x sm:mx-0 sm:flex-1 sm:flex-wrap sm:overflow-visible sm:px-0">
               <RoleFilterMenu facets={facets} />
               <CountryFilterMenu facets={facets} />
               <LanguageFilterMenu facets={facets} />

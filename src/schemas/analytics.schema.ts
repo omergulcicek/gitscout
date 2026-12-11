@@ -86,6 +86,7 @@ export const SIGN_IN_PLACEMENTS = [
   "league",
   "league_invite",
   "card_reveal",
+  "card_lookup",
   "company_league",
   "history"
 ] as const

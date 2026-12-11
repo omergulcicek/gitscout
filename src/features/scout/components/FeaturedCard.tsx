@@ -9,7 +9,9 @@ import { getLangParam } from "@/helpers/localized-url"
 import { Button } from "@/components/ui/button"
 import { CardTilt } from "@/features/scout/components/CardTilt"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { listCardFace } from "@/features/scout/helpers/list-card-face"
+import { statLabel, statShort } from "@/features/scout/helpers/player-text"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -61,6 +63,15 @@ export function FeaturedCard({ players }: FeaturedCardProps) {
           </Button>
         ) : null}
       </div>
+      {/* The card's six short labels, spelled out once for someone seeing a card for the first time. */}
+      <dl className="grid grid-cols-[repeat(3,auto)] justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        {STAT_ORDER.map((key) => (
+          <div key={key} className="flex gap-1">
+            <dt className="font-semibold text-foreground/80">{statShort(key)}</dt>
+            <dd>{statLabel(key)}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }

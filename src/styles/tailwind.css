@@ -3803,3 +3803,32 @@
     filter: none !important;
   }
 }
+
+/*
+ * A sideways scroller on a phone fades out at its right edge so the cut-off content reads as "more this way".
+ * Where scroll-driven animations exist, the fade goes away once the end is reached; elsewhere it stays.
+ */
+@property --scroll-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 32px;
+}
+
+@keyframes scroll-fade-x {
+  0%,
+  92% {
+    --scroll-fade-end: 32px;
+  }
+  100% {
+    --scroll-fade-end: 0px;
+  }
+}
+
+@utility scroll-fade-x {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade-end)), transparent);
+
+  @supports (animation-timeline: scroll()) {
+    animation: scroll-fade-x linear both;
+    animation-timeline: scroll(x self);
+  }
+}

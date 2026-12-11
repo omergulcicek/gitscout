@@ -122,7 +122,15 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
           <h1 className="season-share-headline text-4xl text-balance sm:text-6xl">{title}</h1>
         </header>
 
-        <RecapCoverTiles report={report} slides={slides} />
+        <div className="flex flex-col items-center gap-2">
+          <RecapCoverTiles report={report} slides={slides} />
+          {/* The profile counts the last 365 days; this names the calendar year so the two numbers don't clash. */}
+          <p className="text-xs text-balance text-muted-foreground">
+            {report.final
+              ? m.recap_cover_range_final({ year: report.season.year })
+              : m.recap_cover_range_live({ year: report.season.year })}
+          </p>
+        </div>
 
         <div className="flex flex-wrap justify-center gap-3">
           <Button size="lg" onClick={onWatch}>

@@ -40,6 +40,7 @@ import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { number, statLabel } from "@/features/scout/helpers/player-text"
 import { whatsappShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
 import { statTier } from "@/features/scout/helpers/stat-tier"
+import { tiebreakRatings } from "@/features/scout/helpers/tiebreak-ratings"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
 import { useCountUp } from "@/features/scout/hooks/use-count-up"
 import { usePlayer } from "@/features/scout/hooks/use-player"
@@ -395,7 +396,7 @@ function Scoreboard({ duel, winner, leftOvr, rightOvr }: ScoreboardProps) {
       >
         {winner ? m.duel_winner({ name: winner.name }) : m.duel_draw()}
       </p>
-      {/* The decimal overall score that decides it; hidden on the cards because their whole numbers are equal. */}
+      {/* The overall ratings that decide a level score; decimals only when the cards' whole numbers are equal. */}
       {duel.decidedBy === "ovr" ? (
         <p
           className={cn(
@@ -403,19 +404,11 @@ function Scoreboard({ duel, winner, leftOvr, rightOvr }: ScoreboardProps) {
             done && "is-done"
           )}
         >
-          {m.duel_overtime_note({ left: decimal(leftOvr), right: decimal(rightOvr) })}
+          {m.duel_overtime_note(tiebreakRatings(leftOvr, rightOvr, getLocale()))}
         </p>
       ) : null}
     </div>
   )
-}
-
-/** The score in the overtime note: always two decimals, with a separator by language (77,90 / 77.90). */
-function decimal(value: number): string {
-  return new Intl.NumberFormat(getLocale(), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(value)
 }
 
 function Rounds({ duel }: { duel: Duel }) {

@@ -7,6 +7,7 @@ import {
   Globe,
   House,
   Info,
+  LogIn,
   Menu,
   Shield,
   Snowflake,
@@ -14,8 +15,11 @@ import {
   TrendingUp,
   Trophy
 } from "lucide-react"
+import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
+
+import { useViewer } from "@/hooks/use-viewer"
 
 import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
@@ -34,6 +38,7 @@ const linkClass =
 export function MobileMenu() {
   const lang = getLangParam()
   const [open, setOpen] = useState(false)
+  const { data: viewer, isPending } = useViewer()
   // A link keeps the page behind the sheet, so the sheet closes itself once one is chosen.
   const close = () => setOpen(false)
 
@@ -121,6 +126,21 @@ export function MobileMenu() {
               <span className="site-nav-label">{m.nav_about()}</span>
             </Link>
           </div>
+          {/* On a phone the bar shows sign-in as a bare icon; here it says what signing in is for. */}
+          {!viewer && !isPending ? (
+            <div className="flex flex-col border-t pt-2">
+              <Link
+                to="/{-$lang}/login"
+                params={{ lang }}
+                onClick={close}
+                className={cn(linkClass, "text-foreground")}
+              >
+                <LogIn aria-hidden />
+                <span className="site-nav-label">{m.account_login()}</span>
+                <span className="text-muted-foreground">· {m.nav_sign_in_hint()}</span>
+              </Link>
+            </div>
+          ) : null}
         </nav>
       </DrawerContent>
     </Drawer>

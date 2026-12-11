@@ -28,14 +28,29 @@ const season = computeSeason(
 )
 if (!season) throw new Error("The fixture should make a season")
 
-const input = (final: boolean): SeasonShareInput => ({
+const input = (final: boolean, voice: SeasonShareInput["voice"] = "own"): SeasonShareInput => ({
   card: { login: "octocat", ovr: 78, rarity: "gold", position: "Frontend" },
   season,
   standing,
-  final
+  final,
+  name: "The Octocat",
+  voice
 })
 
 describe("seasonShareText", () => {
+  it.each(["tr", "en"] as const)(
+    "names the person instead of speaking as them when shared by someone else (%s)",
+    (locale) => {
+      for (const platform of ["x", "linkedin", "whatsapp"] as const) {
+        for (const final of [true, false]) {
+          const text = seasonShareText(input(final, "neutral"), platform, locale)
+          expect(text).toContain("The Octocat")
+          expect(text).not.toMatch(/\bmy\b|yılım|kartım/i)
+        }
+      }
+    }
+  )
+
   it("looks back on a closed season and links to that year's report", () => {
     const text = seasonShareText(input(true), "linkedin", "tr")
     expect(text).toContain("GitHub'da 2025 böyle geçti")

@@ -98,8 +98,12 @@ export function AddPlayerForm({
       await navigate({
         to: "/{-$lang}/u/$username",
         params: { lang: getLangParam(), username: player.login },
-        // A brand-new card opens with its reveal; looking up an existing card doesn't.
-        state: (previous) => ({ ...previous, cardReveal: isNewCard.current })
+        // A brand-new card opens with its reveal; looking up an existing card doesn't, but may offer to verify it.
+        state: (previous) => ({
+          ...previous,
+          cardReveal: isNewCard.current,
+          cardLookup: !isNewCard.current
+        })
       })
     } catch (error) {
       // Only the error code is sent (e.g. github:not-found); the typed text is not.
