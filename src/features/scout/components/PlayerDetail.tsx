@@ -56,6 +56,7 @@ import { computeRarity } from "@/features/scout/helpers/score-player"
 import { isHalloween, isNewYear, isRepublicDay } from "@/features/scout/helpers/special-days"
 import { strongStat } from "@/features/scout/helpers/strong-stat"
 import { useCardDownload } from "@/features/scout/hooks/use-card-download"
+import { useCardLookup } from "@/features/scout/hooks/use-card-lookup"
 import { useCardReveal } from "@/features/scout/hooks/use-card-reveal"
 import { useEasedCount } from "@/features/scout/hooks/use-eased-count"
 import { usePlayerCompanyLeague } from "@/features/scout/hooks/use-league"
@@ -130,6 +131,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
     : player
   // Right after creation the card flips in, its score counts up and silver or better gets confetti.
   const revealing = useCardReveal()
+  const lookedUp = useCardLookup(player.login)
   const viewerQuery = useViewer()
   // This page's code loads on its own, so it can hydrate after the header's session request has answered. Until
   // it has hydrated it renders as the server did, with the viewer unknown, so the markup matches.
@@ -263,7 +265,11 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             isOwner={isOwner}
             isOwnerPending={!revealing && isViewerPending}
           />
-          {revealDone ? <OwnerNudge player={player} /> : null}
+          {revealDone ? (
+            <OwnerNudge player={player} />
+          ) : lookedUp && !player.verified ? (
+            <OwnerNudge player={player} placement="card_lookup" />
+          ) : null}
           <PrivateContributionsTip login={player.login} placement="profile" />
           <SeasonLinks login={player.login} seasons={player.seasons} />
           {/* Most visits land on a profile, and none of them saw a way to star the project before. */}
@@ -342,6 +348,13 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           <ReadmeBadgeSection
             id={README_BADGE_ID}
             player={player}
+            viewer={
+              isOwner
+                ? { kind: "owner" }
+                : viewer
+                  ? { kind: "other", login: viewer.login }
+                  : { kind: "unknown" }
+            }
             className="w-full scroll-mt-6 sm:p-5"
           />
           <ProfilePrompts player={player} />

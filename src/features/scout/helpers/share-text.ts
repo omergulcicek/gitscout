@@ -8,7 +8,7 @@ import {
   titleText
 } from "@/features/scout/helpers/player-text"
 import { strongStat } from "@/features/scout/helpers/strong-stat"
-import type { ShareLocale, SharePlatform } from "@/features/scout/schemas/share.schema"
+import type { ShareLocale, SharePlatform, ShareVoice } from "@/features/scout/schemas/share.schema"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -24,9 +24,12 @@ const SHARED_BADGES = 3
 export function shareText(
   player: PlayerDetail,
   platform: SharePlatform | "whatsapp",
-  locale: ShareLocale
+  locale: ShareLocale,
+  voice: ShareVoice = "own"
 ) {
   const options = { locale }
+  const own = voice === "own"
+  const name = player.name
   const format = new Intl.NumberFormat(locale)
   const url = localizedUrl(`/u/${player.login}`, locale)
   const ovr = player.ovr
@@ -44,15 +47,18 @@ export function shareText(
     const strongPart = strong
       ? `${m.share_whatsapp_strong({ text: strongStatText(strong, locale), value: strong.value }, options)}\n`
       : ""
-    return m.share_whatsapp_text(
-      { ovr, role, title, strong: strongPart, rank, total, url },
-      options
-    )
+    const fields = { ovr, role, title, strong: strongPart, rank, total, url }
+    return own
+      ? m.share_whatsapp_text(fields, options)
+      : m.share_whatsapp_text_neutral({ ...fields, name }, options)
   }
 
   if (platform === "x") {
     const strongPart = strongLine ? `${strongLine}\n` : ""
-    return m.share_x_text({ ovr, role, title, strong: strongPart, rank, total, url }, options)
+    const fields = { ovr, role, title, strong: strongPart, rank, total, url }
+    return own
+      ? m.share_x_text(fields, options)
+      : m.share_x_text_neutral({ ...fields, name }, options)
   }
 
   const [strength] = archetypeNote(player.archetype, player.stats, locale).strengths
@@ -69,7 +75,7 @@ export function shareText(
   ].filter((line) => line !== null)
 
   return [
-    m.share_intro({}, options),
+    own ? m.share_intro({}, options) : m.share_intro_neutral({ name }, options),
     lines.join("\n"),
     `${m.share_outro({}, options)}\n${url}`,
     m.share_tags({}, options)

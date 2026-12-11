@@ -12,10 +12,13 @@ import { trackRecapEventOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 import { rememberRecapWatched } from "@/helpers/recap-watched"
 
+import { useViewer } from "@/hooks/use-viewer"
+
 import { RecapCover } from "@/features/scout/components/RecapCover"
 import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkeleton"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import type { SeasonStoryScreenId } from "@/features/scout/constants/season-story.constants"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import { useSeason } from "@/features/scout/hooks/use-season"
 
@@ -44,10 +47,20 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
   // the picture. Watching from there starts at that screen. A past season has no summary picture for a cover
   // and still opens straight into the story.
   const playing = !current || from !== "link"
-  const shareInput = { card: data.card, season, standing: data.standing, final: data.final }
   // The story only runs in the browser. The server draws its loading frame, so a shared link opened cold
   // shows the story's shape from the first paint instead of a page that vanishes under it.
   const hydrated = useHydrated()
+  const { data: viewer } = useViewer()
+  // The share text says "my year" only to the signed-in owner; anyone else shares it by name.
+  const isOwner = hydrated && sameLogin(viewer?.login, player.login)
+  const shareInput = {
+    card: data.card,
+    season,
+    standing: data.standing,
+    final: data.final,
+    name: player.name,
+    voice: isOwner ? ("own" as const) : ("neutral" as const)
+  }
 
   useEffect(() => {
     if (!hydrated || !playing) return

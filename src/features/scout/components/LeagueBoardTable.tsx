@@ -4,13 +4,13 @@ import { Link } from "@tanstack/react-router"
 import { BadgeCheck, ChevronRight, Lock, Users } from "lucide-react"
 import { cn } from "cn"
 
-import { LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
+import { FRIEND_LEAGUE_PUBLIC_MIN, LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { CompanyLogo } from "@/features/scout/components/CompanyLogo"
-import type { LeagueBoard, LeagueBoardEntry } from "@/features/scout/types/league.types"
+import type { LeagueBoard, LeagueBoardEntry, MyLeague } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
 
 const ROW_CLASS = "flex items-center gap-3 px-3 py-3 sm:px-4"
@@ -25,13 +25,15 @@ type LeagueBoardTableProps = {
   board: LeagueBoard
   /** The person's own friend leagues by their ranking key, so only their rows link to the league. */
   codes: ReadonlyMap<string, string>
+  /** The person's own leagues below the public size, shown to them alone under the ranking. */
+  forming?: readonly MyLeague[]
 }
 
 /**
  * Leagues with a score ranked by it, then company leagues without enough verified members as an alphabetical
  * grid: they have no place to show, so a narrow list of them would only be long.
  */
-export function LeagueBoardTable({ board, codes }: LeagueBoardTableProps) {
+export function LeagueBoardTable({ board, codes, forming = [] }: LeagueBoardTableProps) {
   const ranked = board.entries.filter((entry) => entry.rank !== null)
   const waiting = board.entries.filter((entry) => entry.rank === null)
 
@@ -46,11 +48,11 @@ export function LeagueBoardTable({ board, codes }: LeagueBoardTableProps) {
             {m.league_board_meta({ count: ranked.length, days: board.daysLeft })}
           </p>
         </div>
-        {ranked.length === 0 ? (
+        {ranked.length === 0 && forming.length === 0 ? (
           <p className="surface px-4 py-6 text-sm text-muted-foreground">
             {m.league_board_empty()}
           </p>
-        ) : (
+        ) : ranked.length === 0 ? null : (
           <div className="surface overflow-hidden">
             <ColumnHeadings />
             <ol className="flex flex-col divide-y border-t">
@@ -62,6 +64,7 @@ export function LeagueBoardTable({ board, codes }: LeagueBoardTableProps) {
             </ol>
           </div>
         )}
+        {forming.length > 0 ? <FormingRows leagues={forming} /> : null}
         <Legend />
       </section>
 
@@ -92,6 +95,56 @@ export function LeagueBoardTable({ board, codes }: LeagueBoardTableProps) {
         </section>
       ) : null}
     </>
+  )
+}
+
+/**
+ * The person's own leagues still below the public size, under the ranking and dashed: they see where the league
+ * will stand and how many people it needs. Nobody else gets these rows.
+ */
+function FormingRows({ leagues }: { leagues: readonly MyLeague[] }) {
+  const lang = getLangParam()
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium">
+        {m.league_board_forming_heading()}
+        <span className="text-xs font-normal text-muted-foreground">
+          {m.league_board_forming_note()}
+        </span>
+      </p>
+      <ul className="flex flex-col divide-y overflow-hidden rounded-xl border border-dashed">
+        {leagues.map((league) => (
+          <li key={league.code}>
+            <Link
+              to="/{-$lang}/league/$code"
+              params={{ lang, code: league.code }}
+              className={cn(LINK_CLASS, ROW_CLASS)}
+            >
+              <span className="w-6 shrink-0 text-center font-mono text-sm text-muted-foreground">
+                –
+              </span>
+              <span
+                aria-hidden
+                className="flex size-8 shrink-0 items-center justify-center rounded-[22%] bg-muted ring-1 ring-border ring-inset"
+              >
+                <Users className="size-4 text-muted-foreground" />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-sm font-medium">{league.name}</span>
+                <span className="text-xs text-balance text-muted-foreground">
+                  {m.my_league_forming({
+                    count: league.members,
+                    min: FRIEND_LEAGUE_PUBLIC_MIN,
+                    left: FRIEND_LEAGUE_PUBLIC_MIN - league.members
+                  })}
+                </span>
+              </span>
+              <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -222,12 +275,16 @@ function WaitingCard({ entry, code }: { entry: LeagueBoardEntry; code: string | 
               <span className="truncate">
                 <MemberCount entry={entry} />
               </span>
-              {/* Below the active line the table has no verified column, so the few who joined show here. */}
+              {/* Below the active line the table has no verified column, so the few who joined show here, out of
+                  the number that puts the league in the ranking. */}
               {entry.verified > 0 ? (
                 <>
                   <span aria-hidden>·</span>
                   <span className="shrink-0 font-medium text-verified">
-                    {m.league_board_verified({ count: entry.verified })}
+                    {m.league_board_verified_progress({
+                      count: entry.verified,
+                      min: LEAGUE_ACTIVE_MIN
+                    })}
                   </span>
                 </>
               ) : null}

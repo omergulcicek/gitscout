@@ -140,7 +140,9 @@ function renderStory(
           card: CARD,
           season: REPORT.season,
           standing: REPORT.standing,
-          final: false
+          final: false,
+          name: CARD.name,
+          voice: "own"
         }}
       />
     </QueryClientProvider>

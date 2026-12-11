@@ -1,6 +1,8 @@
 import { Crown, Plus, Trophy } from "lucide-react"
 import { cn } from "cn"
 
+import { FRIEND_LEAGUE_PUBLIC_MIN } from "@/constants/league.constants"
+
 import { useViewer } from "@/hooks/use-viewer"
 
 import { LeagueExitButton } from "@/features/scout/components/LeagueExitButton"
@@ -57,6 +59,15 @@ export function LeaguePage({ code }: { code: string }) {
           <p className="text-sm text-muted-foreground">
             {m.league_meta({ members: league.members.length, days: league.daysLeft })}
           </p>
+          {/* Members only: a new league is missing from the public ranking until it is big enough. */}
+          {isMember && league.members.length < FRIEND_LEAGUE_PUBLIC_MIN ? (
+            <p className="max-w-prose text-sm text-balance text-muted-foreground">
+              {m.league_forming_hint({
+                min: FRIEND_LEAGUE_PUBLIC_MIN,
+                left: FRIEND_LEAGUE_PUBLIC_MIN - league.members.length
+              })}
+            </p>
+          ) : null}
         </PageHeader>
         {/* Beside the leader on wide screens; up here where the leader column doesn't show. */}
         {isMember ? (

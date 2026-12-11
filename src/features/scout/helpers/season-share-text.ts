@@ -6,7 +6,7 @@ import { countryName } from "@/features/scout/helpers/player-country"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
 import { SEASON_YEAR, seasonGrowth, standingTop } from "@/features/scout/helpers/season"
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
-import type { ShareLocale, SharePlatform } from "@/features/scout/schemas/share.schema"
+import type { ShareLocale, SharePlatform, ShareVoice } from "@/features/scout/schemas/share.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -17,6 +17,10 @@ export type SeasonShareInput = {
   standing: SeasonStanding
   /** The season is over and frozen; otherwise it is still being counted. */
   final: boolean
+  /** The person's display name, for the text that anyone other than the known owner shares. */
+  name: string
+  /** "own" only when the sharer is known to be the owner; see `ShareVoice`. */
+  voice: ShareVoice
 }
 
 /** The pool the standing is measured in, in the text's language. */
@@ -52,22 +56,31 @@ export function seasonShareText(
   platform: SharePlatform | "whatsapp",
   locale: ShareLocale
 ): string {
-  const { card, season, standing, final } = input
+  const { card, season, standing, final, name, voice } = input
+  const own = voice === "own"
   const options = { locale }
   const format = new Intl.NumberFormat(locale)
   const year = season.year
   const url = seasonRecapUrl(card.login, year, locale)
   const rarity = rarityLabel(card.rarity, locale)
-  const intro = final
-    ? m.season_share_intro_final({ year }, options)
-    : m.season_share_intro_live({ year }, options)
+  const intro = own
+    ? final
+      ? m.season_share_intro_final({ year }, options)
+      : m.season_share_intro_live({ year }, options)
+    : final
+      ? m.season_share_intro_final_neutral({ year, name }, options)
+      : m.season_share_intro_live_neutral({ year, name }, options)
   const weeks = { active: season.activeWeeks, weeks: season.weeks.length }
   const contributions = format.format(season.contributions)
 
   if (platform === "whatsapp") {
-    const plainIntro = final
-      ? m.season_share_whatsapp_intro_final({ year }, options)
-      : m.season_share_whatsapp_intro_live({ year }, options)
+    const plainIntro = own
+      ? final
+        ? m.season_share_whatsapp_intro_final({ year }, options)
+        : m.season_share_whatsapp_intro_live({ year }, options)
+      : final
+        ? m.season_share_whatsapp_intro_final_neutral({ year, name }, options)
+        : m.season_share_whatsapp_intro_live_neutral({ year, name }, options)
     return m.season_share_whatsapp_text(
       {
         intro: plainIntro,

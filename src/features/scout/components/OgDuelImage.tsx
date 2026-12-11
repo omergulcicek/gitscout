@@ -9,6 +9,7 @@ import { BADGE_CARD_SIZES } from "@/features/scout/constants/badge.constants"
 import { OG_GOLD } from "@/features/scout/constants/og.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
 import { computeDuel } from "@/features/scout/helpers/duel"
+import { tiebreakRatings } from "@/features/scout/helpers/tiebreak-ratings"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -64,10 +65,7 @@ export function OgDuelImage({ left, right, leftAvatar, rightAvatar }: OgDuelImag
           {/* A level score decided by the decimal overall rating; without this note "3 – 3" reads like a draw. */}
           {decidedBy === "ovr" ? (
             <div style={{ display: "flex", marginTop: 8, fontSize: 17, color: MUTED }}>
-              {m.duel_overtime_note({
-                left: decimal(left.ovrExact),
-                right: decimal(right.ovrExact)
-              })}
+              {m.duel_overtime_note(tiebreakRatings(left.ovrExact, right.ovrExact, getLocale()))}
             </div>
           ) : null}
           <div style={{ display: "flex", marginTop: 40 }}>
@@ -289,12 +287,4 @@ function SwordsBadge() {
       </svg>
     </div>
   )
-}
-
-/** Overall rating with two decimals and the locale's separator (89,64 / 89.64), as on the duel page. */
-function decimal(value: number): string {
-  return new Intl.NumberFormat(getLocale(), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(value)
 }

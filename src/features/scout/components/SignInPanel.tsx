@@ -97,8 +97,9 @@ function BeforeAfterCards({ player }: { player: ListPlayer }) {
   const LabelIcon = isTeam ? ShieldHalf : (special?.icon ?? BadgeCheck)
   const label = isTeam ? m.login_card_team() : special ? special.card() : m.login_card_after()
 
+  // `overflow-x-clip`: the verified card's glow reaches past a phone's edge and would widen the page.
   return (
-    <div aria-hidden className="flex items-center justify-center gap-3 sm:gap-6">
+    <div aria-hidden className="flex items-center justify-center gap-3 overflow-x-clip sm:gap-6">
       <div className="flex flex-col items-center gap-4">
         <div className="[zoom:0.42] opacity-80 sm:[zoom:0.58]">
           <PlayerCard player={before} />

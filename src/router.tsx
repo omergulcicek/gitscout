@@ -43,6 +43,8 @@ declare module "@tanstack/react-router" {
     duelTransition?: boolean
     /** The card was just created: the profile plays its reveal once. */
     cardReveal?: boolean
+    /** An existing card was opened from the home page's form: the profile may offer to verify it once. */
+    cardLookup?: boolean
     /** Local-only replay of the reveal: a new value remounts the profile so the reveal starts over. */
     revealReplay?: number
     /** Which link opened a recap story; a recap opened without one came from its address. */

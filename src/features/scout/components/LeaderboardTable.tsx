@@ -386,7 +386,7 @@ export function LeaderboardTable({
     // with `overflow` on, the header sticks to the box rather than the page and disappears on scroll.
     // `relative`: the `sr-only` texts inside are absolutely positioned; without a container they overflow the scroll box
     // and widen the page sideways on mobile.
-    <div className="surface relative overflow-x-auto lg:overflow-visible">
+    <div className="surface relative overflow-x-auto max-lg:scroll-fade-x lg:overflow-visible">
       <table className={cn("w-full text-sm", statsShown && "min-w-180")}>
         <caption className="sr-only">{m.table_caption()}</caption>
         <thead className="text-xs text-muted-foreground uppercase lg:sticky lg:top-(--site-header-h) lg:z-10">

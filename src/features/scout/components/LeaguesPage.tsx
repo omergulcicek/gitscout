@@ -5,7 +5,7 @@ import { Link, useHydrated } from "@tanstack/react-router"
 import { ChevronRight, Plus, Trophy } from "lucide-react"
 import { toast } from "sonner"
 
-import { LEAGUE_LIMITS } from "@/constants/league.constants"
+import { FRIEND_LEAGUE_PUBLIC_MIN, LEAGUE_LIMITS } from "@/constants/league.constants"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
@@ -36,9 +36,11 @@ export function LeaguesPage() {
   // The person's leagues can be in the cache before this page's code hydrates (the loader starts them on link
   // intent); the rows match the server's until then.
   const hydrated = useHydrated()
-  const codes = new Map(
-    (hydrated ? (leagues ?? []) : []).map((league) => [league.boardKey, league.code])
-  )
+  const mine = hydrated ? (leagues ?? []) : []
+  const codes = new Map(mine.map((league) => [league.boardKey, league.code]))
+  // The person's own leagues still too small for the public ranking: drawn under it for them alone, so a new
+  // league doesn't seem to vanish.
+  const forming = mine.filter((league) => league.members < FRIEND_LEAGUE_PUBLIC_MIN)
 
   return (
     <main
@@ -53,7 +55,7 @@ export function LeaguesPage() {
         </p>
       </PageHeader>
       <OwnLeagues />
-      <LeagueBoardTable board={board} codes={codes} />
+      <LeagueBoardTable board={board} codes={codes} forming={forming} />
     </main>
   )
 }
@@ -132,13 +134,19 @@ function MyLeagues() {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">{league.name}</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {league.standing
-                      ? m.my_league_standing({
-                          place: league.standing.place,
+                    {league.members < FRIEND_LEAGUE_PUBLIC_MIN
+                      ? m.my_league_forming({
                           count: league.members,
-                          points: number(league.standing.points)
+                          min: FRIEND_LEAGUE_PUBLIC_MIN,
+                          left: FRIEND_LEAGUE_PUBLIC_MIN - league.members
                         })
-                      : m.my_league_waiting({ count: league.members })}
+                      : league.standing
+                        ? m.my_league_standing({
+                            place: league.standing.place,
+                            count: league.members,
+                            points: number(league.standing.points)
+                          })
+                        : m.my_league_waiting({ count: league.members })}
                     {/* Wider screens show the days at the end of the row. */}
                     <span aria-hidden className="sm:hidden">
                       {" · "}
@@ -163,7 +171,11 @@ function MyLeagues() {
         <p className="text-sm text-muted-foreground">{m.error_league_too_many()}</p>
       ) : isDrafting ? (
         <p className="text-xs text-balance text-muted-foreground">
-          {m.league_limits({ members: LEAGUE_LIMITS.members, leagues: LEAGUE_LIMITS.perAccount })}
+          {m.league_limits({
+            members: LEAGUE_LIMITS.members,
+            leagues: LEAGUE_LIMITS.perAccount,
+            min: FRIEND_LEAGUE_PUBLIC_MIN
+          })}
         </p>
       ) : (
         <Button

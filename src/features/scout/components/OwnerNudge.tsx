@@ -3,6 +3,8 @@ import { BadgeCheck, FileText, Flag, RefreshCw, Trophy } from "lucide-react"
 import { cn } from "cn"
 import { createPortal } from "react-dom"
 
+import type { SignInPlacement } from "@/schemas/analytics.schema"
+
 import { getLangParam } from "@/helpers/localized-url"
 
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
@@ -70,9 +72,16 @@ function VerifyButton({ signIn }: { signIn: ReturnType<typeof useStartGithubLogi
  * who isn't signed in is asked, since anyone can create anyone's card, and is sent to sign in first; the owner,
  * signed in, gets the README badge straight away. Someone signed in as another person sees nothing.
  */
-export function OwnerNudge({ player }: { player: ListPlayer }) {
+export function OwnerNudge({
+  player,
+  placement = "card_reveal"
+}: {
+  player: ListPlayer
+  /** Counted apart: after a new card's reveal, or after looking up an existing card. */
+  placement?: Extract<SignInPlacement, "card_reveal" | "card_lookup">
+}) {
   const { data: viewer, isPending } = useViewer()
-  const signIn = useStartGithubLogin("card_reveal")
+  const signIn = useStartGithubLogin(placement)
 
   if (isPending) return null
   if (viewer && !sameLogin(viewer.login, player.login)) return null

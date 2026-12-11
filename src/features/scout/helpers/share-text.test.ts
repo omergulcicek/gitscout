@@ -7,6 +7,7 @@ import type { PlayerDetail } from "@/features/scout/types/player.types"
 
 const player = {
   login: "octocat",
+  name: "The Octocat",
   ovr: 87,
   rarity: "gold",
   position: "Full Stack",
@@ -28,6 +29,22 @@ const player = {
 const xLength = (text: string) => text.replace(/https?:\/\/\S+/g, "x".repeat(23)).length
 
 describe("shareText", () => {
+  it.each(["tr", "en"] as const)(
+    "names the person instead of speaking as them when shared by someone else (%s)",
+    (locale) => {
+      for (const platform of ["x", "linkedin", "whatsapp"] as const) {
+        const text = shareText(player, platform, locale, "neutral")
+        expect(text).toContain("The Octocat")
+        expect(text).not.toMatch(/\bmy\b|profilimi/i)
+      }
+    }
+  )
+
+  it.each(["tr", "en"] as const)("X metni uzun bir adla da 280 karaktere sığar (%s)", (locale) => {
+    const long = { ...player, name: "A".repeat(39) }
+    expect(xLength(shareText(long, "x", locale, "neutral"))).toBeLessThanOrEqual(280)
+  })
+
   it.each(["tr", "en"] as const)("X metni 280 karaktere sığar (%s)", (locale) => {
     const text = shareText(player, "x", locale)
     expect(xLength(text)).toBeLessThanOrEqual(280)
