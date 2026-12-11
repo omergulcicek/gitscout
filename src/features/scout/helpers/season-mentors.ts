@@ -29,6 +29,11 @@ const WORKABLE: readonly StatKey[] = ["act", "imp", "com", "rep", "con"]
 const LOWER_TIERS: readonly Rarity[] = ["bronze", "silver"]
 /** An elite gold card is on its way already and gets no suggestions. */
 const GOLD_BELOW = 85
+/**
+ * A bronze or silver card on a 10-year-old account (the veteran badge) belongs to an experienced developer who
+ * barely uses GitHub, not a beginner: people to learn from would read as condescending.
+ */
+const SKIP_LOWER_BADGE = "veteran"
 
 /** How many people the screen suggests, and fewer than how many it leaves out. */
 const MENTOR_COUNT = 5
@@ -213,7 +218,8 @@ type Candidate = { player: ListPlayer; score: number; fit: LanguageFit }
  * Developers a card can follow and learn from, in the same field, matched on how much of their code is in
  * the same languages in the same proportions, with rank guards and at least three shared languages where both
  * have them. A bronze or silver card gets people further along, nearer ones first; a gold card under 85 with
- * gaps gets people strong in all of them, whatever their rating. Someone from the player's country gets a
+ * gaps gets people strong in all of them, whatever their rating. A bronze or silver card on an account of ten
+ * years or more gets none. Someone from the player's country gets a
  * small bonus, close matches rotate per player, and too strict a match loosens step by step (two shared
  * languages, then a lower overlap) before the screen is left out. Empty without language data.
  */
@@ -225,6 +231,7 @@ export function seasonMentors(
   const lower = LOWER_TIERS.includes(player.rarity)
   const gold = player.rarity === "gold" && player.ovr < GOLD_BELOW
   if (!lower && !gold) return NO_MENTORS
+  if (lower && player.badges.some((badge) => badge.id === SKIP_LOWER_BADGE)) return NO_MENTORS
   const gaps = gold ? cardGaps(player) : []
   if (gold && gaps.length === 0) return NO_MENTORS
 

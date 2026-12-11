@@ -11,7 +11,12 @@ const rarityOf = (ovr: number): Rarity =>
 function card(
   login: string,
   ovr: number,
-  options: { country?: string; position?: string; stats?: Partial<Record<StatKey, number>> } = {}
+  options: {
+    country?: string
+    position?: string
+    stats?: Partial<Record<StatKey, number>>
+    veteran?: boolean
+  } = {}
 ): ListPlayer {
   const values = { act: ovr, imp: ovr, com: ovr, rep: ovr, con: ovr, exp: ovr, ...options.stats }
   return {
@@ -22,6 +27,7 @@ function card(
     rarity: rarityOf(ovr),
     position: options.position ?? "Frontend",
     country: options.country,
+    badges: options.veteran ? [{ id: "veteran", values: { years: 12 } }] : [],
     stats: Object.fromEntries(
       Object.entries(values).map(([key, value]) => [key, { key, value }])
     ) as ListPlayer["stats"]
@@ -132,6 +138,19 @@ describe("seasonMentors", () => {
     const b = card("b", 66)
     expect(seasonMentors(me, [me, a, b], { a: JS_CLOSE, b: JS_CLOSE }).list).toEqual([])
     expect(seasonMentors(me, [me, a], { me: JS_HEAVY, a: JS_CLOSE }).list).toEqual([])
+  })
+
+  it("leaves the screen out for a bronze or silver card on a ten-year-old account, not for a gold one", () => {
+    const veteran = card("veteran", 55, { veteran: true })
+    const ahead = [card("a", 65), card("b", 66)]
+    const mixes = { veteran: JS_HEAVY, a: JS_CLOSE, b: JS_CLOSE }
+    expect(seasonMentors(veteran, [veteran, ...ahead], mixes).list).toEqual([])
+
+    const gold = card("gold", 83, { stats: { rep: 50 }, veteran: true })
+    const strong = [card("c", 83, { stats: { rep: 85 } }), card("d", 84, { stats: { rep: 88 } })]
+    expect(
+      seasonMentors(gold, [gold, ...strong], { gold: JS_HEAVY, c: JS_CLOSE, d: JS_CLOSE }).list
+    ).toHaveLength(2)
   })
 
   it("doesn't hand everyone the same people among equally good matches", () => {
