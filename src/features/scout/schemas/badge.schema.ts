@@ -20,8 +20,11 @@ export const badgeTypeSchema = z.enum(["card", "code", "pixel", "lego"])
 
 export type BadgeType = z.infer<typeof badgeTypeSchema>
 
-/** Sizes of the code badge: one drawing, scaled. */
-export const codeBadgeSizeSchema = badgeCardSizeSchema
+/**
+ * Sizes of the code badge: one drawing, scaled. Declared on its own rather than as an alias of the card sizes, which knip
+ * reports as a duplicate export and fails CI on.
+ */
+export const codeBadgeSizeSchema = z.enum(["medium", "full"])
 
 export type CodeBadgeSize = z.infer<typeof codeBadgeSizeSchema>
 
