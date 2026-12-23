@@ -459,6 +459,8 @@ export type LeaderboardSlice = {
   matched: number
   /** Everyone on the leaderboard, ignoring filters. */
   total: number
+  /** Set when the rows are the top and the ranks around one player: that player's rank among the matches. */
+  aroundRank?: number
 }
 
 /** A card in the home page's "recently added" strip. */

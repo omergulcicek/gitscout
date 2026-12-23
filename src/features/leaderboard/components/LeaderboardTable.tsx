@@ -1,4 +1,5 @@
-import type { MouseEvent } from "react"
+import { Fragment } from "react"
+import type { MouseEvent, Ref } from "react"
 
 import { Link } from "@tanstack/react-router"
 import {
@@ -11,7 +12,7 @@ import {
   useTable
 } from "@tanstack/react-table"
 import type { ColumnVisibilityState, SortingState } from "@tanstack/react-table"
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
+import { ArrowDown, ArrowUp, ArrowUpDown, Ellipsis } from "lucide-react"
 import { cn } from "cn"
 
 import type { ListPlayer, RankChange, RankedPlayer } from "@/types/player.types"
@@ -291,6 +292,9 @@ type LeaderboardTableProps = {
   hiddenColumns?: readonly HideableColumn[]
   /** The language the rows are filtered by. */
   language?: Language
+  /** The player the rows are gathered around: their row stands out and the skipped ranks get a line. */
+  around?: string
+  aroundRowRef?: Ref<HTMLTableRowElement>
 }
 
 const NO_EXTRA_COLUMNS: readonly ExtraColumn[] = []
@@ -301,7 +305,9 @@ export function LeaderboardTable({
   manualSorting = false,
   extraColumns = NO_EXTRA_COLUMNS,
   hiddenColumns = NO_HIDDEN_COLUMNS,
-  language
+  language,
+  around,
+  aroundRowRef
 }: LeaderboardTableProps) {
   const { search, update } = useLeaderboardSearch()
   const { data: viewer } = useViewer()
@@ -347,6 +353,7 @@ export function LeaderboardTable({
       })
     }
   })
+  const { rows } = table.getRowModel()
 
   return (
     // On narrow screens the table scrolls sideways in its own box. On wide screens it fits, so it only clips
@@ -423,70 +430,90 @@ export function LeaderboardTable({
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((row, rowIndex) => {
+          {rows.map((row, rowIndex) => {
             // The signed-in developer's own row stands out, same as on the country pages.
-            const mine = row.original.login.toLowerCase() === viewerLogin
+            const login = row.original.login.toLowerCase()
+            const isAround = login === around?.toLowerCase()
+            const mine = login === viewerLogin || isAround
+            const previous = rows[rowIndex - 1]
+            const skipped = around && previous ? row.original.rank - previous.original.rank - 1 : 0
             return (
-              <tr
-                key={row.original.login}
-                aria-current={mine ? "true" : undefined}
-                onClick={openRow}
-                className={cn(
-                  "cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/40",
-                  mine && "bg-primary/10 hover:bg-primary/15"
-                )}
-              >
-                {row.getVisibleCells().map((cell, index) => {
-                  const { align } = readMeta(cell.column.columnDef.meta)
-                  const isRank = cell.column.id === "rank"
-                  return (
+              <Fragment key={row.original.login}>
+                {skipped > 0 ? (
+                  <tr className="border-b bg-muted/20">
                     <td
-                      key={cell.id}
-                      className={cn(
-                        isRank
-                          ? cn(
-                              "w-12 py-3 font-card text-muted-foreground tabular-nums",
-                              tight ? "ps-3 pe-1" : "px-3"
-                            )
-                          : align === "center"
-                            ? cn(
-                                "py-3 text-center font-card tabular-nums last:pe-3",
-                                tight ? "px-0.5" : "px-1"
-                              )
-                            : cn("py-3", tight ? "px-2" : "px-3"),
-                        // Long names are truncated so the name column doesn't swallow all the space when the table scrolls sideways. The link's click
-                        // area is tied to the cell: old WebKit ignores `relative` on `tr`, so an area tied to the row
-                        // overflowed onto the page and covered the home page's input with the last row's link.
-                        // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
-                        // On phones the rating must fit beside the name before the table scrolls.
-                        cell.column.id === "name" && "relative isolate max-w-72 max-sm:max-w-52",
-                        // With many columns on, a narrower name keeps the table inside the page.
-                        cell.column.id === "name" &&
-                          statsShown &&
-                          languageShown &&
-                          extraColumns.length === MAX_EXTRA_COLUMNS - 1 &&
-                          "max-w-60",
-                        cell.column.id === "name" &&
-                          full &&
-                          (tight || extraColumns.includes("trend") ? "max-w-56" : "max-w-60"),
-                        mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
-                      )}
+                      colSpan={row.getVisibleCells().length}
+                      className="px-3 py-2 text-xs text-muted-foreground"
                     >
-                      {isRank ? (
-                        <RankCell
-                          rank={manualSorting ? row.original.rank : rowIndex + 1}
-                          medals={medals}
-                          change={changeShown ? row.original.change : undefined}
-                        />
-                      ) : cell.column.id === "language" ? (
-                        <PlayerLanguages player={row.original} filtered={language} />
-                      ) : (
-                        <table.FlexRender cell={cell} />
-                      )}
+                      {/* Stays in view while a phone scrolls the table sideways. */}
+                      <span className="sticky left-3 inline-flex items-center gap-2">
+                        <Ellipsis aria-hidden className="size-4" />
+                        {m.leaderboard_skipped({ count: number(skipped) })}
+                      </span>
                     </td>
-                  )
-                })}
-              </tr>
+                  </tr>
+                ) : null}
+                <tr
+                  ref={isAround ? aroundRowRef : undefined}
+                  aria-current={mine ? "true" : undefined}
+                  onClick={openRow}
+                  className={cn(
+                    "cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/40",
+                    mine && "bg-primary/10 hover:bg-primary/15"
+                  )}
+                >
+                  {row.getVisibleCells().map((cell, index) => {
+                    const { align } = readMeta(cell.column.columnDef.meta)
+                    const isRank = cell.column.id === "rank"
+                    return (
+                      <td
+                        key={cell.id}
+                        className={cn(
+                          isRank
+                            ? cn(
+                                "w-12 py-3 font-card text-muted-foreground tabular-nums",
+                                tight ? "ps-3 pe-1" : "px-3"
+                              )
+                            : align === "center"
+                              ? cn(
+                                  "py-3 text-center font-card tabular-nums last:pe-3",
+                                  tight ? "px-0.5" : "px-1"
+                                )
+                              : cn("py-3", tight ? "px-2" : "px-3"),
+                          // Long names are truncated so the name column doesn't swallow all the space when the table scrolls sideways. The link's click
+                          // area is tied to the cell: old WebKit ignores `relative` on `tr`, so an area tied to the row
+                          // overflowed onto the page and covered the home page's input with the last row's link.
+                          // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
+                          // On phones the rating must fit beside the name before the table scrolls.
+                          cell.column.id === "name" && "relative isolate max-w-72 max-sm:max-w-52",
+                          // With many columns on, a narrower name keeps the table inside the page.
+                          cell.column.id === "name" &&
+                            statsShown &&
+                            languageShown &&
+                            extraColumns.length === MAX_EXTRA_COLUMNS - 1 &&
+                            "max-w-60",
+                          cell.column.id === "name" &&
+                            full &&
+                            (tight || extraColumns.includes("trend") ? "max-w-56" : "max-w-60"),
+                          mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
+                        )}
+                      >
+                        {isRank ? (
+                          <RankCell
+                            rank={manualSorting ? row.original.rank : rowIndex + 1}
+                            medals={medals}
+                            change={changeShown ? row.original.change : undefined}
+                          />
+                        ) : cell.column.id === "language" ? (
+                          <PlayerLanguages player={row.original} filtered={language} />
+                        ) : (
+                          <table.FlexRender cell={cell} />
+                        )}
+                      </td>
+                    )
+                  })}
+                </tr>
+              </Fragment>
             )
           })}
         </tbody>

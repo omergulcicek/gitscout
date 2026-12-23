@@ -55,6 +55,27 @@ describe("queryLeaderboard", () => {
     expect(result).toMatchObject({ matched: 2, total: 5 })
   })
 
+  it("opens around a player with the top of the list and five ranks on each side", () => {
+    const many = Array.from({ length: 40 }, (_, index) => player(`p${index + 1}`, "P", 99 - index))
+    const ranks = (around: string) =>
+      queryLeaderboard(many, { ...base, around }, "en").players.map((entry) => entry.rank)
+
+    expect(ranks("P20")).toEqual([1, 2, 3, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25])
+    expect(ranks("p2")).toEqual([1, 2, 3, 4, 5, 6, 7])
+    expect(queryLeaderboard(many, { ...base, around: "p20" }, "en")).toMatchObject({
+      matched: 40,
+      aroundRank: 20
+    })
+  })
+
+  it("keeps the usual page when the player is filtered out or a search is on", () => {
+    const filtered = queryLeaderboard(players, { ...base, around: "ada", pos: "backend" }, "en")
+    expect(logins(filtered.players)).toEqual(["bob", "cem"])
+    expect(filtered.aroundRank).toBeUndefined()
+    const searched = queryLeaderboard(players, { ...base, around: "ada", q: "eda" }, "en")
+    expect(logins(searched.players)).toEqual(["eda"])
+  })
+
   it("keeps the real rank when searching", () => {
     const result = queryLeaderboard(players, { ...base, q: "onder" }, "tr")
     expect(result.players).toMatchObject([{ login: "deniz", rank: 4 }])
