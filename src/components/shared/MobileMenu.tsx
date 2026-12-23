@@ -56,7 +56,7 @@ export function MobileMenu() {
   return (
     <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
       {/* The hit area reaches past the label so the small button is still a full-size touch target. */}
-      <DrawerTrigger className="relative inline-flex min-h-6 items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2.5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:text-foreground">
+      <DrawerTrigger className="relative inline-flex min-h-6 items-center gap-1.5 rounded-sm font-card text-[0.9375rem] font-medium text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2.5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:text-foreground">
         <Menu aria-hidden className="size-4" />
         {m.nav_menu()}
       </DrawerTrigger>

@@ -21,7 +21,7 @@ export function GithubStarButton() {
       target="_blank"
       rel="noreferrer"
       onClick={() => trackEvent({ name: "github_star_clicked", placement: "header" })}
-      className="group framed-button relative inline-flex h-8 items-center gap-1.5 px-2 text-sm text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1 after:-inset-y-2 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+      className="group framed-button relative inline-flex h-8 items-center gap-1.5 px-2 font-card text-[0.9375rem] font-medium text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1 after:-inset-y-2 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <span className="sr-only">{m.github_star_button()}</span>
       <Star
