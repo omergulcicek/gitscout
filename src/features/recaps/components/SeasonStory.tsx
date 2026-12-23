@@ -36,7 +36,7 @@ import {
   storyScreenName
 } from "@/helpers/season/season-story"
 
-import { HeroDotField } from "@/components/shared/HeroDotField"
+import { PixelSky } from "@/components/shared/PixelSky"
 import { RecapShareButton } from "@/features/recaps/components/RecapShareButton"
 import { SeasonStoryBrand } from "@/features/recaps/components/SeasonStoryBrand"
 import { SeasonStorySlide } from "@/features/recaps/components/SeasonStorySlide"
@@ -428,9 +428,8 @@ export function SeasonStory({
             className="season-story-backdrop"
           />
         ) : null}
-        {/* Every screen's dots react to the pointer and cover the whole frame, under the top bar too. Drawn
-          again for each tone, since a tone sets the dots' ink. */}
-        <HeroDotField key={slide ? (screenColor?.tone ?? SEASON_STORY_TONE[slide.kind]) : "none"} />
+        {/* The pages' dithered dawn at the foot of every screen, in the screen's own ink. */}
+        <PixelSky stars={false} />
         <div className="relative z-10 flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           {/* The status line below says where the viewer is; the bars are for the eye. */}
           <ol aria-hidden className="flex gap-1">

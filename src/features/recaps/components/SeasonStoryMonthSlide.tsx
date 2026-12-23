@@ -71,7 +71,7 @@ export function SeasonStoryMonthSlide({ slide, report, wide }: SeasonStoryMonthS
               </span>
               <span
                 className={cn(
-                  "truncate text-center font-mono text-[10px]",
+                  "truncate text-center font-classic text-[10px]",
                   month === slide.best ? "font-bold" : "text-(--ink-soft)"
                 )}
               >

@@ -79,7 +79,7 @@ export function SeasonStoryScoutSlide({ slide, report, own, wide }: SeasonStoryS
               <p
                 style={step(firstGrowth)}
                 data-enter="left"
-                className="font-mono text-xs font-semibold tracking-widest text-(--ink-soft) uppercase"
+                className="font-classic text-xs font-semibold tracking-widest text-(--ink-soft) uppercase"
               >
                 {own ? m.season_story_scout_growth_own() : m.season_story_scout_growth_other()}
               </p>
@@ -159,7 +159,7 @@ function MiniCard({
 }) {
   if (!rarity) {
     return (
-      <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] bg-white/[0.06] font-mono leading-none text-white/55 ring-1 ring-white/15">
+      <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] bg-white/[0.06] font-classic leading-none text-white/55 ring-1 ring-white/15">
         <span className="text-[9px] font-semibold tracking-widest">{statShort(stat)}</span>
         <span className="text-base font-bold tabular-nums">{value}</span>
       </span>
@@ -174,7 +174,7 @@ function MiniCard({
         aria-hidden
         className="scout-card-foil pointer-events-none absolute inset-0 rounded-[10px]"
       />
-      <span className="scout-card-inner relative flex flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[7px] font-mono leading-none">
+      <span className="scout-card-inner relative flex flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[7px] font-classic leading-none">
         <span
           aria-hidden
           className="scout-card-texture pointer-events-none absolute inset-0 rounded-[7px]"

@@ -18,7 +18,7 @@ export function SeasonStoryWeekSplit({ weekend }: { weekend: number }) {
       data-idle="float"
       className="season-story-after-chart season-story-split flex flex-col gap-2 self-end rounded-2xl px-4 py-3"
     >
-      <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+      <span className="font-classic text-[11px] font-semibold tracking-widest text-white/60 uppercase">
         {m.season_story_volume_split_label()}
       </span>
       <div className="flex items-end gap-5">
@@ -32,7 +32,9 @@ export function SeasonStoryWeekSplit({ weekend }: { weekend: number }) {
             >
               {growthPercent(part.pct)}
             </span>
-            <span className="font-mono text-[11px] font-semibold text-white/60">{part.label}</span>
+            <span className="font-classic text-[11px] font-semibold text-white/60">
+              {part.label}
+            </span>
           </span>
         ))}
       </div>

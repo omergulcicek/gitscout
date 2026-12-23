@@ -123,7 +123,7 @@ export function RecapPosterStill({
             >
               {card.name}
             </p>
-            <p className="truncate font-mono text-base text-white/85">
+            <p className="truncate font-classic text-base text-white/85">
               @{card.login} · {m.recap_card_title({ year })}
             </p>
           </div>
@@ -135,7 +135,7 @@ export function RecapPosterStill({
             <div className="flex flex-col gap-3">
               <div className="flex items-end justify-between gap-4">
                 <div className="flex flex-col">
-                  <p className="font-mono text-sm font-semibold tracking-widest text-white/70 uppercase">
+                  <p className="font-classic text-sm font-semibold tracking-widest text-white/70 uppercase">
                     {m.season_summary_contributions()}
                   </p>
                   <p
@@ -155,7 +155,7 @@ export function RecapPosterStill({
                       )}
                       {growthPercent(Math.abs(growth))}
                     </p>
-                    <p className="font-mono text-xs font-semibold tracking-wider text-white/70 uppercase">
+                    <p className="font-classic text-xs font-semibold tracking-wider text-white/70 uppercase">
                       {m.recap_cover_growth()}
                     </p>
                   </div>
@@ -181,7 +181,7 @@ export function RecapPosterStill({
 
           {languages.length > 0 ? (
             <div className="flex flex-col gap-3">
-              <p className="font-mono text-sm font-semibold tracking-widest text-white/70 uppercase">
+              <p className="font-classic text-sm font-semibold tracking-widest text-white/70 uppercase">
                 {m.season_summary_languages()}
               </p>
               {/* One bar split by share, the main language in full colour and each next one fainter. */}
@@ -202,7 +202,7 @@ export function RecapPosterStill({
                   <li key={language.name} className="flex items-center gap-2 text-lg font-bold">
                     <LanguageIcon name={language.name} loading="eager" className="size-5" />
                     <span className="min-w-0 truncate">{language.name}</span>
-                    <span className="ml-auto font-mono text-base font-medium text-white/70 tabular-nums">
+                    <span className="ml-auto font-classic text-base font-medium text-white/70 tabular-nums">
                       {percent(Math.round((language.share / languageTotal) * 100))}
                     </span>
                   </li>
@@ -226,7 +226,7 @@ export function RecapPosterStill({
                     />
                   ) : null}
                 </p>
-                <p className="truncate font-mono text-xs font-semibold tracking-wider text-white/70 uppercase">
+                <p className="truncate font-classic text-xs font-semibold tracking-wider text-white/70 uppercase">
                   {place.position} ·{" "}
                   {place.country ? countryName(place.country) : m.recap_cover_world()}
                 </p>
@@ -237,7 +237,7 @@ export function RecapPosterStill({
                 <Star aria-hidden className="size-6 fill-(--tier) text-(--tier)" />
                 {number(report.player.career.stars)}
               </p>
-              <p className="font-mono text-xs font-semibold tracking-wider text-white/70 uppercase">
+              <p className="font-classic text-xs font-semibold tracking-wider text-white/70 uppercase">
                 {m.recap_cover_stars()}
               </p>
             </div>

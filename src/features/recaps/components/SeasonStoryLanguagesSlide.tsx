@@ -91,7 +91,7 @@ function MainLanguage({
           <LanguageIcon name={language.name} loading="eager" className="size-[0.75em]" />
           <span className="truncate">{language.name}</span>
         </span>
-        <span className="mt-1 shrink-0 rounded-full border border-current px-2.5 py-0.5 font-mono text-sm font-semibold text-(--ink-soft)">
+        <span className="mt-1 shrink-0 rounded-full border border-current px-2.5 py-0.5 font-classic text-sm font-semibold text-(--ink-soft)">
           #1
         </span>
       </div>

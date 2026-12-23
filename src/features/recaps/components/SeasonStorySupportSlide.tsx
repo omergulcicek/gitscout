@@ -62,7 +62,7 @@ export function SeasonStorySupportSlide({
         </p>
         <div data-enter="none" className="mt-3 flex flex-col items-start gap-3">
           {still ? (
-            <span style={step(4)} className="font-mono text-sm text-(--ink-soft)">
+            <span style={step(4)} className="font-classic text-sm text-(--ink-soft)">
               {siteConfig.links.github.replace(/^https:\/\//, "")}
             </span>
           ) : (
@@ -85,7 +85,7 @@ export function SeasonStorySupportSlide({
                 {m.season_story_support_star()}
                 <span
                   className={cn(
-                    "min-w-[2ch] rounded-full bg-black/10 px-2.5 py-1 font-mono text-sm tabular-nums",
+                    "min-w-[2ch] rounded-full bg-black/10 px-2.5 py-1 font-classic text-sm tabular-nums",
                     count === null && "invisible"
                   )}
                 >

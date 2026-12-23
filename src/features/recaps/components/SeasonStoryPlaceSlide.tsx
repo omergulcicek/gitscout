@@ -125,7 +125,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
           {m.season_story_place_top({ pct: percent(top) })}
         </span>
-        <span className="font-mono text-[11px] font-semibold text-white/60">
+        <span className="font-classic text-[11px] font-semibold text-white/60">
           {poolLabel(report.standing, getLocale())}
         </span>
         <TopBar top={top} />
@@ -304,7 +304,7 @@ function OtherPlace({
     >
       <span className="flex items-center justify-between gap-3">
         {name}
-        <span className="font-mono text-[11px] font-semibold text-white/60">
+        <span className="font-classic text-[11px] font-semibold text-white/60">
           {m.season_story_place_top({ pct: percent(top) })}
         </span>
       </span>
@@ -312,7 +312,7 @@ function OtherPlace({
         <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
           #{number(rank)}
         </span>
-        <span className="font-mono text-xs font-semibold text-white/60">/ {number(total)}</span>
+        <span className="font-classic text-xs font-semibold text-white/60">/ {number(total)}</span>
       </span>
       <TopBar top={top} />
     </TiltCard>

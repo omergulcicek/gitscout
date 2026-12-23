@@ -20,6 +20,7 @@ const CARD = {
   rarity: "gold",
   title: { stat: "act", rarity: "gold", variant: 0 },
   positionBreakdown: { languages: [] },
+  year: {},
   career: { followers: 10, stars: 1200, contributions: 900 },
   // The story's scout note reads the full stats.
   stats: {
@@ -80,7 +81,6 @@ vi.mock("@/lib/analytics", () => ({
 }))
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
 vi.mock("@/features/recaps/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
-vi.mock("@/components/shared/HeroDotField", () => ({ HeroDotField: () => null }))
 // The recap pictures draw the whole player card; the cover only needs their frames here.
 vi.mock("@/features/recaps/components/RecapCoverStill", () => ({
   RecapCoverStill: ({ label }: { label: string }) => <div role="img" aria-label={label} />

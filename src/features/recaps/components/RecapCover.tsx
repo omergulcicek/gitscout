@@ -16,6 +16,7 @@ import { cn } from "cn"
 
 import type { SeasonReport } from "@/types/season.types"
 import { RECAP_STYLES } from "@/constants/recap-theme.constants"
+import { SKYLINE_COLORS } from "@/constants/skyline-card.constants"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 import { recapOgPath, recapOgVersion } from "@/helpers/card/og-version"
@@ -25,7 +26,8 @@ import { seasonStorySlides } from "@/helpers/season/season-story"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { GithubStarLink } from "@/components/shared/GithubStarLink"
-import { HeroDotField } from "@/components/shared/HeroDotField"
+import { PixelSky } from "@/components/shared/PixelSky"
+import { PixelSkyline } from "@/components/shared/PixelSkyline"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Facebook } from "@/components/ui/svgs/facebook"
 import { Instagram } from "@/components/ui/svgs/instagram"
@@ -91,6 +93,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
   // The same lines as the story's last screen and the picture, so the three never disagree.
   const slides = seasonStorySlides(report)
   const style = { "--tier": SEASON_SHARE_TIER[card.rarity] } as CSSProperties
+  const colors = SKYLINE_COLORS[card.rarity]
   const { data: viewer } = useViewer()
   // Once the year is frozen, the person's own cover leads to where that year's card is kept.
   const ownFinal = report.final && viewer?.login.toLowerCase() === player.login.toLowerCase()
@@ -103,24 +106,33 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-12 px-4 pt-6 pb-20 outline-none sm:px-6 sm:pt-10"
     >
       <SeasonSnow count={SNOW_FLAKES} />
-      {/* The home hero's glow and pointer-following dots, tinted by the stat cards' rarity through `:has()`. */}
+      {/* The home hero's sky and skyline, tinted by the stat cards' rarity through `:has()`; the snow is its stars. */}
       {/* Tighter on a phone, so the buttons and the star link show without scrolling. */}
-      <section className="home-hero relative isolate flex w-full flex-col items-center gap-6 sm:gap-8">
+      <section className="home-hero home-hero-centered relative isolate flex w-full flex-col items-center gap-6 sm:gap-8 lg:pb-8">
         <div aria-hidden className="home-hero-bg">
-          <HeroDotField />
+          <PixelSky stars={false} />
         </div>
+        <PixelSkyline mascot="wide" className="home-hero-skyline text-foreground/30" />
         <header className="flex flex-col items-center gap-3 text-center sm:gap-4">
-          <img
-            src={card.avatarUrl}
-            alt=""
-            width={96}
-            height={96}
-            className="size-16 rounded-[1.25rem] bg-muted ring-2 ring-(--tier) ring-offset-4 ring-offset-background sm:size-24 sm:rounded-3xl"
-          />
-          <p className="font-mono text-xs font-medium tracking-[0.2em] text-muted-foreground">
+          {/* The photo in a frame cut like the 2027 card's plate: light edge above, fold below. */}
+          <span
+            style={{
+              background: `linear-gradient(${colors.edge}, ${colors.edge}) top / 100% 3px no-repeat, linear-gradient(${colors.fold}, ${colors.fold}) bottom / 100% 3px no-repeat, ${card.rarity === "icon" ? colors.edge : colors.ground}`
+            }}
+            className="pixel-corners p-1.5 [--step:6px]"
+          >
+            <img
+              src={card.avatarUrl}
+              alt=""
+              width={96}
+              height={96}
+              className="pixel-corners size-16 bg-muted [--step:6px] sm:size-24"
+            />
+          </span>
+          <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground">
             {m.season_story_open_eyebrow({ year: season.year })}
           </p>
-          <h1 className="season-share-headline text-4xl text-balance sm:text-6xl">{title}</h1>
+          <h1 className="site-headline text-4xl text-balance sm:text-6xl">{title}</h1>
         </header>
 
         <div className="flex flex-col items-center gap-2">
@@ -134,14 +146,14 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
         </div>
 
         <div className="flex flex-wrap justify-center gap-3">
-          <Button size="lg" onClick={onWatch}>
+          <Button variant="gitscout" size="lg" onClick={onWatch}>
             <Play aria-hidden className="fill-current" />
             {m.recap_cover_watch()}
           </Button>
           <Link
             to="/{-$lang}/u/$username"
             params={{ lang, username: player.login }}
-            className={buttonVariants({ variant: "outline", size: "lg" })}
+            className={buttonVariants({ variant: "gitscout-outline", size: "lg" })}
           >
             <IdCard aria-hidden />
             {m.recap_cover_card()}
@@ -150,7 +162,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
             <Link
               to="/{-$lang}/history"
               params={{ lang }}
-              className={buttonVariants({ variant: "outline", size: "lg" })}
+              className={buttonVariants({ variant: "gitscout-outline", size: "lg" })}
             >
               <History aria-hidden />
               {m.history_title()}
@@ -170,7 +182,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
             <header className="flex max-w-xl flex-col items-center gap-2 text-center lg:items-start lg:text-left">
               <h2
                 id="recap-cover-download"
-                className="season-share-headline text-2xl text-balance sm:text-4xl"
+                className="site-headline text-2xl text-balance sm:text-4xl"
               >
                 {m.recap_cover_download_title()}
               </h2>
@@ -222,7 +234,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
                 <RecapWideStill report={report} slides={slides} />
               </RecapCoverStill>
             </div>
-            <figcaption className="font-mono text-xs text-muted-foreground lg:col-start-1 lg:row-start-2 lg:justify-self-center">
+            <figcaption className="text-xs text-muted-foreground lg:col-start-1 lg:row-start-2 lg:justify-self-center">
               {m.recap_cover_image_meta()}
             </figcaption>
           </figure>
@@ -230,6 +242,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
             input={shareInput}
             download={
               <Button
+                variant="gitscout-outline"
                 size="lg"
                 className="w-full"
                 disabled={wideBusy}
@@ -332,7 +345,7 @@ function FormatHint({ format }: { format: (typeof FORMATS)[number] }) {
   return (
     <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground lg:justify-end">
       {/* On a phone the size takes its own line, so the platforms stay together on the next. */}
-      <span className="font-mono text-xs tabular-nums max-sm:basis-full max-sm:text-center">
+      <span className="text-xs tabular-nums max-sm:basis-full max-sm:text-center">
         {format.size}
       </span>
       <span aria-hidden className="max-sm:hidden">
@@ -382,7 +395,7 @@ function RecapFormats({
             {FORMATS.map((item) => (
               <TabsTrigger key={item.value} value={item.value} className="px-3">
                 {item.label()}
-                <span className="font-mono text-xs text-muted-foreground tabular-nums max-sm:hidden">
+                <span className="text-xs text-muted-foreground tabular-nums max-sm:hidden">
                   {item.ratio}
                 </span>
               </TabsTrigger>

@@ -33,13 +33,13 @@ export function RecapReadmeDialog({ card }: { card: ListPlayer }) {
         <div className="flex flex-col gap-1">
           <h3
             id="recap-readme"
-            className="font-mono text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase"
+            className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase"
           >
             {m.recap_readme_title()}
           </h3>
           <p className="text-sm text-balance text-muted-foreground">{m.recap_embed_hint()}</p>
         </div>
-        <DialogTrigger render={<Button variant="outline" className="w-full" />}>
+        <DialogTrigger render={<Button variant="gitscout-outline" className="w-full" />}>
           <FileText aria-hidden />
           {m.recap_readme_title()}
         </DialogTrigger>

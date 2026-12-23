@@ -33,25 +33,33 @@ export function RecapCoverShare({ input, download, children }: RecapCoverSharePr
       <section aria-labelledby="recap-cover-share" className="flex flex-col gap-3">
         <h3
           id="recap-cover-share"
-          className="font-mono text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase"
+          className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase"
         >
           {m.recap_share()}
         </h3>
         {download}
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" onClick={shareX} aria-label={m.share_on_x()}>
+          <Button variant="gitscout-outline" onClick={shareX} aria-label={m.share_on_x()}>
             <X aria-hidden className={cn(icon, "dark:hidden")} />
             <XDark aria-hidden className={cn(icon, "hidden dark:block")} />X
           </Button>
-          <Button variant="outline" onClick={shareLinkedIn} aria-label={m.share_on_linkedin()}>
+          <Button
+            variant="gitscout-outline"
+            onClick={shareLinkedIn}
+            aria-label={m.share_on_linkedin()}
+          >
             <Linkedin aria-hidden className={icon} />
             LinkedIn
           </Button>
-          <Button variant="outline" onClick={shareWhatsapp} aria-label={m.share_on_whatsapp()}>
+          <Button
+            variant="gitscout-outline"
+            onClick={shareWhatsapp}
+            aria-label={m.share_on_whatsapp()}
+          >
             <Whatsapp aria-hidden className={icon} />
             WhatsApp
           </Button>
-          <Button variant="outline" onClick={copyLink}>
+          <Button variant="gitscout-outline" onClick={copyLink}>
             <Link2 aria-hidden className={icon} />
             {m.duel_copy_link()}
           </Button>

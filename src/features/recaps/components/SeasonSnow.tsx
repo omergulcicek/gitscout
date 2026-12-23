@@ -64,14 +64,14 @@ export function SeasonSnow({ count }: SeasonSnowProps) {
         />
       ) : null}
       <Button
-        variant="outline"
+        variant="gitscout-outline"
         size="sm"
         onClick={() => {
           trackFeatureOnce("snow_toggle")
           toggle()
         }}
         aria-pressed={!enabled}
-        className="fixed right-4 bottom-4 z-50 bg-background/80 backdrop-blur"
+        className="fixed right-4 bottom-4 z-50"
       >
         <Snowflake aria-hidden />
         {/* Icon only on phones, where the button would cover the page's text. */}

@@ -71,7 +71,7 @@ export function SeasonStoryStartSlide({ slide, still }: SeasonStoryStartSlidePro
               data-enter="left"
               className="season-story-note flex items-start gap-3 rounded-2xl px-3.5 py-2.5"
             >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-(--accent) font-mono text-sm font-bold text-black">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-(--accent) font-classic text-sm font-bold text-black">
                 {index + 1}
               </span>
               <span className="flex min-w-0 flex-col gap-0.5 leading-snug">
@@ -98,7 +98,7 @@ function ViraStack({ index, still }: { index: number; still: boolean }) {
       <div className="flex items-center gap-3">
         <img src={viraStackIcon} alt="" width={36} height={36} className="size-9 shrink-0" />
         <div className="flex min-w-0 flex-col">
-          <span className="font-mono text-[10px] font-semibold tracking-widest text-white/50 uppercase">
+          <span className="font-classic text-[10px] font-semibold tracking-widest text-white/50 uppercase">
             {m.season_story_start_virastack_tag()}
           </span>
           <span className="text-base font-bold">ViraStack</span>

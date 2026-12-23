@@ -58,7 +58,7 @@ export function SeasonStoryOpenSlide({
         </span>
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-lg font-bold">{card.name}</span>
-          <span className="truncate font-mono text-sm text-(--ink-soft)">
+          <span className="truncate font-classic text-sm text-(--ink-soft)">
             @{card.login} · {card.position}
           </span>
         </div>
@@ -76,7 +76,7 @@ export function SeasonStoryOpenSlide({
           {m.season_story_start_watching()}
         </button>
       ) : (
-        <p style={step(4)} className="season-story-hint font-mono text-sm text-(--ink-soft)">
+        <p style={step(4)} className="season-story-hint font-classic text-sm text-(--ink-soft)">
           {m.season_story_hint()}
         </p>
       )}

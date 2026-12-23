@@ -16,7 +16,7 @@ export function SeasonStoryEyebrow({
     <p
       style={step(index)}
       data-enter={enter}
-      className="font-mono text-base font-semibold text-(--mark)"
+      className="font-classic text-base font-semibold text-(--mark)"
     >
       {children}
     </p>
