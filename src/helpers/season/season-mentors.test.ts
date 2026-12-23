@@ -169,4 +169,34 @@ describe("seasonMentors", () => {
     )
     expect(picks.size).toBeGreaterThan(1)
   })
+
+  it("puts the matches from the asked country first, and the rest after them", () => {
+    const fromTurkey = (player: ListPlayer): ListPlayer => ({ ...player, claimedCountry: "TR" })
+    const me = fromTurkey(card("me", 55))
+    const abroad = ["a", "b", "c", "d", "e"].map((login) => card(login, 62))
+    const local = fromTurkey(card("local", 80))
+    const rust = fromTurkey(card("local-rust", 62))
+    const mixes = {
+      me: JS_HEAVY,
+      local: JS_CLOSE,
+      "local-rust": JS_WITH_RUST,
+      ...Object.fromEntries(abroad.map(({ login }) => [login, JS_HEAVY]))
+    }
+    const all = [me, rust, local, ...abroad]
+    const logins = seasonMentors(me, all, mixes, "TR").list.map((mentor) => mentor.player.login)
+    expect(logins).toHaveLength(5)
+    expect(logins[0]).toBe("local")
+    expect(logins).not.toContain("local-rust")
+  })
+
+  it("lets a weak match from the asked country give way to a better one from anywhere", () => {
+    const strong = { act: 85, imp: 85, con: 85, rep: 85 }
+    const me = card("me", 80, { stats: { ...strong, com: 60 } })
+    const near = { ...card("near", 86, { stats: { ...strong, com: 76 } }), claimedCountry: "TR" }
+    const far = ["a", "b"].map((login) => card(login, 86, { stats: { ...strong, com: 95 } }))
+    const mixes = { me: JS_HEAVY, near: JS_CLOSE, a: JS_CLOSE, b: JS_CLOSE }
+    const { list } = seasonMentors(me, [me, near as ListPlayer, ...far], mixes, "TR")
+    expect(list.at(-1)?.player.login).toBe("near")
+    expect(list.at(-1)?.match).toBeLessThan(0.6)
+  })
 })

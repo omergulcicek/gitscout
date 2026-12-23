@@ -30,14 +30,15 @@ describe("similarMatches", () => {
     const result = similarMatches(me, field, mixes)
     expect(result.map((entry) => entry.player.login)).toEqual(["ts", "go"])
     expect(result[0]?.shared).toEqual(["TypeScript", "CSS"])
+    expect(result[0]?.languages[0]).toEqual({ name: "TypeScript", own: 0.7, theirs: 0.7 })
     expect(result[0]?.match).toBeGreaterThan(result[1]?.match ?? 1)
   })
 
   it("falls back to the closest rating, with no match, without language data", () => {
     const field = [player("far", 60), player("near", 71), me]
     expect(similarMatches(me, field, {})).toEqual([
-      { player: field[1], shared: [], match: null },
-      { player: field[0], shared: [], match: null }
+      { player: field[1], shared: [], languages: [], match: null },
+      { player: field[0], shared: [], languages: [], match: null }
     ])
   })
 
