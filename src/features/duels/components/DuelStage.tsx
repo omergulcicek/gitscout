@@ -95,13 +95,13 @@ function StatLadder({ left, right, preselectedLogin }: StatLadderProps) {
       {STAT_ORDER.map((key) => (
         <li
           key={key}
-          className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-dashed border-border py-1.5 font-mono text-xs last:border-b-0"
+          className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-dashed border-border py-1.5 text-xs last:border-b-0"
         >
-          <span className="text-end">{renderValue(left, key, "text-chart-home")}</span>
+          <span className="text-end">{renderValue(left, key, "text-foreground")}</span>
           <span className="text-[10px] font-semibold tracking-wider text-muted-foreground">
             {statShort(key)}
           </span>
-          <span>{renderValue(right, key, "text-chart-away")}</span>
+          <span>{renderValue(right, key, "text-foreground")}</span>
         </li>
       ))}
     </ol>

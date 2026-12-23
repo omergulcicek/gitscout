@@ -149,7 +149,7 @@ describe("DuelPicker", () => {
     const ada = makePlayer("ada", "Ada Lovelace")
     vi.mocked(getPlayer).mockResolvedValue({
       ...octocat,
-      similar: [{ player: ada, shared: [], match: null }],
+      similar: [{ player: ada, shared: [], languages: [], match: null }],
       similarTr: [],
       similarCreators: []
     } as unknown as PlayerDetail)
@@ -177,7 +177,7 @@ describe("DuelPicker", () => {
     vi.mocked(getPlayersByLogin).mockResolvedValue([octocatMixed])
     vi.mocked(getPlayer).mockResolvedValue({
       ...octocatLower,
-      similar: [{ player: octocatMixed, shared: [], match: null }],
+      similar: [{ player: octocatMixed, shared: [], languages: [], match: null }],
       similarTr: [],
       similarCreators: []
     } as unknown as PlayerDetail)
