@@ -30,7 +30,7 @@ export function BitmapText({
   if (!layout) {
     return (
       <span
-        className="block truncate font-mono leading-none font-bold"
+        className="block truncate font-classic leading-none font-bold"
         style={{ color, fontSize: (font.glyphs[" "]?.length ?? 0) * scale }}
       >
         {text}

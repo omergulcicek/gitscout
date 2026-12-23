@@ -1,6 +1,13 @@
-import { Ghost } from "lucide-react"
+import { BADGE_SIGNATURE } from "@/constants/badge.constants"
+import { SKYLINE_COLORS } from "@/constants/skyline-card.constants"
 
+import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
+import { SkylineArt, SkylineBack } from "@/components/shared/player/SkylineArt"
 import * as m from "@/paraglide/messages.js"
+
+const COLORS = SKYLINE_COLORS.gold
+/** No weeks at all: the skyline lies flat. */
+const EMPTY_YEAR = ""
 
 const STAT_LABELS = [
   m.stat_short_act,
@@ -19,8 +26,8 @@ type LostCardProps = {
 }
 
 /**
- * A gold card rated 404 for "not found" pages. It mirrors the player card's look with the shared
- * `scout-card` styles but stays decorative, so it doesn't need a real player.
+ * A gold card rated 404 for "not found" pages. It mirrors the 2027 card (`SkylineCard`)
+ * but stays decorative, so it doesn't need a real player.
  */
 export function LostCard({ name, subtitle }: LostCardProps) {
   return (
@@ -29,72 +36,51 @@ export function LostCard({ name, subtitle }: LostCardProps) {
       <div className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10" />
       <figure
         data-rarity="gold"
-        className="lost-card scout-card relative flex h-120 w-80 shrink-0 flex-col overflow-hidden rounded-[28px] p-2 max-[351px]:[zoom:0.9]"
+        data-design="2027"
+        style={{
+          "--card-ink": COLORS.ink,
+          "--card-muted": COLORS.muted,
+          backgroundColor: COLORS.ground
+        }}
+        className="lost-card scout-card relative h-120 w-80 shrink-0 rounded-[28px] font-card max-[351px]:[zoom:0.9]"
       >
-        <div className="scout-card-inner relative flex min-h-0 flex-1 flex-col rounded-[20px] px-5 pt-5 pb-4">
-          <div className="scout-card-texture pointer-events-none absolute inset-0 rounded-[20px]" />
+        <SkylineBack skyline={EMPTY_YEAR} rarity="gold" />
+        {/* Where the photo would be: the mascot, since there is no one to show. */}
+        <div
+          style={{ backgroundColor: COLORS.fold }}
+          className="absolute inset-x-0 top-0 grid aspect-square place-items-center rounded-t-[28px]"
+        >
+          <GitscoutMark className="mt-6 size-30 text-(--card-ink) opacity-80" />
+        </div>
+        <SkylineArt skyline={EMPTY_YEAR} rarity="gold" />
 
-          <div className="relative flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="scout-card-accent font-mono text-6xl leading-none font-bold tracking-tighter tabular-nums">
-                404
-              </span>
-              <span className="mt-1.5 text-xs font-semibold tracking-widest uppercase">???</span>
-            </div>
-            <span className="scout-card-chip rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase">
-              {m.lost_card_chip()}
-            </span>
-          </div>
+        <div className="absolute top-3 left-3 flex flex-col">
+          <span className="text-[39px] leading-9 font-bold tracking-[-0.04em]">404</span>
+          <span className="mt-1.25 text-[11px] leading-3.25 font-bold">???</span>
+        </div>
 
-          <div className="relative mt-3 flex h-38 justify-center">
-            <div className="scout-card-avatar grid aspect-square h-full place-items-center rounded-full">
-              <Ghost className="scout-card-accent size-16" strokeWidth={1.5} />
-            </div>
-          </div>
-
-          <div className="relative mt-4 flex flex-col items-center text-center">
-            <p className="line-clamp-2 text-xl leading-tight font-semibold text-balance break-all">
-              {name}
-            </p>
-            <p className="scout-card-muted mt-1 line-clamp-1 text-xs">{subtitle}</p>
-          </div>
-
-          <div className="scout-card-rule relative mx-auto mt-4 w-full border-t" />
-
-          {/* Stat row reads "· · 404 · ·": the number spans the two middle slots so it stays legible. */}
-          <div className="relative mt-3 grid grid-cols-6 gap-x-1 gap-y-0.5 py-1">
+        <div className="absolute inset-x-5.5 top-81.25 bottom-4.75 flex flex-col">
+          <p className="truncate text-[21px] leading-6.25 font-bold">{name}</p>
+          <p className="scout-card-muted mt-0.5 truncate text-[13px] leading-4">{subtitle}</p>
+          <div className="mt-4.25 flex justify-between">
             {STAT_LABELS.map((label, index) => (
-              <span
-                key={index}
-                className="scout-card-muted text-center text-[10px] font-semibold tracking-wider"
-              >
-                {label()}
+              <span key={index} className="flex flex-col items-center gap-0.5">
+                <span className="text-[21px] leading-5.5 font-bold">–</span>
+                <span className="scout-card-muted text-[10.5px] leading-3.25 font-medium tracking-[0.06em]">
+                  {label()}
+                </span>
               </span>
             ))}
-            <Dot />
-            <Dot />
-            <span className="scout-card-accent col-span-2 flex h-6 items-center justify-center font-mono text-xl leading-none font-bold tracking-widest tabular-nums">
-              404
-            </span>
-            <Dot />
-            <Dot />
           </div>
-
-          <div className="relative mt-auto flex items-center pt-3 text-[11px]">
-            <span lang="en" className="scout-card-muted font-semibold tracking-wide uppercase">
-              Gitscout
+          <div className="mt-auto flex items-center justify-between text-[12.5px] leading-3.5">
+            <span className="font-semibold">{m.lost_card_chip()}</span>
+            <span className="scout-card-muted inline-flex items-center gap-1.25 font-medium">
+              <GitscoutMark className="size-3" />
+              {BADGE_SIGNATURE}
             </span>
           </div>
         </div>
       </figure>
     </div>
-  )
-}
-
-function Dot() {
-  return (
-    <span className="scout-card-accent flex h-6 items-center justify-center text-2xl leading-none">
-      •
-    </span>
   )
 }

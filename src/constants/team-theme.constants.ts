@@ -278,3 +278,8 @@ export const TEAM_CREST_FILES: Partial<Record<Team, string>> = {
   sevilla: "sevilla.webp",
   roma: "roma.webp"
 }
+
+/** Single-colour crests that vanish on their own club's colour: the white file drawn on the card's plate. */
+export const TEAM_CREST_ON_GROUND_FILES: Partial<Record<Team, string>> = {
+  liverpool: "liverpool-white.svg"
+}
