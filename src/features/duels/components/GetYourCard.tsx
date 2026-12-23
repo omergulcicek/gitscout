@@ -5,7 +5,7 @@ import type { CardRequestSource } from "@/schemas/analytics.schema"
 import { number } from "@/helpers/player-text"
 
 import { AddPlayerForm } from "@/components/shared/AddPlayerForm"
-import { UnscoutedCards } from "@/features/duels/components/UnscoutedCards"
+import { UnscoutedCards } from "@/components/shared/player/UnscoutedCards"
 import * as m from "@/paraglide/messages.js"
 
 type GetYourCardProps = {

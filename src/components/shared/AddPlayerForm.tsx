@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import type { FormEvent, ReactNode } from "react"
+import type { FormEvent } from "react"
 
 import { useNavigate } from "@tanstack/react-router"
 import { CornerDownLeft, LoaderCircle } from "lucide-react"
@@ -47,8 +47,6 @@ type AddPlayerFormProps = {
   destination?: "card" | "recap"
   /** The button's text; the card page's wording by default. */
   submitLabel?: string
-  /** A second button beside the submit one, such as leaving the search; only the default variant shows it. */
-  secondaryAction?: ReactNode
   /** Focuses the field on mount, for a search the person just opened on purpose. */
   autoFocus?: boolean
 }
@@ -60,7 +58,6 @@ export function AddPlayerForm({
   variant = "default",
   destination = "card",
   submitLabel = m.add_submit(),
-  secondaryAction,
   autoFocus = false
 }: AddPlayerFormProps) {
   const navigate = useNavigate()
@@ -258,7 +255,6 @@ export function AddPlayerForm({
             submitLabel
           )}
         </Button>
-        {secondaryAction}
       </div>
       {progressList}
       <p role="alert" className="text-sm text-destructive empty:hidden">
