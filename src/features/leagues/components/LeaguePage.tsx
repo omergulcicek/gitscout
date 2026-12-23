@@ -1,34 +1,28 @@
-import { Crown, Plus, Trophy } from "lucide-react"
-import { cn } from "cn"
+import { Link, useHydrated } from "@tanstack/react-router"
+import { ArrowLeft, Trophy } from "lucide-react"
 
-import type { LeagueMember } from "@/types/league.types"
+import type { League } from "@/types/league.types"
 import { FRIEND_LEAGUE_PUBLIC_MIN } from "@/constants/league.constants"
 
-import { recentPoints } from "@/helpers/league-month"
+import { monthEnd, monthStart } from "@/helpers/league-month"
+import { getLangParam } from "@/helpers/localized-url"
 
 import { useLeague } from "@/hooks/use-league"
 import { useViewer } from "@/hooks/use-viewer"
 
+import { PageBackdrop } from "@/components/shared/PageBackdrop"
 import { PageHeader } from "@/components/shared/PageHeader"
-import { PlayerCardMedium } from "@/components/shared/player/PlayerCardMedium"
+import { buttonVariants } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { LeagueCrest } from "@/features/leagues/components/LeagueCrest"
 import { LeagueExitButton } from "@/features/leagues/components/LeagueExitButton"
 import { LeagueInviteButton } from "@/features/leagues/components/LeagueInviteButton"
 import { LeagueJoinBox } from "@/features/leagues/components/LeagueJoinBox"
-import { LeagueRow } from "@/features/leagues/components/LeagueRow"
-import {
-  activeDays,
-  currentStreak,
-  gapAbove,
-  raceSummary,
-  shortNames
-} from "@/features/leagues/helpers/league-stats"
+import { LeagueRaceLine } from "@/features/leagues/components/LeagueRaceLine"
+import { LeagueStandings } from "@/features/leagues/components/LeagueStandings"
+import { RacePanel } from "@/features/leagues/components/RacePanel"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
-
-/** A lonely league shows this many rows, the empty ones inviting people in. */
-const MIN_ROWS = 3
-
-const COLUMN_LABEL = "h-5 text-sm leading-5 font-medium"
 
 const monthLabel = (month: string) =>
   new Intl.DateTimeFormat(getLocale(), {
@@ -37,161 +31,95 @@ const monthLabel = (month: string) =>
     timeZone: "UTC"
   }).format(new Date(`${month}T00:00:00Z`))
 
+const DAY_MS = 24 * 60 * 60_000
+
+const daysInMonth = (month: string) =>
+  Math.round((monthEnd(month).getTime() - Date.parse(`${month}T00:00:00Z`)) / DAY_MS)
+
 /**
- * One league: everyone with the link sees the table; people outside it get the invite first. Who is
+ * One league: everyone with the link sees the race; people outside it get the invite beside it. Who is
  * looking is known only in the browser, so the server's page is the same for everybody.
  */
 export function LeaguePage({ code }: { code: string }) {
   const { data: league } = useLeague(code)
-  const { data: viewer, isPending } = useViewer()
+  const viewerQuery = useViewer()
+  // The page can hydrate after the session request has answered; until then it renders as the server did.
+  const hydrated = useHydrated()
+  const viewer = hydrated ? viewerQuery.data : undefined
+  const isKnown = hydrated && !viewerQuery.isPending
   const isMember = league.members.some((member) => member.login === viewer?.login)
-  const showJoin = !isPending && !isMember
-  const max = Math.max(0, ...league.members.map((member) => member.points ?? 0))
-  const leader = league.members.length > 1 && max > 0 ? league.members[0] : undefined
-  const emptyRows = Math.max(0, MIN_ROWS - league.members.length)
-  const month = monthLabel(league.month)
-  const monthLength = daysInMonth(league.month)
+  const ownLogin = isMember ? viewer?.login : undefined
   const hasDays = league.members.some((member) => member.days)
-  const race = shortNames(
-    league.members.map(({ login, player, points }) => ({ login, name: player.name, points }))
-  )
-  const summary = raceSummary(race)
-  const behind = isMember && viewer ? gapAbove(race, viewer.login) : null
 
   return (
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-6 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-2 pb-20 outline-none sm:px-6"
     >
-      {/* The invitation comes first for anyone outside the league. */}
-      {showJoin ? <LeagueJoinBox league={league} /> : null}
+      <PageBackdrop />
+      <div className="flex flex-col gap-3">
+        <Link
+          to="/{-$lang}/league"
+          params={{ lang: getLangParam() }}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "-ms-2 w-fit ps-2"
+          })}
+        >
+          <ArrowLeft aria-hidden />
+          {m.company_league_back()}
+        </Link>
+        <div className="flex items-center gap-4">
+          <LeagueCrest leagueKey={league.boardKey} size={64} />
+          <PageHeader title={league.name} className="min-w-0 gap-1 wrap-anywhere">
+            <p className="text-sm text-balance text-muted-foreground">
+              <span className="max-sm:hidden">{m.league_title()} · </span>
+              {m.league_meta({ members: league.members.length, days: league.daysLeft })}
+            </p>
+          </PageHeader>
+        </div>
+      </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader eyebrow={`${m.league_title()} · ${month}`} title={league.name}>
-          <p className="text-sm text-muted-foreground">
-            {m.league_meta({ members: league.members.length, days: league.daysLeft })}
-          </p>
-          {summary ? (
-            <p className="text-sm font-medium text-balance">
-              {summary.kind === "tie"
-                ? m.league_race_tie({
-                    names: new Intl.ListFormat(getLocale(), { type: "conjunction" }).format(
-                      summary.names
-                    ),
-                    points: summary.points
-                  })
-                : isMember && summary.login === viewer?.login
-                  ? m.league_race_you_lead({ gap: summary.gap })
-                  : m.league_race_lead({ name: summary.name, gap: summary.gap })}
-              {behind ? (
-                <>
-                  {" "}
-                  {behind.gap === 0
-                    ? m.league_race_level({ place: behind.place, name: behind.name })
-                    : m.league_race_behind({
-                        place: behind.place,
-                        name: behind.name,
-                        gap: behind.gap
-                      })}
-                </>
-              ) : null}
-            </p>
-          ) : null}
-          {/* Members only: a new league is missing from the public ranking until it is big enough. */}
-          {isMember && league.members.length < FRIEND_LEAGUE_PUBLIC_MIN ? (
-            <p className="max-w-prose text-sm text-balance text-muted-foreground">
-              {m.league_forming_hint({
-                min: FRIEND_LEAGUE_PUBLIC_MIN,
-                left: FRIEND_LEAGUE_PUBLIC_MIN - league.members.length
-              })}
-            </p>
-          ) : null}
-        </PageHeader>
-        {/* Beside the leader on wide screens; up here where the leader column doesn't show. */}
-        {isMember ? (
-          <div className={leader ? "md:hidden" : undefined}>
-            <LeagueInviteButton code={league.code} name={league.name} />
+      <RacePanel
+        month={league.month}
+        daysLeft={league.daysLeft}
+        members={league.members}
+        viewerLogin={ownLogin}
+      >
+        {/* Outsiders see who leads on the podium; the invite needs the room. */}
+        {isMember ? <LeagueRaceLine members={league.members} ownLogin={ownLogin} /> : null}
+        {!isKnown ? (
+          <div className="mt-auto flex flex-col gap-3">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-9 w-36" />
+          </div>
+        ) : isMember ? (
+          <MemberActions league={league} />
+        ) : (
+          <LeagueJoinBox league={league} />
+        )}
+      </RacePanel>
+
+      <section aria-labelledby="league-standings-heading" className="flex flex-col gap-3">
+        <h2 id="league-standings-heading" className="text-lg font-semibold text-balance">
+          {m.league_board_heading()}
+        </h2>
+        <LeagueStandings
+          members={league.members}
+          viewerLogin={ownLogin}
+          monthLength={daysInMonth(league.month)}
+        />
+        {hasDays ? (
+          <div className="flex flex-col gap-1 px-1 text-xs text-muted-foreground">
+            <p className="text-pretty">{m.league_days_legend()}</p>
+            <p className="text-pretty">{m.league_tie_rule()}</p>
           </div>
         ) : null}
-      </div>
+      </section>
 
-      <div
-        className={
-          leader
-            ? "grid gap-5 md:grid-cols-[1fr_13.75rem] md:items-start lg:gap-8"
-            : "flex flex-col"
-        }
-      >
-        {/* A label of the same height as the leader's, so the table and the card start level. */}
-        <div className="flex min-w-0 flex-col gap-2">
-          {leader ? (
-            <p className={`${COLUMN_LABEL} max-md:hidden`}>{m.league_board_heading()}</p>
-          ) : null}
-          <ol className="surface flex flex-col divide-y overflow-hidden">
-            {league.members.map((member) => (
-              <LeagueRow
-                key={member.login}
-                member={member}
-                max={max}
-                isViewer={member.login === viewer?.login}
-                monthLength={monthLength}
-              />
-            ))}
-            {Array.from({ length: emptyRows }, (_, index) => (
-              <li
-                key={`empty-${index}`}
-                aria-hidden
-                className="flex items-center gap-3 px-3 py-2.5 opacity-60 sm:px-4"
-              >
-                <span className="w-5 shrink-0" />
-                <span className="flex size-9 items-center justify-center rounded-full border border-dashed">
-                  <Plus className="size-4 text-muted-foreground" />
-                </span>
-                <span className="text-sm text-muted-foreground">{m.league_empty_seat()}</span>
-              </li>
-            ))}
-          </ol>
-          {hasDays ? (
-            <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-              <p className="text-pretty">{m.league_days_legend()}</p>
-              <p className="text-pretty">{m.league_tie_rule()}</p>
-            </div>
-          ) : null}
-        </div>
-        {leader ? (
-          <aside className="flex flex-col items-center gap-3">
-            <figure className="flex flex-col items-center gap-2">
-              <figcaption className={`${COLUMN_LABEL} inline-flex items-center gap-1.5`}>
-                <Crown aria-hidden className="size-4 text-github-star" />
-                {m.league_leader()}
-              </figcaption>
-              <div className="w-55">
-                <PlayerCardMedium player={leader.player} />
-              </div>
-              <LeaderStats leader={leader} />
-            </figure>
-            {/* On narrow screens the invite already sits above the table. */}
-            {isMember ? (
-              <LeagueInviteButton
-                code={league.code}
-                name={league.name}
-                short
-                className="w-55 max-md:hidden"
-              />
-            ) : null}
-          </aside>
-        ) : null}
-      </div>
-
-      {league.champions.length > 0 ? (
-        <p className="inline-flex items-center gap-1.5 text-sm">
-          <Trophy aria-hidden className="size-4 shrink-0 text-github-star" />
-          {m.league_last_champion({ name: league.champions.join(", ") })}
-        </p>
-      ) : null}
-
-      {league.pastChampions.length > 0 ? <PastChampions titles={league.pastChampions} /> : null}
+      <Champions league={league} />
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-t pt-4">
         <p className="max-w-prose flex-1 basis-80 text-xs text-pretty text-muted-foreground">
@@ -211,54 +139,47 @@ export function LeaguePage({ code }: { code: string }) {
   )
 }
 
-const daysInMonth = (month: string) => {
-  const start = new Date(`${month}T00:00:00Z`)
-  return new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0)).getUTCDate()
-}
-
-/** The leader's month in four numbers, under their card; only the points without a daily calendar. */
-function LeaderStats({ leader }: { leader: LeagueMember }) {
-  const { days, points } = leader
-  const stats = [
-    { label: m.league_stat_points(), value: String(points ?? 0) },
-    ...(days
-      ? [
-          {
-            label: m.league_stat_active(),
-            value: m.league_stat_active_value({ active: activeDays(days), total: days.length })
-          },
-          {
-            label: m.league_stat_streak(),
-            value: m.league_stat_streak_value({ count: currentStreak(days) })
-          },
-          { label: m.league_stat_last_week(), value: `+${recentPoints(days)}` }
-        ]
-      : [])
-  ]
+function MemberActions({ league }: { league: League }) {
+  const missing = FRIEND_LEAGUE_PUBLIC_MIN - league.members.length
   return (
-    <dl className="surface grid w-55 grid-cols-2 gap-px overflow-hidden bg-border p-0">
-      {stats.map((stat) => (
-        <div key={stat.label} className="flex flex-col gap-0.5 bg-card px-3 py-2">
-          <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-          <dd className="font-mono text-sm font-semibold tabular-nums">{stat.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="mt-auto flex flex-col items-start gap-3">
+      {/* A new league is missing from the public ranking until it is big enough. */}
+      {missing > 0 ? (
+        <p className="text-sm text-balance text-muted-foreground">
+          {m.league_forming_hint({ min: FRIEND_LEAGUE_PUBLIC_MIN, left: missing })}
+        </p>
+      ) : null}
+      <LeagueInviteButton code={league.code} name={league.name} />
+    </div>
   )
 }
 
-/** Winners of the months before last, newest first: the months share one column, so the names line up. */
-function PastChampions({ titles }: { titles: { month: string; names: string[] }[] }) {
+/** Every finished month's winners, last month first and marked. */
+function Champions({ league }: { league: League }) {
+  const lastMonth = monthStart(new Date(`${league.month}T00:00:00Z`), -1)
+  const titles = [
+    ...(league.champions.length > 0 ? [{ month: lastMonth, names: league.champions }] : []),
+    ...league.pastChampions
+  ]
+  if (titles.length === 0) return null
   return (
-    <section aria-labelledby="past-champions-heading" className="flex flex-col gap-2">
-      <h2 id="past-champions-heading" className={cn(COLUMN_LABEL, "text-balance")}>
+    <section aria-labelledby="past-champions-heading" className="flex flex-col gap-3">
+      <h2 id="past-champions-heading" className="text-lg font-semibold text-balance">
         {m.league_past_champions()}
       </h2>
-      <ol className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+      <ol className="surface flex flex-col divide-y overflow-hidden text-sm">
         {titles.map((title) => (
-          <li key={title.month} className="col-span-2 grid grid-cols-subgrid">
-            <span className="text-muted-foreground">{monthLabel(title.month)}</span>
-            <span className="text-pretty">{title.names.join(", ")}</span>
+          <li key={title.month} className="flex items-center gap-3 px-3 py-3 sm:px-4">
+            <Trophy
+              aria-hidden
+              className={
+                title.month === lastMonth
+                  ? "size-4 shrink-0 text-github-star"
+                  : "size-4 shrink-0 text-muted-foreground"
+              }
+            />
+            <span className="min-w-0 flex-1 font-medium text-pretty">{title.names.join(", ")}</span>
+            <span className="shrink-0 text-muted-foreground">{monthLabel(title.month)}</span>
           </li>
         ))}
       </ol>

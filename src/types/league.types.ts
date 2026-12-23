@@ -16,6 +16,8 @@ export type LeagueMember = {
 /** A league as anyone with its link sees it; nothing here depends on who is looking. */
 export type League = {
   code: string
+  /** The league's key in the public ranking; its crest is drawn from it. */
+  boardKey: string
   name: string
   ownerLogin: string
   /** The oldest member after the founder, who takes over if they leave; null when they are alone. */

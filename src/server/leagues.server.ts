@@ -131,6 +131,7 @@ export const findLeague = createServerOnlyFn(async (input: string): Promise<Leag
   const history = monthTitles(lastTitles, nameOf)
   return {
     code: code.data,
+    boardKey: row.boardKey,
     name: row.name,
     ownerLogin: row.ownerLogin ?? "",
     successor: successorOf(row, nameOf),

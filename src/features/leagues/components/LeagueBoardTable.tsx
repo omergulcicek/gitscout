@@ -1,35 +1,31 @@
 import type { ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { ChevronRight, Lock, Plus, Users } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { cn } from "cn"
 
-import type { LeagueBoard, LeagueBoardEntry, LeagueFace, MyLeague } from "@/types/league.types"
-import { FRIEND_LEAGUE_PUBLIC_MIN, LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
+import type { LeagueBoard, LeagueBoardEntry, MyLeague } from "@/types/league.types"
+import { FRIEND_LEAGUE_PUBLIC_MIN } from "@/constants/league.constants"
 
-import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
-import { CompanyLogo } from "@/components/shared/CompanyLogo"
 import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
-import { leagueHue } from "@/features/leagues/helpers/league-hue"
+import { CompanyLeagues } from "@/features/leagues/components/CompanyLeagues"
+import { LeagueCrest } from "@/features/leagues/components/LeagueCrest"
+import { LeagueMark } from "@/features/leagues/components/LeagueMark"
+import { LeagueMembers } from "@/features/leagues/components/LeagueMembers"
+import { LeagueMonth } from "@/features/leagues/components/LeagueMonth"
+import { LeaguePodium } from "@/features/leagues/components/LeaguePodium"
+import { LEAGUE_LINK_CLASS, LeagueRowLink } from "@/features/leagues/components/LeagueRowLink"
+import { LeagueSubLine } from "@/features/leagues/components/LeagueSubLine"
+import { PODIUM_SIZE } from "@/features/leagues/components/PodiumStep"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
 
 const ROW_CLASS = "flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4"
-const LINK_CLASS =
-  "transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
 /** Fixed columns, so the headings sit over them on every row. */
 const RANK_CLASS = "w-6 shrink-0 text-center sm:w-7"
 const MEMBERS_CLASS = "flex w-10 shrink-0 justify-end sm:w-28"
 const SCORE_CLASS = "w-10 shrink-0 text-end sm:w-12"
-/** Members drawn on a ranked row before the rest become a "+N" circle; a phone has room for fewer. */
-const STACK_DESKTOP = 5
-const STACK_PHONE = 1
-/** Faces on a card waiting for the ranking, where the name needs the room. */
-const CARD_FACES = 3
-/** While the ranking is this short, the next place shows as open. */
-const OPEN_PLACE_UNTIL = 3
 
 type LeagueBoardTableProps = {
   board: LeagueBoard
@@ -42,15 +38,15 @@ type LeagueBoardTableProps = {
   forming?: readonly MyLeague[]
   /** The row naming a new league, opened at the end of the person's leagues outside the ranking. */
   draft?: ReactNode
-  /** What the person can do next under the ranking: create a league, or sign in first. */
+  /** Under the month's calendar: the way to a new league, or why there isn't one. */
   actions?: ReactNode
   /** Starts a new league for the person, or their sign-in first; without it the open place isn't offered. */
   onStartLeague?: () => void
 }
 
 /**
- * Leagues with a score ranked by it, then company leagues without enough verified members as an alphabetical
- * grid: they have no place to show, so a narrow list of them would only be long.
+ * This month's ranking: the best three on a podium beside the month's calendar, the rest as rows under it, then
+ * the company leagues that have no score yet.
  */
 export function LeagueBoardTable({
   board,
@@ -61,14 +57,7 @@ export function LeagueBoardTable({
   onStartLeague
 }: LeagueBoardTableProps) {
   const ranked = board.entries.filter((entry) => entry.rank !== null)
-  const unranked = board.entries.filter((entry) => entry.rank === null)
-  // Companies with someone verified are the next to enter the ranking, so they come first, out of the A–Z grid.
-  // A company's size says nothing about whether its people verify, so only the verified count and the name order them.
-  const collator = new Intl.Collator(getLocale())
-  const closest = unranked
-    .filter((entry) => entry.kind === "company" && entry.verified > 0)
-    .sort((a, b) => b.verified - a.verified || collator.compare(a.name, b.name))
-  const waiting = unranked.filter((entry) => !closest.includes(entry))
+  const rest = ranked.slice(PODIUM_SIZE)
 
   return (
     <>
@@ -81,78 +70,39 @@ export function LeagueBoardTable({
             {m.league_board_meta({ count: ranked.length, days: board.daysLeft })}
           </p>
         </div>
-        {ranked.length === 0 && forming.length === 0 ? (
-          <p className="surface px-4 py-6 text-sm text-muted-foreground">
-            {m.league_board_empty()}
-          </p>
-        ) : ranked.length === 0 ? null : (
+        <div className="surface grid overflow-hidden lg:grid-cols-[17rem_1fr]">
+          <div className="flex flex-col gap-5 p-5 sm:p-6 lg:border-e">
+            <LeagueMonth month={board.month} daysLeft={board.daysLeft} />
+            {actions}
+          </div>
+          {ranked.length === 0 ? (
+            <p className="self-center px-5 pb-6 text-sm text-balance text-muted-foreground sm:px-6 lg:py-6">
+              {m.league_board_empty()}
+            </p>
+          ) : (
+            <LeaguePodium
+              entries={ranked.slice(0, PODIUM_SIZE)}
+              mine={mine}
+              onStartLeague={onStartLeague}
+            />
+          )}
+        </div>
+        {rest.length > 0 ? (
           <div className="surface overflow-hidden">
             <ColumnHeadings />
-            <ol className="flex flex-col divide-y border-t">
-              {ranked.map((entry) => (
+            <ol start={PODIUM_SIZE + 1} className="flex flex-col divide-y border-t">
+              {rest.map((entry) => (
                 <li key={`${entry.kind}:${entry.id}`}>
                   <BoardRow entry={entry} own={ownLeague(mine, entry)} />
                 </li>
               ))}
-              {onStartLeague && ranked.length < OPEN_PLACE_UNTIL ? (
-                <li>
-                  <OpenPlaceRow place={ranked.length + 1} onClick={onStartLeague} />
-                </li>
-              ) : null}
             </ol>
           </div>
-        )}
+        ) : null}
         {forming.length > 0 || draft ? <FormingRows leagues={forming} draft={draft} /> : null}
-        {actions}
         <Legend />
       </section>
-
-      {closest.length > 0 ? (
-        <section aria-labelledby="league-closest-heading" className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 id="league-closest-heading" className="text-lg font-semibold text-balance">
-              {m.league_board_closest_heading()}
-            </h2>
-            <p className="text-sm text-balance text-muted-foreground">
-              {m.league_board_closest_note({ min: LEAGUE_ACTIVE_MIN })}
-            </p>
-          </div>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {closest.map((entry) => (
-              <li key={`${entry.kind}:${entry.id}`}>
-                <WaitingCard entry={entry} own={ownLeague(mine, entry)} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {waiting.length > 0 ? (
-        <section aria-labelledby="league-waiting-heading" className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2
-              id="league-waiting-heading"
-              className="flex items-center gap-2 text-lg font-semibold"
-            >
-              {m.league_board_waiting_heading()}
-              <AutoChip />
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {m.league_board_waiting_meta({ count: waiting.length })}
-            </p>
-          </div>
-          <p className="max-w-2xl text-sm text-pretty text-muted-foreground">
-            {m.league_board_legend_auto()}
-          </p>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {waiting.map((entry) => (
-              <li key={`${entry.kind}:${entry.id}`}>
-                <WaitingCard entry={entry} own={ownLeague(mine, entry)} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <CompanyLeagues entries={board.entries} />
     </>
   )
 }
@@ -177,17 +127,10 @@ function FormingRows({ leagues, draft }: { leagues: readonly MyLeague[]; draft: 
             <Link
               to="/{-$lang}/league/$code"
               params={{ lang, code: league.code }}
-              className={cn(LINK_CLASS, ROW_CLASS)}
+              className={cn(LEAGUE_LINK_CLASS, ROW_CLASS)}
             >
-              <span className="w-6 shrink-0 text-center font-mono text-sm text-muted-foreground">
-                –
-              </span>
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-[22%] bg-muted ring-1 ring-border ring-inset"
-              >
-                <Users className="size-4 text-muted-foreground" />
-              </span>
+              <span className="w-6 shrink-0 text-center text-sm text-muted-foreground">–</span>
+              <LeagueCrest leagueKey={league.boardKey} size={32} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium">{league.name}</span>
                 <span className="text-xs text-balance text-muted-foreground">
@@ -211,36 +154,6 @@ function FormingRows({ leagues, draft }: { leagues: readonly MyLeague[]; draft: 
   )
 }
 
-/** The next place while the ranking is short: it opens the same new league row as the button above. */
-function OpenPlaceRow({ place, onClick }: { place: number; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        LINK_CLASS,
-        ROW_CLASS,
-        "m-2 w-[calc(100%-1rem)] rounded-lg border border-dashed text-start text-muted-foreground"
-      )}
-    >
-      <span className="w-6 shrink-0 text-center font-mono text-sm tabular-nums">{place}</span>
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-[22%] border border-dashed"
-      >
-        <Plus className="size-4" />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium text-foreground">
-          {m.league_board_open_place({ place })}
-        </span>
-        <span className="truncate text-xs">{m.league_board_open_place_cta()}</span>
-      </span>
-      <ChevronRight aria-hidden className="size-4 shrink-0" />
-    </button>
-  )
-}
-
 /** Visible headings over the ranked rows, so the bare numbers on the right read as the score. */
 function ColumnHeadings() {
   return (
@@ -258,69 +171,6 @@ function ColumnHeadings() {
   )
 }
 
-/** Where a row leads: a company's page, one of the person's own friend leagues, or nowhere for the rest. */
-function RowLink({
-  entry,
-  own,
-  className,
-  children
-}: {
-  entry: LeagueBoardEntry
-  own: MyLeague | undefined
-  className: string
-  children: (end: ReactNode) => ReactNode
-}) {
-  const lang = getLangParam()
-  const chevron = <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-
-  if (entry.kind === "company") {
-    return (
-      <Link
-        to="/{-$lang}/league/c/$slug"
-        params={{ lang, slug: entry.id }}
-        className={cn(LINK_CLASS, className)}
-      >
-        {children(chevron)}
-      </Link>
-    )
-  }
-  if (own) {
-    return (
-      <Link
-        to="/{-$lang}/league/$code"
-        params={{ lang, code: own.code }}
-        className={cn(LINK_CLASS, className)}
-      >
-        {children(chevron)}
-      </Link>
-    )
-  }
-  // A friend league's code is its invite, so outsiders see the row without a way in.
-  return (
-    <div className={className}>
-      {children(
-        <span className="flex size-4 shrink-0 items-center justify-center">
-          <Lock aria-hidden className="size-3.5 text-muted-foreground" />
-          <span className="sr-only">{m.league_board_private()}</span>
-        </span>
-      )}
-    </div>
-  )
-}
-
-function LeagueMark({ entry }: { entry: LeagueBoardEntry }) {
-  if (entry.kind === "company") return <CompanyLogo name={entry.name} logo={entry.logo} size={32} />
-  return (
-    <span
-      aria-hidden
-      style={{ "--league-hue": leagueHue(entry.id) }}
-      className="league-tone flex size-8 shrink-0 items-center justify-center rounded-[22%]"
-    >
-      <Users className="size-4" />
-    </span>
-  )
-}
-
 /** A friend league the person is in; company leagues have no member list on the board. */
 function ownLeague(mine: ReadonlyMap<string, MyLeague>, entry: LeagueBoardEntry) {
   return entry.kind === "friend" ? mine.get(entry.id) : undefined
@@ -329,117 +179,33 @@ function ownLeague(mine: ReadonlyMap<string, MyLeague>, entry: LeagueBoardEntry)
 function BoardRow({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | undefined }) {
   return (
     // No own-row mark: the members' faces already set the person's leagues apart from the letters of the rest.
-    <RowLink entry={entry} own={own} className={ROW_CLASS}>
+    <LeagueRowLink entry={entry} own={own} className={ROW_CLASS}>
       {(end) => (
         <>
-          <span
-            className={cn(
-              RANK_CLASS,
-              "font-mono text-sm tabular-nums",
-              entry.rank !== null && entry.rank <= 3
-                ? "font-medium text-foreground"
-                : "text-muted-foreground"
-            )}
-          >
+          <span className={cn(RANK_CLASS, "font-card text-sm text-muted-foreground tabular-nums")}>
             {entry.rank}
           </span>
-          <LeagueMark entry={entry} />
+          <LeagueMark entry={entry} size={32} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-sm font-medium max-sm:line-clamp-2 sm:truncate">
               {entry.name}
             </span>
             <span className="truncate text-xs text-muted-foreground">
-              <SubLine entry={entry} own={own} />
+              <LeagueSubLine entry={entry} own={own} />
             </span>
           </span>
           <span className={MEMBERS_CLASS}>
-            <MemberStack entry={entry} own={own} />
+            <LeagueMembers entry={entry} own={own} />
             <span className="sr-only">{m.league_board_members_sr({ count: entry.members })}</span>
           </span>
-          <span className={cn(SCORE_CLASS, "font-mono text-sm font-semibold tabular-nums")}>
+          <span className={cn(SCORE_CLASS, "font-card text-sm font-semibold tabular-nums")}>
             {entry.score}
             <span className="sr-only"> {m.league_points_label()}</span>
           </span>
           {end}
         </>
       )}
-    </RowLink>
-  )
-}
-
-/** A league with no score yet: its name, size and faces, nothing to rank it by. */
-function WaitingCard({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | undefined }) {
-  return (
-    <RowLink
-      entry={entry}
-      own={own}
-      className="surface flex h-full items-center gap-3 px-3 py-3 hover:bg-muted"
-    >
-      {(end) => (
-        <>
-          <LeagueMark entry={entry} />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-sm font-medium">{entry.name}</span>
-            <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="truncate">
-                <MemberCount entry={entry} />
-              </span>
-              {/* Below the active line the table has no verified column, so the few who joined show here, out of
-                  the number that puts the league in the ranking. */}
-              {entry.verified > 0 ? (
-                <>
-                  <span aria-hidden>·</span>
-                  <span className="shrink-0 font-medium text-verified">
-                    {m.league_board_verified_progress({
-                      count: entry.verified,
-                      min: LEAGUE_ACTIVE_MIN
-                    })}
-                  </span>
-                </>
-              ) : null}
-            </span>
-          </span>
-          <Faces entry={entry} limit={CARD_FACES} />
-          {end}
-        </>
-      )}
-    </RowLink>
-  )
-}
-
-/**
- * One fact under a ranked league's name: the person's place in their own league, the kind for the rest. A company
- * league adds its verified members, the one place where they differ from its size.
- */
-function SubLine({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | undefined }) {
-  if (own) {
-    return own.standing
-      ? m.league_board_own_place({ place: own.standing.place })
-      : m.league_board_own_pending()
-  }
-  if (entry.kind === "friend") return m.league_board_friend()
-  return (
-    <>
-      {m.league_board_company()} ·{" "}
-      <span className="inline-flex items-center gap-1 align-bottom font-medium text-verified">
-        <VerifiedMark size={12} color="var(--verified)" />
-        {m.league_board_verified({ count: entry.verified })}
-      </span>
-    </>
-  )
-}
-
-/** People in a company league, members who joined a friend league: one wording for both. */
-function MemberCount({ entry }: { entry: LeagueBoardEntry }) {
-  return m.league_board_people({ count: entry.members })
-}
-
-/** The same dashed chip wherever "automatic" appears, so the table and its explanation match. */
-function AutoChip() {
-  return (
-    <span className="inline-flex shrink-0 items-center rounded-full border border-dashed px-2 py-0.5 text-[0.6875rem] font-normal text-muted-foreground">
-      {m.league_board_auto()}
-    </span>
+    </LeagueRowLink>
   )
 }
 
@@ -448,7 +214,7 @@ function Legend() {
   const items = [
     {
       term: (
-        <span className="font-mono font-semibold text-foreground">
+        <span className="font-card font-semibold text-foreground">
           {m.league_board_legend_score_term()}
         </span>
       ),
@@ -476,95 +242,5 @@ function Legend() {
         </div>
       ))}
     </dl>
-  )
-}
-
-const CIRCLE_CLASS =
-  "flex size-6 shrink-0 items-center justify-center rounded-full ring-2 ring-card"
-
-/**
- * A ranked league's members as one row of circles: faces for its members, letters for outsiders, and the rest as
- * "+N" in the last circle, so the stack is the count. A phone keeps one circle and the rest.
- */
-function MemberStack({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | undefined }) {
-  const marks: { key: string; node: ReactNode }[] = own
-    ? own.faces.map((face) => ({ key: face.login, node: <FaceImage face={face} /> }))
-    : [
-        ...entry.initials.map((initial, index) => ({
-          key: `${index}:${initial}`,
-          node: <Initial letter={initial} />
-        })),
-        ...entry.faces.map((face) => ({ key: face.login, node: <FaceImage face={face} /> }))
-      ]
-  const desktop = Math.min(marks.length, STACK_DESKTOP)
-  const phone = Math.min(marks.length, STACK_PHONE)
-  return (
-    <span aria-hidden className="flex shrink-0 items-center -space-x-2">
-      {marks.slice(0, desktop).map((mark, index) => (
-        <span key={mark.key} className={cn("flex", index >= phone && "max-sm:hidden")}>
-          {mark.node}
-        </span>
-      ))}
-      <Rest count={entry.members - phone} className="sm:hidden" />
-      <Rest count={entry.members - desktop} className="max-sm:hidden" />
-    </span>
-  )
-}
-
-function Rest({ count, className }: { count: number; className: string }) {
-  if (count <= 0) return null
-  return (
-    <span
-      className={cn(
-        CIRCLE_CLASS,
-        "w-auto min-w-6 bg-muted px-1 text-[0.6875rem] font-medium text-muted-foreground tabular-nums",
-        className
-      )}
-    >
-      +{count}
-    </span>
-  )
-}
-
-function Initial({ letter }: { letter: string }) {
-  return (
-    <span className={cn(CIRCLE_CLASS, "bg-accent text-[0.6875rem] font-semibold text-foreground")}>
-      {letter}
-    </span>
-  )
-}
-
-function FaceImage({ face }: { face: LeagueFace }) {
-  return (
-    <img
-      src={avatarSrc(face.avatarUrl, 24)}
-      alt=""
-      width={24}
-      height={24}
-      loading="lazy"
-      className="size-6 rounded-full bg-muted ring-2 ring-card"
-    />
-  )
-}
-
-/** A waiting company's first faces on its card. */
-function Faces({
-  entry,
-  limit,
-  className
-}: {
-  entry: LeagueBoardEntry
-  limit: number
-  className?: string
-}) {
-  return (
-    <span aria-hidden className={cn("flex shrink-0 items-center -space-x-2", className)}>
-      {entry.initials.slice(0, limit).map((initial, index) => (
-        <Initial key={index} letter={initial} />
-      ))}
-      {entry.faces.slice(0, limit).map((face) => (
-        <FaceImage key={face.login} face={face} />
-      ))}
-    </span>
   )
 }

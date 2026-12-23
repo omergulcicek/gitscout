@@ -203,6 +203,7 @@ export async function getLeaguesOf(
 }
 
 export type LeagueRow = {
+  boardKey: string
   name: string
   ownerLogin: string | null
   members: { githubId: number; login: string; joinedAt: Date }[]
@@ -213,10 +214,13 @@ export async function getLeagueRow(code: string): Promise<LeagueRow | null> {
   if (usesSampleData) return sampleLeagueRow(code)
   const sql = getDb()
   const [league] = z
-    .array(z.object({ name: z.string(), owner_login: z.string().nullable() }))
+    .array(
+      z.object({ name: z.string(), board_key: z.string(), owner_login: z.string().nullable() })
+    )
     .parse(
       await sql`
-        select l.name, a.login as owner_login
+        select l.name, a.login as owner_login,
+          left(encode(sha256(convert_to(l.created_at::text || ':' || l.name, 'UTF8')), 'hex'), 12) as board_key
         from leagues l join accounts a on a.github_id = l.owner_id
         where l.code = ${code}
       `
@@ -234,6 +238,7 @@ export async function getLeagueRow(code: string): Promise<LeagueRow | null> {
       `
     )
   return {
+    boardKey: league.board_key,
     name: league.name,
     ownerLogin: league.owner_login,
     members: members.map((row) => ({

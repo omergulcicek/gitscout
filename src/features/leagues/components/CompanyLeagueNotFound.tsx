@@ -16,11 +16,15 @@ export function CompanyLeagueNotFound() {
       title={m.company_league_not_found_title()}
       description={m.company_league_not_found_description()}
     >
-      <Button nativeButton={false} render={<Link to="/{-$lang}/league" params={{ lang }} />}>
+      <Button
+        variant="gitscout"
+        nativeButton={false}
+        render={<Link to="/{-$lang}/league" params={{ lang }} />}
+      >
         {m.league_not_found_back()}
       </Button>
       <Button
-        variant="outline"
+        variant="gitscout-outline"
         nativeButton={false}
         render={<Link to="/{-$lang}" params={{ lang }} />}
       >

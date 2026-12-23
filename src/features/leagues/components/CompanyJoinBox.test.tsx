@@ -14,10 +14,6 @@ vi.mock("@/hooks/use-viewer", () => ({
   useStartGithubLogin: vi.fn()
 }))
 
-vi.mock("@/features/leagues/components/CompanyRace", () => ({
-  CompanyRace: () => <p>race</p>
-}))
-
 const league: CompanyLeague = {
   slug: "trendyol",
   name: "Trendyol",
@@ -50,21 +46,13 @@ describe("CompanyJoinBox", () => {
 
     expect(screen.getByText(/github profile says trendyol/i)).toBeInTheDocument()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
-    expect(screen.queryByText("race")).not.toBeInTheDocument()
   })
 
-  it("shows the race only to a verified member", () => {
+  it("leaves a verified member to the race", () => {
     viewing("ada", true)
-    renderWithProviders(<CompanyJoinBox league={league} />)
+    const { container } = renderWithProviders(<CompanyJoinBox league={league} />)
 
-    expect(screen.getByText("race")).toBeInTheDocument()
-  })
-
-  it("keeps the race from a verified person outside the company", () => {
-    viewing("linus", true)
-    renderWithProviders(<CompanyJoinBox league={league} />)
-
-    expect(screen.queryByText("race")).not.toBeInTheDocument()
+    expect(container).toHaveTextContent("")
   })
 
   it("points someone outside the table to the company field", () => {

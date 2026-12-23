@@ -1,4 +1,4 @@
-import { Crown, Link2 } from "lucide-react"
+import { Link2 } from "lucide-react"
 import { cn } from "cn"
 
 import type { Rarity } from "@/types/player.types"
@@ -18,6 +18,9 @@ const NAMES = {
 
 /** Row height in rem; rows move by whole rows when the race reorders them. */
 const ROW_REM = 3.25
+
+/** Blocks in a full bar; the bars grow block by block. */
+const BAR_BLOCKS = 20
 
 /** The month's top score; bars are drawn as a share of it. */
 const TOP_POINTS = 214
@@ -123,7 +126,7 @@ export function LeagueStory({ className, fill = false }: LeagueStoryProps) {
               {m.home_league_invite_sent()}
             </span>
             <span
-              className="league-story-day font-mono tabular-nums"
+              className="league-story-day tabular-nums"
               data-before={day.before}
               data-after={day.after}
             />
@@ -141,7 +144,7 @@ export function LeagueStory({ className, fill = false }: LeagueStoryProps) {
           {MEMBERS.map((_member, index) => (
             <span
               key={index}
-              className="absolute left-4 flex w-3 items-center font-mono text-sm text-muted-foreground tabular-nums"
+              className="absolute left-4 flex w-3 items-center text-sm text-muted-foreground tabular-nums"
               style={{ top: `${ROW_REM * index}rem`, height: `${ROW_REM}rem` }}
             >
               {index + 1}
@@ -155,7 +158,7 @@ export function LeagueStory({ className, fill = false }: LeagueStoryProps) {
                 className={cn("absolute inset-x-0 flex items-center ps-10 pe-4", member.seat)}
                 style={{ top: `${ROW_REM * index}rem`, height: `${ROW_REM}rem` }}
               >
-                <span className="flex h-9 w-full items-center rounded-md border border-dashed px-3 text-xs text-muted-foreground">
+                <span className="flex h-9 w-full items-center border border-dashed px-3 text-xs text-muted-foreground">
                   {m.league_empty_seat()}
                 </span>
               </div>
@@ -180,23 +183,28 @@ export function LeagueStory({ className, fill = false }: LeagueStoryProps) {
                 <div
                   className={cn("flex h-full items-center gap-3 bg-card px-2 pe-4", member.enter)}
                 >
-                  <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-sm font-bold">
-                    {names[index]?.charAt(0)}
+                  <span className="relative size-8 shrink-0">
+                    <span className="pixel-corners flex size-full items-center justify-center bg-muted font-card text-sm font-bold">
+                      {names[index]?.charAt(0)}
+                    </span>
                     {"isChampion" in member ? (
-                      <Crown className="league-story-crown absolute -top-3 left-1/2 size-4 -translate-x-1/2 fill-github-star text-github-star" />
+                      <PixelCrown className="league-story-crown absolute -top-2.5 left-1/2 -ml-2.25" />
                     ) : null}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                     <span className="flex items-baseline justify-between gap-2 text-sm">
                       <span className="font-medium">{names[index]}</span>
                       <span
-                        className="league-story-points font-mono font-semibold tabular-nums"
+                        className="league-story-points font-card font-semibold tabular-nums"
                         style={{ "--pts-mid": member.midPoints, "--pts-end": member.endPoints }}
                       />
                     </span>
-                    <span className="h-1 overflow-hidden rounded-full bg-muted">
+                    <span
+                      style={{ "--blocks": BAR_BLOCKS }}
+                      className="block-track h-2 overflow-hidden bg-muted"
+                    >
                       <span
-                        className="league-story-bar block h-full w-full rounded-full bg-chart-home"
+                        className="league-story-bar block h-full w-full bg-chart-accent"
                         style={{
                           "--mid": member.midPoints / TOP_POINTS,
                           "--end": member.endPoints / TOP_POINTS
@@ -215,5 +223,20 @@ export function LeagueStory({ className, fill = false }: LeagueStoryProps) {
         <p className="league-story-moral text-sm text-muted-foreground">{m.home_league_moral()}</p>
       )}
     </div>
+  )
+}
+
+/** The champion's crown in square blocks, three points over a band. */
+function PixelCrown({ className }: { className?: string }) {
+  return (
+    <svg
+      width={18}
+      height={12}
+      viewBox="0 0 9 6"
+      shapeRendering="crispEdges"
+      className={cn("text-github-star", className)}
+    >
+      <path fill="currentColor" d="M0 1h1v1h1v1h1V2h1V0h1v2h1v1h1V2h1V1h1v5H0z" />
+    </svg>
   )
 }
