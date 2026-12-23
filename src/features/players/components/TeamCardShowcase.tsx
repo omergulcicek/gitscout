@@ -92,7 +92,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
         <p className="text-sm text-balance text-muted-foreground">{m.special_teams_lead()}</p>
       </div>
 
-      <div className="grid items-start gap-10 md:grid-cols-[20rem_1fr] xl:grid-cols-[19rem_1fr]">
+      <div className="grid items-start gap-10 md:grid-cols-[14rem_1fr] md:gap-5 lg:grid-cols-[18rem_1fr] lg:gap-10 xl:grid-cols-[19rem_1fr]">
         <div className="flex flex-col items-center gap-6">
           {/* The card is rebuilt when the team changes: the crests glide in. */}
           <SampleCardWithActions key={team} player={sample} occasion={team} title={title} />
@@ -233,7 +233,7 @@ function TeamGrid({ teams, selected, onPick }: TeamGridProps) {
   return (
     <ul
       aria-label={m.special_teams_pick()}
-      className="grid grid-cols-[repeat(3,--spacing(16))] gap-2"
+      className="grid grid-cols-[repeat(3,--spacing(16))] gap-2 md:grid-cols-[repeat(3,--spacing(14))] lg:grid-cols-[repeat(3,--spacing(16))]"
     >
       {teams.map((item) => (
         <li key={item}>
@@ -244,7 +244,7 @@ function TeamGrid({ teams, selected, onPick }: TeamGridProps) {
             title={TEAM_NAMES[item]}
             onClick={() => onPick(item)}
             className={cn(
-              "grid size-16 place-items-center rounded-lg border border-transparent p-2 transition-colors outline-none hover:bg-muted",
+              "grid size-16 place-items-center rounded-lg border border-transparent p-2 transition-colors outline-none hover:bg-muted md:size-14 lg:size-16",
               "focus-visible:ring-[3px] focus-visible:ring-ring",
               "aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background"
             )}

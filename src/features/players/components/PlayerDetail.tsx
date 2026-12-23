@@ -103,6 +103,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
   // and over rarity. If several days coincide, the personal one wins: birthday, Women's
   // Day, then the country-specific day. No toggle is offered: that day only the special card shows.
   const now = new Date()
+  const turkishFirst = getLocale() === "tr" && playerCountry(player) === "TR"
   const cardFace = player.cardFace ?? null
   const specialDay = player.birthdayToday
     ? "birthday"
@@ -128,7 +129,10 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
   // members share. Stars who saved no face get the Star card instead of the plain rarity card.
   const creatorCard = creatorCardFor(player.login)
   const starCard = isGithubStar(player.login) ? "github-star" : undefined
-  const shownOccasion = creatorCard ?? specialDay ?? setupFace ?? cardFace ?? starCard
+  // The 2026 card is the real card in an older design, not a special face; choosing it also turns the Star card off.
+  const savedFace = cardFace === "card-2026" ? undefined : (cardFace ?? starCard)
+  const shownOccasion = creatorCard ?? specialDay ?? setupFace ?? savedFace
+  const design = cardFace === "card-2026" ? "2026" : undefined
   const birthday = shownOccasion === "birthday"
   const cardPlayer = birthday
     ? { ...player, ovr: BIRTHDAY_OVR, ovrExact: BIRTHDAY_OVR, rarity: "icon" as const }
@@ -284,6 +288,8 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
                     player={shownCard}
                     ref={cardRef}
                     occasion={levelingUp ? undefined : shownOccasion}
+                    design={design}
+                    photo="first"
                   />
                 </CardTilt>
               </div>
@@ -300,6 +306,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
               player={player}
               levelUp={levelUp.levelUp}
               ready={levelUpDone}
+              design={design}
               onDismiss={levelUp.dismiss}
             />
           ) : null}
@@ -320,6 +327,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             isSaveReady={isSaveReady}
             readmeBadgeId={README_BADGE_ID}
             isOwner={isOwner}
+            viewerPending={!hydrated || viewerQuery.isPending}
             viewerLogin={viewer?.login}
           />
           <ScoreIncludes player={player} />
@@ -361,16 +369,11 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
 
           <RecapPreviewPanel login={player.login} />
 
-          <section aria-labelledby="stats-heading">
-            <h2 id="stats-heading" className="sr-only">
-              {m.stats_heading()}
-            </h2>
-            {/* Radar and repos side by side at equal height. */}
-            <div className="grid gap-6 lg:grid-cols-2">
-              <StatRadar stats={radarStats} />
-              <TopRepos login={player.login} repos={player.topRepos} />
-            </div>
-          </section>
+          {/* Radar and repos side by side at equal height. */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            <StatRadar stats={radarStats} />
+            <TopRepos login={player.login} repos={player.topRepos} />
+          </div>
 
           {/* Right under the stats, where visits still reach: the old spot at the foot of the page got few clicks. */}
           <ProfilePrompts player={player} readmeBadgeId={README_BADGE_ID} />
@@ -389,17 +392,15 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
       </div>
 
       <div className="mt-4 flex flex-col gap-6">
+        {/* The owner's own picks close the part about them; the suggestions after it lead elsewhere. */}
+        <DreamTeamSection owner={player} players={player.dreamTeam} />
         {/* A Turkish page suggests players in Türkiye first for a card from Türkiye. */}
         <SimilarPlayers
           login={player.login}
-          players={
-            getLocale() === "tr" && playerCountry(player) === "TR"
-              ? player.similarTr
-              : player.similar
-          }
+          own={player}
+          players={turkishFirst ? player.similarTr : player.similar}
         />
-        <ProfileMentors stats={player.stats} mentors={player.mentors} />
-        <DreamTeamSection owner={player} players={player.dreamTeam} />
+        <ProfileMentors own={player} mentors={turkishFirst ? player.mentorsTr : player.mentors} />
         <ReadmeBadgeSection
           id={README_BADGE_ID}
           player={player}

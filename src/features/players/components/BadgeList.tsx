@@ -32,7 +32,7 @@ export function BadgeList({ badges }: BadgeListProps) {
         </p>
       ) : (
         // Two columns on phones too; the icon drops there so the name and its detail keep the room.
-        <ul className="grid grid-cols-2 gap-3">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4">
           {visible.map((badge) => (
             <li key={badge.id} className="surface flex min-w-0 items-start gap-3 p-3">
               <span
@@ -53,7 +53,7 @@ export function BadgeList({ badges }: BadgeListProps) {
       )}
       {hiddenCount > 0 ? (
         <Button
-          variant="outline"
+          variant="gitscout-outline"
           size="sm"
           className="self-center"
           aria-expanded={expanded}

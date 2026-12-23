@@ -59,7 +59,7 @@ export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null
           to="/{-$lang}/special-cards"
           params={{ lang: getLangParam() }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "home_special_cards" })}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}
         >
           {m.home_special_all()}
           <ArrowRight aria-hidden />
@@ -74,7 +74,11 @@ export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null
             <li key={occasion} className="flex w-56 shrink-0 snap-start flex-col gap-3">
               {/* The full card at 70%: same face as on profiles, small enough for four in a row. */}
               <div className="[zoom:0.7]">
-                <PlayerCard player={sampleFor(sample, occasion)} occasion={occasion} />
+                <PlayerCard
+                  player={sampleFor(sample, occasion)}
+                  occasion={occasion}
+                  photo="later"
+                />
               </div>
               <div className="flex flex-col gap-0.5">
                 <h3 className="flex items-center gap-1.5 text-sm font-semibold">

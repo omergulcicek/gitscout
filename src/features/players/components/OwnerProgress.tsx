@@ -59,7 +59,7 @@ export function OwnerProgress({ rank, total }: OwnerProgressProps) {
           {m.owner_progress_views()}
         </span>
         <span className="text-end">
-          <span className="font-mono font-semibold tabular-nums">{number(data.views)}</span>{" "}
+          <span className="font-card font-semibold tabular-nums">{number(data.views)}</span>{" "}
           <span className="text-xs text-muted-foreground">{m.owner_progress_views_hint()}</span>
         </span>
       </div>
@@ -81,9 +81,12 @@ function Row({ label, before, now, format, lowerIsBetter = false }: RowProps) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="flex items-baseline gap-2 font-mono tabular-nums">
+      <dd className={cn("flex items-baseline tabular-nums", gain === 0 ? "gap-1" : "gap-2")}>
         <span className="text-xs text-muted-foreground">
-          {format(before)} → <span className="text-foreground">{format(now)}</span>
+          {/* Without a change, one value says it all. */}
+          {gain === 0 ? null : `${format(before)} → `}
+          <span className="text-foreground">{format(now)}</span>
+          {gain === 0 ? <span aria-hidden> ·</span> : null}
         </span>
         <span
           className={cn(

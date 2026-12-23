@@ -44,6 +44,8 @@ type CardActionsProps = {
   readmeBadgeId: string
   /** The viewer owns this card (signed in as it, or just created it): the duel picker opens with it on the left. */
   isOwner: boolean
+  /** The session hasn't answered yet, so the viewer may still turn out to be the owner. */
+  viewerPending?: boolean
   /** The signed-in visitor's login: their duel with this card opens at once, with no pick left to make. */
   viewerLogin?: string
 }
@@ -55,6 +57,7 @@ export function CardActions({
   isSaveReady,
   readmeBadgeId,
   isOwner,
+  viewerPending = false,
   viewerLogin
 }: CardActionsProps) {
   const trackDuel = () => trackEvent({ name: "cta_clicked", placement: "profile_card_duel" })
@@ -118,7 +121,7 @@ export function CardActions({
     <div className="flex flex-wrap justify-center gap-2">
       {isSaveReady ? (
         // The picture is made; this fresh tap opens the share sheet, whose "Save Image" keeps it in Photos.
-        <Button variant="outline" size="sm" onClick={handleDownload}>
+        <Button variant="gitscout-outline" size="sm" onClick={handleDownload}>
           <ImageDown aria-hidden />
           {m.save_image_ready()}
         </Button>
@@ -129,7 +132,7 @@ export function CardActions({
             <TooltipTrigger
               render={
                 <Button
-                  variant="outline"
+                  variant="gitscout-outline"
                   size="icon"
                   className="size-8"
                   onClick={handleDownload}
@@ -145,7 +148,7 @@ export function CardActions({
         </>
       )}
       <DropdownMenu>
-        <DropdownMenuTrigger className={buttonVariants({ variant: "default", size: "sm" })}>
+        <DropdownMenuTrigger className={buttonVariants({ variant: "gitscout", size: "sm" })}>
           <Share2 aria-hidden />
           {m.share()}
         </DropdownMenuTrigger>
@@ -180,7 +183,10 @@ export function CardActions({
           to="/{-$lang}/vs/$left/$right"
           params={{ lang: getLangParam(), left: viewerLogin, right: player.login }}
           onClick={trackDuel}
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "duel-trigger")}
+          className={cn(
+            buttonVariants({ variant: "gitscout-outline", size: "sm" }),
+            "duel-trigger"
+          )}
         >
           <DuelSwordsIcon />
           {m.duel_button()}
@@ -192,14 +198,20 @@ export function CardActions({
           params={{ lang: getLangParam() }}
           search={{ left: player.login }}
           onClick={trackDuel}
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "duel-trigger")}
+          className={cn(
+            buttonVariants({ variant: "gitscout-outline", size: "sm" }),
+            "duel-trigger"
+          )}
         >
           <DuelSwordsIcon />
           {m.duel_button()}
         </Link>
       )}
-      {/* Nobody picks themselves, so the owner's row ends at the duel link. */}
-      {isOwner ? null : <DreamTeamButton player={player} />}
+      {/* Nobody picks themselves, so the owner's row ends at the duel link. Until the viewer is known the heart
+          only holds its place: owners never see it, and nothing moves for a visitor when it shows. */}
+      {isOwner ? null : (
+        <DreamTeamButton player={player} className={viewerPending ? "invisible" : undefined} />
+      )}
     </div>
   )
 }

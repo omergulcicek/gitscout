@@ -53,8 +53,9 @@ function MyCardBar({ player, onLookUp }: { player: ListPlayer; onLookUp: () => v
           params={{ lang: getLangParam(), username: player.login }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "home_my_card" })}
           className={buttonVariants({
+            variant: "gitscout",
             size: "lg",
-            className: "h-11 shrink-0 rounded-lg px-4 md:h-10"
+            className: "h-11 shrink-0 px-4 md:h-10"
           })}
         >
           <span className="max-sm:sr-only">{m.home_my_card_open()}</span>

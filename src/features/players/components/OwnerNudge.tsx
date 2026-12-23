@@ -31,6 +31,7 @@ function VerifyButton({ signIn }: { signIn: ReturnType<typeof useStartGithubLogi
   const { ref, below } = useBelowFold<HTMLDivElement>()
   const button = (className?: string) => (
     <Button
+      variant="gitscout"
       size="sm"
       className={className}
       disabled={signIn.isPending || signIn.isSuccess}
@@ -121,7 +122,9 @@ export function OwnerNudge({
         <div className="flex flex-col gap-2">
           {canVerify ? <VerifyButton signIn={signIn} /> : null}
           {isSignedInOwner ? (
-            <DialogTrigger render={<Button size="sm" variant="outline" className="w-full" />}>
+            <DialogTrigger
+              render={<Button size="sm" variant="gitscout-outline" className="w-full" />}
+            >
               <FileText aria-hidden />
               {m.readme_nudge_action()}
             </DialogTrigger>
@@ -132,7 +135,7 @@ export function OwnerNudge({
               params={{ lang: getLangParam() }}
               className={buttonVariants({
                 size: "sm",
-                variant: canVerify ? "ghost" : "outline",
+                variant: canVerify ? "ghost" : "gitscout-outline",
                 className: "w-full"
               })}
             >

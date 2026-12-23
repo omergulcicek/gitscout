@@ -103,6 +103,8 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
 
 /** The tall cards take a whole row on phones and in the narrow middle widths beside the card column. */
 const WIDE_ON_NARROW = "max-sm:col-span-2 md:max-lg:col-span-2"
+/** The short cards stay paired on phones, so they give their padding to the text. */
+const TIGHT_ON_PHONES = "max-sm:p-3"
 
 function TraitCard({
   icon: Icon,
@@ -116,9 +118,9 @@ function TraitCard({
   children: ReactNode
 }) {
   return (
-    <article className={cn("surface flex min-w-0 flex-col gap-3 p-4 max-sm:p-3", className)}>
+    <article className={cn("surface flex min-w-0 flex-col gap-3 p-4", className)}>
       <header className="flex items-center gap-2">
-        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-chart-home/10 text-chart-home">
+        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-chart-accent/10 text-chart-accent">
           <Icon aria-hidden className="size-4" />
         </span>
         <h3 className="text-sm font-medium text-balance">{title}</h3>
@@ -142,7 +144,7 @@ function Figure({
 }) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-      <span className="font-mono text-2xl leading-none font-semibold tabular-nums">
+      <span className="font-card text-2xl leading-none font-bold tabular-nums">
         {value}
         {suffix ? (
           <span className="text-sm font-normal text-muted-foreground">{suffix}</span>
@@ -156,7 +158,7 @@ function Figure({
 
 function TopChip({ pct }: { pct: number }) {
   return (
-    <span className="rounded-full bg-chart-home/10 px-1.5 py-0.5 font-mono text-[11px] leading-none font-medium whitespace-nowrap text-chart-home tabular-nums">
+    <span className="rounded-full bg-chart-accent/10 px-1.5 py-0.5 text-[11px] leading-none font-medium whitespace-nowrap text-chart-accent tabular-nums">
       {m.scout_top({ pct: percent(pct) })}
     </span>
   )
@@ -170,7 +172,7 @@ function Row({ label, value, top }: { label: string; value: ReactNode; top?: num
         <span className="text-balance text-muted-foreground">{label}</span>
         {top ? <TopChip pct={top} /> : null}
       </span>
-      <span className="shrink-0 font-mono font-semibold tabular-nums">{value}</span>
+      <span className="shrink-0 font-card font-semibold tabular-nums">{value}</span>
     </li>
   )
 }
@@ -204,7 +206,7 @@ function ActivityCard({
       {tempo?.kind === "tempo" ? (
         <p className="flex items-start gap-2 text-xs text-balance text-muted-foreground">
           {tempo.direction === "up" ? (
-            <TrendingUp aria-hidden className="size-4 shrink-0 text-chart-home" />
+            <TrendingUp aria-hidden className="size-4 shrink-0 text-chart-accent" />
           ) : (
             <TrendingDown aria-hidden className="size-4 shrink-0" />
           )}
@@ -244,7 +246,7 @@ function ConsistencyCard({
   streakTop: number | null
 }) {
   return (
-    <TraitCard icon={CalendarCheck} title={m.trait_consistency()}>
+    <TraitCard icon={CalendarCheck} title={m.trait_consistency()} className={TIGHT_ON_PHONES}>
       <Figure
         value={number(player.year.activeDays)}
         suffix="/365"
@@ -252,7 +254,11 @@ function ConsistencyCard({
         top={daysTop}
       />
       <ul className="mt-auto flex flex-col gap-1.5">
-        <Row label={m.compare_streak()} value={number(player.year.longestStreak)} top={streakTop} />
+        <Row
+          label={m.compare_streak()}
+          value={m.trait_streak_days({ count: player.year.longestStreak })}
+          top={streakTop}
+        />
       </ul>
     </TraitCard>
   )
@@ -283,7 +289,7 @@ function TeamCard({ player, className }: { player: PlayerDetail; className?: str
         <div className="flex flex-col gap-1.5">
           <p className="text-sm font-medium text-balance">{LEAN_TEXT[split.lean]()}</p>
           <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-muted">
-            <span className="h-full bg-chart-home" style={{ width: `${split.ownPct}%` }} />
+            <span className="h-full bg-chart-accent" style={{ width: `${split.ownPct}%` }} />
           </div>
           <p className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
             <span>{m.trait_team_own_repos({ pct: percent(split.ownPct) })}</span>
@@ -307,7 +313,7 @@ function TeamCard({ player, className }: { player: PlayerDetail; className?: str
           {year.map((item) => (
             <div key={item.label} className="flex flex-col gap-0.5">
               <dt className="text-xs text-muted-foreground">{item.label}</dt>
-              <dd className="font-mono text-xl leading-tight font-semibold tabular-nums">
+              <dd className="font-card text-xl leading-tight font-semibold tabular-nums">
                 {number(item.value)}
               </dd>
             </div>
@@ -316,7 +322,7 @@ function TeamCard({ player, className }: { player: PlayerDetail; className?: str
       </div>
       {mostlyPrivate || where ? (
         <p className="flex items-start gap-2 text-xs text-balance text-muted-foreground">
-          <Fingerprint aria-hidden className="size-4 shrink-0 text-chart-home" />
+          <Fingerprint aria-hidden className="size-4 shrink-0 text-chart-accent" />
           {mostlyPrivate ? (
             m.trait_team_private_note()
           ) : where?.kind === "focus" && player.workStyle?.top ? (
@@ -352,7 +358,7 @@ function ImpactCard({
   followersTop: number | null
 }) {
   return (
-    <TraitCard icon={Star} title={m.trait_impact()}>
+    <TraitCard icon={Star} title={m.trait_impact()} className={TIGHT_ON_PHONES}>
       <Figure value={number(player.career.stars)} label={m.trait_impact_value()} top={starsTop} />
       <ul className="mt-auto flex flex-col gap-1.5">
         <Row

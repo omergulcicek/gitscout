@@ -49,6 +49,7 @@ export function RefreshNote({ date, verified, canVerify, className }: RefreshNot
         </div>
         {canVerify ? (
           <Button
+            variant="gitscout"
             size="sm"
             className="w-full"
             disabled={signIn.isPending || signIn.isSuccess}
