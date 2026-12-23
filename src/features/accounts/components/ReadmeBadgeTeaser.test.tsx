@@ -27,6 +27,7 @@ const player = {
     con: stat("con", 84),
     exp: stat("exp", 85)
   },
+  year: {},
   badges: []
 } as unknown as ListPlayer
 

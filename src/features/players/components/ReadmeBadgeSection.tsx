@@ -69,7 +69,7 @@ export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadg
         {/* The share menu's README item opens it by this id on phones, where the generator is folded away. */}
         <DialogTrigger
           id={id ? readmeBadgeOpenId(id) : undefined}
-          render={<Button variant="outline" size="sm" className="self-start md:hidden" />}
+          render={<Button variant="gitscout-outline" size="sm" className="self-start md:hidden" />}
         >
           <FileText aria-hidden />
           {m.readme_badge_open()}

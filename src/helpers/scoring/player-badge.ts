@@ -2,6 +2,9 @@ import type { Rarity } from "@/types/player.types"
 import type { BadgeLocale } from "@/schemas/badge.schema"
 
 import { badgeSvgSize, renderBadgeSvg } from "@/helpers/card/badge-svg"
+import { CURRENT_CARD_DESIGN } from "@/helpers/card/card-design"
+import type { CardDesign } from "@/helpers/card/card-design"
+import { renderSkylineBadgeSvg, skylineBadgeSize } from "@/helpers/card/skyline-badge-svg"
 
 import * as m from "@/paraglide/messages.js"
 
@@ -23,30 +26,43 @@ type PlayerBadgeInput = {
   ovr: number
   rarity: Rarity
   locale?: BadgeLocale
+  /** Today's design if omitted. */
+  design?: CardDesign
 }
 
-function playerBadgeText({ ovr, rarity, locale = "en" }: PlayerBadgeInput) {
+const DRAWINGS = {
+  "2026": { render: renderBadgeSvg, size: badgeSvgSize },
+  "2027": { render: renderSkylineBadgeSvg, size: skylineBadgeSize }
+} as const satisfies Record<CardDesign, unknown>
+
+const designOf = (design: CardDesign = CURRENT_CARD_DESIGN) => design
+
+function playerBadgeText({ ovr, rarity, locale = "en", design }: PlayerBadgeInput) {
   const options = { locale }
+  const spoken = m.badge_value({ ovr, tier: TIER_NAMES[rarity]({}, options) }, options)
   return {
     label: m.badge_label({}, options),
-    value: m.badge_value({ ovr, tier: TIER_NAMES[rarity]({}, options) }, options)
+    // The 2027 strip leaves the tier to its colour; only its accessible name still says it.
+    value: designOf(design) === "2026" ? spoken : m.badge_rating({ ovr }, options),
+    spoken
   }
 }
 
 /** Badge of a player who has a card; the server response and the preview on the profile page use the same output. */
 export function playerBadgeSvg(input: PlayerBadgeInput): string {
-  return renderBadgeSvg({ ...playerBadgeText(input), tone: input.rarity })
+  const { render } = DRAWINGS[designOf(input.design)]
+  return render({ ...playerBadgeText(input), tone: input.rarity })
 }
 
 /** Pixel size of `playerBadgeSvg` for the same input, for the `<img>` width and height. */
 export function playerBadgeSize(input: PlayerBadgeInput) {
-  return badgeSvgSize(playerBadgeText(input))
+  return DRAWINGS[designOf(input.design)].size(playerBadgeText(input))
 }
 
 /** Gray badge for a user with no card or an invalid username. */
 export function unrankedBadgeSvg(locale: BadgeLocale = "en"): string {
   const options = { locale }
-  return renderBadgeSvg({
+  return DRAWINGS[CURRENT_CARD_DESIGN].render({
     label: m.badge_label({}, options),
     value: m.badge_not_ranked({}, options),
     tone: "none"
