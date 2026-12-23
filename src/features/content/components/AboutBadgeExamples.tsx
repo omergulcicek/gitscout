@@ -38,7 +38,7 @@ export function AboutBadgeExamples() {
 
   return (
     <div className="overflow-hidden rounded-lg border bg-background">
-      <div className="flex items-center gap-1.5 border-b bg-muted/50 px-3 py-2 font-mono text-xs text-muted-foreground">
+      <div className="flex items-center gap-1.5 border-b bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
         <FileText aria-hidden className="size-3.5" />
         README.md
       </div>
