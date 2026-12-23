@@ -3,7 +3,7 @@
 <p align="center"><strong>Turn any GitHub profile into a collectible card and see where it ranks.</strong></p>
 
 <p align="center">
-  <a href="https://gitscout.io"><img src=".github/assets/gitscout-hero.webp" alt="A developer card counting up from 0 to 80: the bronze card at 64, the silver one at 74 and the gold one at 80 end up side by side like a hand of cards" width="450" /></a>
+  <a href="https://gitscout.io"><img src=".github/assets/gitscout-hero.webp" alt="A developer card counting up from 0 to 80: its yearly activity chart rises with the rating while the card turns from bronze to silver at 65 and to gold at 75" width="340" /></a>
 </p>
 
 <p align="center">
