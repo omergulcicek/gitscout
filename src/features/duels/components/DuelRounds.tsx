@@ -12,10 +12,12 @@ type DuelRoundsProps = {
   rounds: Duel["rounds"]
   /** How many rounds are over; the others keep their values hidden from sight. */
   played: number
+  /** `sm` is the sample on the home page. */
+  size?: "sm" | "md"
 }
 
 /** The six rounds. Each one's margin grows in blocks from the label toward the side that took it. */
-export function DuelRounds({ rounds, played }: DuelRoundsProps) {
+export function DuelRounds({ rounds, played, size = "md" }: DuelRoundsProps) {
   return (
     <ol className="flex flex-col" aria-label={m.duel_rounds()}>
       {rounds.map((round, index) => {
@@ -25,7 +27,12 @@ export function DuelRounds({ rounds, played }: DuelRoundsProps) {
             key={round.key}
             data-played={index < played}
             data-current={index === played - 1}
-            className="duel-round grid grid-cols-[2rem_minmax(0,1fr)_5.25rem_minmax(0,1fr)_2rem] items-center gap-2 py-1.5"
+            className={cn(
+              "duel-round grid items-center gap-2",
+              size === "sm"
+                ? "grid-cols-[1.75rem_minmax(0,1fr)_4.75rem_minmax(0,1fr)_1.75rem] py-1 text-base"
+                : "grid-cols-[2rem_minmax(0,1fr)_5.25rem_minmax(0,1fr)_2rem] py-1.5 text-xl"
+            )}
           >
             <RoundValue value={round.left} wins={round.winner === "left"} side="left" />
             <Lane side="left" blocks={round.winner === "left" ? blocks : 0} />
@@ -55,7 +62,7 @@ function RoundValue({ value, wins, side }: { value: number; wins: boolean; side:
   return (
     <span
       className={cn(
-        "duel-round-value font-card text-xl leading-none font-bold tabular-nums",
+        "duel-round-value font-card leading-none font-bold tabular-nums",
         side === "left" ? "text-left" : "text-right",
         wins ? "text-[#edc04a]" : "text-muted-foreground"
       )}

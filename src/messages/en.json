@@ -475,7 +475,7 @@
   "duel_winner": "Winner: {name}",
   "duel_draw": "Draw",
   "duel_open_question": "Who's taking on {name}?",
-  "duel_overtime_note": "Tiebreak · rating {left} – {right}",
+  "duel_overtime_note": "Decided by card rating · {left} – {right}",
   "duel_rounds": "Stat comparison",
   "duel_left_won": "left won",
   "duel_right_won": "right won",

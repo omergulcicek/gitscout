@@ -49,6 +49,25 @@ describe("useDuelPlayback", () => {
     visibility.mockRestore()
   })
 
+  it("starts over after the result when it loops", () => {
+    const { result } = renderHook(() => useDuelPlayback(6, 6, { isLooping: true }))
+    act(() => result.current.skip())
+    expect(result.current.isDone).toBe(true)
+    next()
+    expect(result.current).toMatchObject({ beat: 0, isDone: false })
+  })
+
+  it("holds its place while paused", () => {
+    const { result, rerender } = renderHook(
+      ({ isPaused }) => useDuelPlayback(6, 6, { isLooping: true, isPaused }),
+      { initialProps: { isPaused: true } }
+    )
+    expect(vi.getTimerCount()).toBe(0)
+    rerender({ isPaused: false })
+    next()
+    expect(result.current.beat).toBe(1)
+  })
+
   it("shows the result right away under reduced motion", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }))
     const { result } = renderHook(() => useDuelPlayback(6, 6))

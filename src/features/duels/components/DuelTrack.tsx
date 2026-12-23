@@ -1,14 +1,16 @@
+import { cn } from "cn"
+
 import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
 
 /** Steps to each side of the middle: a player who takes every round brings the mascot to their edge. */
 const REACH = 6
-const STEP_PX = 5
-const GROUND_PX = 6
-const MASCOT_PX = 24
+/** `sm` is the sample on the home page. */
+const SIZES = {
+  md: { step: 5, ground: 6, mascot: 24, height: "h-18" },
+  sm: { step: 3, ground: 5, mascot: 20, height: "h-14" }
+} as const
 
 const COLUMNS = Array.from({ length: REACH * 2 + 1 }, (_, index) => index - REACH)
-
-const heightOf = (step: number) => GROUND_PX + Math.abs(step) * STEP_PX
 
 type DuelTrackProps = {
   /** Where the mascot stands: 0 in the middle, negative towards the left player. */
@@ -16,12 +18,15 @@ type DuelTrackProps = {
   /** Changes with every beat, so the mascot hops even when a level round leaves it in place. */
   beat: number
   isDone: boolean
+  size?: keyof typeof SIZES
 }
 
 /** Stairs rising to both players; the mascot climbs one step toward whoever takes a round. Decorative. */
-export function DuelTrack({ step, beat, isDone }: DuelTrackProps) {
+export function DuelTrack({ step, beat, isDone, size = "md" }: DuelTrackProps) {
+  const { step: rise, ground, mascot, height } = SIZES[size]
+  const heightOf = (column: number) => ground + Math.abs(column) * rise
   return (
-    <div aria-hidden className="relative h-18 min-w-0 flex-1">
+    <div aria-hidden className={cn("relative min-w-0 flex-1", height)}>
       <div className="flex h-full items-end">
         {COLUMNS.map((column) => (
           <span
@@ -40,7 +45,7 @@ export function DuelTrack({ step, beat, isDone }: DuelTrackProps) {
         style={{
           left: `${((step + REACH + 0.5) / COLUMNS.length) * 100}%`,
           bottom: heightOf(step),
-          marginLeft: -MASCOT_PX / 2
+          marginLeft: -mascot / 2
         }}
       >
         <span
@@ -48,7 +53,7 @@ export function DuelTrack({ step, beat, isDone }: DuelTrackProps) {
           data-hop={isDone ? "win" : beat > 0 ? "step" : undefined}
           className="duel-hop block"
         >
-          <GitscoutMark width={MASCOT_PX} height={MASCOT_PX} className="block" />
+          <GitscoutMark width={mascot} height={mascot} className="block" />
         </span>
       </span>
     </div>
