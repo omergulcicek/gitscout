@@ -184,6 +184,7 @@ describe("engagement events", () => {
       { name: "cta_clicked", placement: "profile_get_card" },
       { name: "feature_used", feature: "leaderboard_sort" },
       { name: "github_star_clicked", placement: "footer" },
+      { name: "github_star_clicked", placement: "mascot" },
       { name: "github_star_clicked", placement: "recap_story" },
       { name: "outbound_clicked", target: "sponsor", placement: "recap_story" },
       { name: "card_requested", login: "shadcn", from: "profile", new: true }

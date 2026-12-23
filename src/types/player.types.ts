@@ -372,9 +372,9 @@ export type ScoredPlayer = {
   womensDayToday?: true
   /**
    * The permanent card face the verified owner chose as the default on their profile: a team card (with the team's identity) or
-   * the GitHub Star card, or the pixel or LEGO card. Added only when a profile is read and only if the conditions still hold.
+   * the GitHub Star card, the 2026 design, or the pixel or LEGO card. Added only when a profile is read and only if the conditions still hold.
    */
-  cardFace?: Team | "github-star" | "pixel" | "lego"
+  cardFace?: Team | "github-star" | "card-2026" | "pixel" | "lego"
   /** The verified owner's team when they chose the team card; only on list reads, shown beside the avatar. */
   cardTeam?: Team
   /** The pixel or LEGO card when the verified owner chose it as their card; only on list reads, for the home page's card. */
@@ -428,6 +428,8 @@ export type ListPlayer = Omit<
   "positionBreakdown" | "topRepos" | "archetype" | "stats"
 > & {
   stats: Record<StatKey, ListStat>
+  /** The last year's weeks as the card draws them, one hex digit each; lists carry this instead of the totals. */
+  skyline?: string
   /** GitHub names of the languages with a big enough share; worked out at read time, never stored. */
   languages?: string[]
   /** The biggest language when none has a big enough share; only for showing, filters and pages ignore it. */
@@ -476,11 +478,13 @@ export type RisersPageData = WeeklyRisers & {
   week: string | null
   /** True when nobody rose in the newest week, so the newest week someone did is shown instead. */
   fallback: boolean
-  /** Cards that rose since the newest snapshot, before the next one turns them into a week. */
+  /** True while the shown list is the first month, which the next snapshot closes. */
+  open: boolean
+  /** Cards that rose since the month opened, before the next snapshot closes it. */
   live: LiveRisers
 }
 
-/** This week's risers so far, measured against the newest snapshot. */
+/** This month's risers so far, measured against the snapshot that opened it. */
 export type LiveRisers = {
   entries: RiserEntry[]
   /** The snapshot they are measured against; null before the first one. */
@@ -629,10 +633,12 @@ export type PlayerDetail = ScoredPlayer & {
   /** For a Hall of Fame creator, the creators closest in score; the duel picker suggests these. Else empty. */
   similarCreators: ListPlayer[]
   /**
-   * The recap's people to learn from, the closest four, so the profile shows the same names; empty for cards
+   * The recap's people to learn from, the first two, so the profile shows the same names; empty for cards
    * the recap gives none (gold from 85 up, elite) or without language data.
    */
   mentors: SeasonMentors
+  /** The same for the Turkish page: a card from Türkiye gets the matches from Türkiye first. */
+  mentorsTr: SeasonMentors
   /** Years with a frozen season report, newest first. */
   seasons: number[]
   /**

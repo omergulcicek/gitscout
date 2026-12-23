@@ -1,14 +1,15 @@
-import { HeroDotField } from "@/components/shared/HeroDotField"
+import { PixelSky } from "@/components/shared/PixelSky"
 
 /**
- * The home hero's faint light and pointer-following dots behind the top of a main page (leaderboard, duel,
- * league), so those pages share the home page's ground. Render it before `<main>`: it hangs from the top of the
- * page, so a page column that clips sideways can't cut it.
+ * The home hero's sky, without its skyline, behind the top of an inner page: the lists (leaderboard, top lists,
+ * risers, duel, league), the pages about the site (about, rating, thanks, privacy) and the sign-in panel. The card
+ * collections go without it: their cards start right under the heading. Render it before
+ * `<main>`: it hangs from the top of the page, so a page column that clips sideways can't cut it.
  */
 export function PageBackdrop() {
   return (
     <div aria-hidden className="home-hero-bg page-backdrop">
-      <HeroDotField />
+      <PixelSky hanging />
     </div>
   )
 }

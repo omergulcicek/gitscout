@@ -8,6 +8,7 @@ import { usernameSchema } from "@/schemas/player.schema"
 
 import { pageCachePolicy } from "@/helpers/cacheable-page"
 import { toListPlayer, withLiveEntry } from "@/helpers/list-player"
+import { playerCountry } from "@/helpers/player-country"
 import { profileRise } from "@/helpers/profile-rise"
 import { benchmarkPool, computeBenchmarks } from "@/helpers/scoring/benchmarks"
 import { computeRanking } from "@/helpers/scoring/score-player"
@@ -28,7 +29,7 @@ import { loadSeasonReport } from "@/server/player-reads.server"
 import { cachedProfile } from "@/server/profile-cache.server"
 
 /** How many of the recap's people to learn from a profile shows: one row of cards. */
-const PROFILE_MENTORS = 4
+const PROFILE_MENTORS = 2
 
 export const getPlayer = createServerFn({ method: "GET" })
   // An invalid username counts as "not found" (404), not a validation error (500).
@@ -48,6 +49,7 @@ export const getPlayer = createServerFn({ method: "GET" })
     const byLogin = new Map(all.map((listed) => [listed.login.toLowerCase(), listed]))
     const card = entry ?? toListPlayer(player)
     const mentors = seasonMentors(card, all, mixes)
+    const mentorsTr = playerCountry(card) === "TR" ? seasonMentors(card, all, mixes, "TR") : mentors
     const pool = benchmarkPool(player, all)
     // Kept and purged with the profile page itself: a refresh or an owner's edit takes both out by tag.
     const policy = pageCachePolicy(`/u/${username.data}`)
@@ -63,6 +65,7 @@ export const getPlayer = createServerFn({ method: "GET" })
       similarTr: similarMatchesFrom(card, all, mixes, "TR"),
       similarCreators: similarCreators(player, all),
       mentors: { ...mentors, list: mentors.list.slice(0, PROFILE_MENTORS) },
+      mentorsTr: { ...mentorsTr, list: mentorsTr.list.slice(0, PROFILE_MENTORS) },
       seasons,
       weeklyRise: profileRise(player, rises, ratings)
     }

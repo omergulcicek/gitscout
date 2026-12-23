@@ -20,7 +20,7 @@ import * as m from "@/paraglide/messages.js"
 // The same framed box as the GitHub star beside it, in the brighter text colour: signing in is what the site grows
 // on, so it should not be the faintest thing in the bar.
 const linkClass =
-  "relative after:absolute after:-inset-x-1.5 after:-inset-y-2.5 inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-1.5 font-mono text-sm whitespace-nowrap text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring lg:px-2"
+  "framed-button relative after:absolute after:-inset-x-1 after:-inset-y-2 inline-flex h-8 items-center gap-1.5 px-2 text-sm whitespace-nowrap text-foreground transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
 
 /**
  * The sign-in button in the header. Signing in is optional: a signed-out person goes to the info page, unless
@@ -61,7 +61,7 @@ export function AccountButton() {
         {isPending ? (
           <span
             aria-hidden
-            className="hidden size-7 rounded-full bg-muted ring-1 ring-border in-data-signed-in:block"
+            className="pixel-corners hidden size-8 bg-muted in-data-signed-in:block"
           />
         ) : null}
       </>
@@ -72,14 +72,14 @@ export function AccountButton() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={m.account_menu({ login: viewer.login })}
-        className="relative inline-flex size-7 items-center justify-center rounded-full ring-1 ring-border outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2.5 focus-visible:ring-[3px] focus-visible:ring-ring [&>img]:rounded-full"
+        className="relative inline-flex size-8 items-center justify-center rounded-sm outline-none after:absolute after:-inset-x-1 after:-inset-y-2 focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <img
-          src={avatarSrc(viewer.avatarUrl, 28)}
+          src={avatarSrc(viewer.avatarUrl, 32)}
           alt=""
-          width={28}
-          height={28}
-          className="size-full"
+          width={32}
+          height={32}
+          className="pixel-corners size-full"
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-40">

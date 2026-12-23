@@ -151,9 +151,7 @@ function SocialLinksMenu({
             >
               <span className="inline-flex size-4 items-center justify-center">{icon}</span>
               {/* The icon and address already say which account it is; the label stays in the accessible name. */}
-              <span className="max-w-56 min-w-0 flex-1 truncate font-mono text-xs">
-                {shortUrl(url)}
-              </span>
+              <span className="max-w-56 min-w-0 flex-1 truncate text-xs">{shortUrl(url)}</span>
               {/* Shown on the highlighted row only (hover or keyboard), so the list stays calm. */}
               <ExternalLink
                 aria-hidden

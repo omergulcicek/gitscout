@@ -24,7 +24,7 @@ export function AccountMenuItems({ login }: { login: string }) {
   return (
     <>
       <DropdownMenuGroup>
-        <DropdownMenuLabel className="max-w-56 truncate font-mono">@{login}</DropdownMenuLabel>
+        <DropdownMenuLabel className="max-w-56 truncate">@{login}</DropdownMenuLabel>
         <DropdownMenuItem
           render={<Link to="/{-$lang}/u/$username" params={{ lang, username: login }} />}
         >

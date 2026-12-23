@@ -40,10 +40,7 @@ export function GithubStarLink({ placement, className }: GithubStarLinkProps) {
         aria-hidden
         className="size-3.5 fill-github-star text-github-star transition-[rotate,scale] duration-300 ease-(--ease-out) motion-safe:group-hover:scale-115 motion-safe:group-hover:rotate-72"
       />
-      <span
-        aria-hidden
-        className={cn("min-w-[2ch] font-mono tabular-nums", !hasStars && "invisible")}
-      >
+      <span aria-hidden className={cn("min-w-[2ch] tabular-nums", !hasStars && "invisible")}>
         {hasStars ? stars.toLocaleString(getLocale()) : "00"}
       </span>
       {hasStars ? <span className="sr-only">, {m.github_star_count({ count: stars })}</span> : null}

@@ -38,6 +38,8 @@
 
   --success: oklch(0.6 0.15 150);
   --chart-home: #3f8fd8;
+  /* A chart of one player, in the cards' gold; the duel's sides keep the pair around it. */
+  --chart-accent: #edc04a;
   --chart-away: #bf7c24;
   --warning: oklch(0.7 0.15 75);
   --github-star: oklch(0.72 0.17 75);
@@ -97,7 +99,8 @@
   --destructive-strong: oklch(0.577 0.245 27.325);
 
   --success: oklch(0.72 0.17 150);
-  /* Player colours: a single player and the home side are blue, the away side orange. They stay distinguishable with colour blindness too (passed the dataviz validator). Green-red is for score tiers only. */
+  /* Player colours in a pair: the home side is blue, the away side orange; a single player is gold (`--chart-accent`). They stay distinguishable with colour blindness too (passed the dataviz validator). Green-red is for score tiers only. */
+  --chart-accent: #edc04a;
   --chart-home: #3f8fd8;
   --chart-away: #bf7c24;
   --warning: oklch(0.8 0.15 80);
@@ -153,6 +156,7 @@
 
   --color-success: var(--success);
   --color-chart-home: var(--chart-home);
+  --color-chart-accent: var(--chart-accent);
   --color-chart-away: var(--chart-away);
   --color-warning: var(--warning);
   --color-github-star: var(--github-star);
@@ -178,11 +182,14 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Only for real code; the visitor's own monospace, so nothing is downloaded for it. */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* The 2026 cards and the year recap keep the type they were drawn with; the file loads only where they show. */
+  --font-classic: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
   --font-sans: "Geist Variable", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback", ui-sans-serif, system-ui,
-    sans-serif;
+  /* Headings and figures share the skyline card's typeface; everything read as text is Geist. */
+  --font-display: "Oxanium Variable", "Oxanium Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-card: "Oxanium Variable", var(--font-classic);
 }
 
 @layer base {
@@ -248,23 +255,12 @@
    hhea ascent and descent divided by that ratio. Limited to Latin so other scripts keep
    falling through to system-ui. */
 @font-face {
-  font-family: "Bricolage Grotesque Fallback";
-  font-weight: 800;
+  font-family: "Oxanium Fallback";
+  font-weight: 600 800;
   src: local("Arial Bold"), local("Arial-BoldMT");
-  size-adjust: 102.9%;
-  ascent-override: 90.38%;
-  descent-override: 26.24%;
-  line-gap-override: 0%;
-  unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122;
-}
-
-@font-face {
-  font-family: "Bricolage Grotesque Fallback";
-  font-weight: 600 700;
-  src: local("Arial Bold"), local("Arial-BoldMT");
-  size-adjust: 100.9%;
-  ascent-override: 92.17%;
-  descent-override: 26.76%;
+  size-adjust: 99.4%;
+  ascent-override: 79.5%;
+  descent-override: 21.1%;
   line-gap-override: 0%;
   unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122;
 }
@@ -616,9 +612,9 @@
 
 @layer components {
   /* Outer case: the rarity metal's plain colour, with a thin inner line. */
-  /* Cards and score badges keep the mono type that is the site's identity; body text is Geist. */
+  /* The 2026 cards' own mono type; the 2027 ones set `font-card`. */
   .scout-card {
-    font-family: var(--font-mono);
+    font-family: var(--font-classic);
     color: var(--card-ink);
     background-color: var(--frame-2);
     box-shadow:
@@ -635,6 +631,12 @@
       var(--frame-1) 60%,
       var(--frame-2)
     );
+  }
+
+  /* The skyline card is one flat colour with no metal frame; only the drop shadow stays. */
+  .scout-card[data-design="2027"] {
+    background-image: none;
+    box-shadow: 0 24px 48px -16px color-mix(in oklab, var(--frame-2) 30%, transparent);
   }
 
   .scout-card-inner {
@@ -732,6 +734,105 @@
 }
 
 @layer components {
+  /* The 2027 card's stepped corner: one pixel block missing at each corner. */
+  .pixel-corners {
+    --step: 3px;
+    clip-path: polygon(
+      var(--step) 0,
+      calc(100% - var(--step)) 0,
+      calc(100% - var(--step)) var(--step),
+      100% var(--step),
+      100% calc(100% - var(--step)),
+      calc(100% - var(--step)) calc(100% - var(--step)),
+      calc(100% - var(--step)) 100%,
+      var(--step) 100%,
+      var(--step) calc(100% - var(--step)),
+      0 calc(100% - var(--step)),
+      0 var(--step),
+      var(--step) var(--step)
+    );
+  }
+
+  /* Cuts a bar into `--blocks` equal blocks with a 2px gap. On the track, not the fill, so a fill that scales or
+     grows keeps the blocks in place. */
+  .block-track {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0);
+    mask-size: calc((100% + 2px) / var(--blocks)) 100%;
+    mask-repeat: repeat-x;
+  }
+
+  /* The `gitscout` button, cut from the gold card: light edge on top, its fold below. The shape is a layer of its
+     own, so the button's focus ring isn't clipped with it. The three colours can be set per button. */
+  .pixel-button {
+    --pixel-edge: #ffeaa0;
+    --pixel-fill: #edc04a;
+    --pixel-fold: #96690d;
+    position: relative;
+    isolation: isolate;
+    color: #241900;
+  }
+
+  .pixel-button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      var(--pixel-edge) 2px,
+      var(--pixel-fill) 2px calc(100% - 3px),
+      var(--pixel-fold) calc(100% - 3px)
+    );
+    transition: filter 150ms ease-out;
+    clip-path: polygon(
+      4px 0,
+      calc(100% - 4px) 0,
+      calc(100% - 4px) 4px,
+      100% 4px,
+      100% calc(100% - 8px),
+      calc(100% - 4px) calc(100% - 8px),
+      calc(100% - 4px) calc(100% - 4px),
+      calc(100% - 8px) calc(100% - 4px),
+      calc(100% - 8px) 100%,
+      4px 100%,
+      4px calc(100% - 4px),
+      0 calc(100% - 4px),
+      0 4px,
+      4px 4px
+    );
+  }
+
+  @media (hover: hover) {
+    .pixel-button:hover::before {
+      filter: brightness(1.08);
+    }
+  }
+
+  /* The `gitscout-outline` button, for everything beside the main action: a plain box with a barely rounded corner.
+     Filters and card actions stand side by side, so the stepped cut is kept for the gold button alone; the gold
+     line on hover ties the two together. */
+  .framed-button {
+    border: 1px solid color-mix(in srgb, var(--foreground) 20%, var(--background));
+    border-radius: 4px;
+    background-color: color-mix(in srgb, var(--foreground) 5%, var(--background));
+  }
+
+  .framed-button[aria-expanded="true"] {
+    border-color: #edc04a;
+  }
+
+  @media (hover: hover) {
+    .framed-button:hover {
+      border-color: #edc04a;
+      background-color: color-mix(in srgb, var(--foreground) 10%, var(--background));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .pixel-button {
+      border: 1px solid ButtonText;
+    }
+  }
+
   /* Same surface as the shadcn Card: the ring gives structure, a light shadow gives depth. */
   .surface {
     /* Shadows disappear in high contrast mode; the transparent border turns into a line there. */
@@ -762,22 +863,142 @@
   }
 
   /*
-   * Duel entrance: the cards come in from the sides over a short distance (they do not grow from zero), the score
-   * counts up one by one, and the winner row appears when counting ends. Longer than 300ms since it is a rarely seen moment.
-   * With reduced motion only opacity remains.
+   * Duel entrance: the cards come in from the sides over a short distance (they do not grow from zero). Longer than
+   * 300ms since it is a rarely seen moment. With reduced motion only opacity remains.
    */
   .duel-enter-left,
   .duel-enter-right {
     animation: duel-fade 220ms ease both;
   }
 
-  .score-result {
-    opacity: 0;
-    transition: opacity 300ms var(--ease-out);
+  /*
+   * The duel played round by round. React only says how many rounds are over; every change below is a transition
+   * between two resting states, so skipping or replaying lands on the right picture.
+   */
+  .duel-round-value,
+  .duel-round-label,
+  .duel-block,
+  .duel-stair,
+  .duel-result,
+  .duel-card {
+    transition: 300ms var(--ease-out);
+    transition-property: opacity, translate, scale, filter, background-color, color, visibility;
   }
 
-  .score-result.is-done {
-    opacity: 1;
+  .duel-round-label {
+    color: var(--muted-foreground);
+  }
+
+  .duel-round[data-current="true"] .duel-round-label {
+    color: var(--foreground);
+  }
+
+  .duel-round[data-played="false"] .duel-round-value {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .duel-round-value,
+    .duel-result,
+    .duel-card {
+      transition-property: opacity, filter, color, visibility;
+    }
+  }
+
+  .duel-block,
+  .duel-stair {
+    background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+
+  .duel-round[data-played="true"] .duel-block[data-on="true"] {
+    background-color: #edc04a;
+  }
+
+  /* Darker than the mascot, with its gold only on the edge, so it stands out on the steps it has climbed. */
+  .duel-stair[data-lit="true"] {
+    background-color: #6b4b0c;
+    box-shadow: inset 0 2px #edc04a;
+  }
+
+  .duel-result[data-done="false"] {
+    opacity: 0;
+    translate: 0 8px;
+    visibility: hidden;
+  }
+
+  /* The result on the cards: the winner steps forward in front of the burst, the other steps back. */
+  .duel-card {
+    position: relative;
+    transition-duration: 600ms;
+  }
+
+  .duel-card[data-result="won"] {
+    scale: 1.025;
+  }
+
+  .duel-card[data-result="lost"] {
+    scale: 0.965;
+    filter: saturate(0.7) brightness(0.6);
+  }
+
+  .duel-burst {
+    display: none;
+  }
+
+  /* The boxes that lead to other features take the framed button's gold line on hover. */
+  .feature-card {
+    transition: border-color 150ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .feature-card:hover {
+      border-color: #edc04a;
+    }
+  }
+
+  /* The drawing rises by one of its blocks, which waits below the box's edge so no gap opens under it. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .feature-card-art {
+      transition: translate 300ms var(--ease-out);
+    }
+
+    .feature-card:hover .feature-card-art {
+      translate: 0 calc(var(--block) * -1);
+    }
+  }
+
+  /* Three unowned cards: bronze and silver lean out behind the gold one and open a little on hover. */
+  .unscouted-card {
+    --lean: 0;
+    translate: calc(-50% + var(--lean) * 46%) calc(max(var(--lean), var(--lean) * -1) * 12%);
+    rotate: calc(var(--lean) * 11deg);
+    transition: 400ms var(--ease-out);
+    transition-property: translate, rotate;
+  }
+
+  .unscouted-card[data-index="0"] {
+    --lean: -1;
+  }
+
+  .unscouted-card[data-index="1"] {
+    --lean: 1;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .group:hover .unscouted-card {
+      --lean: 0;
+      translate: calc(-50% + var(--lean) * 50%) calc(max(var(--lean), var(--lean) * -1) * 10% - 4%);
+      rotate: calc(var(--lean) * 12deg);
+    }
+
+    .group:hover .unscouted-card[data-index="0"] {
+      --lean: -1;
+    }
+
+    .group:hover .unscouted-card[data-index="1"] {
+      --lean: 1;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -794,6 +1015,44 @@
       animation: score-tick 220ms var(--ease-out);
     }
 
+    .duel-mascot {
+      transition:
+        left 380ms cubic-bezier(0.4, 0, 0.3, 1),
+        bottom 380ms cubic-bezier(0.4, 0, 0.3, 1);
+    }
+
+    .duel-hop {
+      transform-origin: bottom;
+    }
+
+    .duel-hop[data-hop] {
+      animation: duel-hop 380ms ease-out;
+    }
+
+    .duel-hop[data-hop="win"] {
+      animation: duel-hop 420ms ease-out 3;
+    }
+
+    /* Pixels thrown from behind the winning card, once. */
+    .duel-burst {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .duel-burst > span {
+      position: absolute;
+      top: calc(var(--y) * 1%);
+      left: calc(var(--x) * 1%);
+      width: var(--size);
+      height: var(--size);
+      background-color: #edc04a;
+      opacity: 0;
+      animation: duel-burst 900ms cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--i) * 18ms);
+    }
+
     /* "Another card" in the home showcase: the new card settles into place with a slight turn. */
     .card-swap {
       animation: card-swap 460ms var(--ease-out);
@@ -808,9 +1067,9 @@
       animation-name: card-step-back;
     }
 
-    /* The pixel card's text cursor, blinking like an old game's dialog. */
-    .pixel-cursor {
-      animation: pixel-blink 1s steps(1) infinite;
+    /* The mascot on the pixel card hops one pixel, like a game character that waits. */
+    .pixel-hop {
+      animation: pixel-hop 1.2s steps(1) infinite;
     }
   }
 
@@ -923,78 +1182,53 @@
   }
 }
 
-@keyframes pixel-blink {
+@keyframes pixel-hop {
   50% {
-    opacity: 0;
+    translate: 0 -4px;
   }
 }
 
 /*
- * The site logo wakes up under the pointer or keyboard focus: the side cards fan out, and the mascot hops and blinks
- * once. `data-playing` (use-logo-play.ts) lets a started run finish.
+ * The site logo wakes up under the pointer or keyboard focus: the mascot hops on its tile and blinks once, in half
+ * blocks of the drawing. `data-playing` (use-logo-play.ts) lets a started run finish.
  */
-.site-logo-card,
-.site-logo-mascot,
-.site-logo-eyes {
-  transform-box: view-box;
-}
-
-.site-logo-card {
-  transform-origin: 32px 70px;
-}
-
-.site-logo-eyes {
-  transform-origin: 32px 34px;
+.site-logo-lids {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .site-logo-card {
-    transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .site-logo[data-playing] .site-logo-card,
-  .site-logo:focus-visible .site-logo-card {
-    transform: rotate(var(--fan));
-  }
-
   .site-logo[data-playing] .site-logo-mascot {
-    animation: site-logo-hop 520ms ease-out;
+    animation: site-logo-hop 480ms step-end;
   }
 
-  .site-logo[data-playing] .site-logo-eyes {
-    animation: site-logo-blink 260ms 480ms linear;
-  }
-
-  /* A tap leaves hover stuck on touch screens. */
-  @media (hover: hover) and (pointer: fine) {
-    .site-logo:hover .site-logo-card {
-      transform: rotate(var(--fan));
-    }
+  .site-logo[data-playing] .site-logo-lids {
+    animation: site-logo-blink 160ms 520ms step-end;
   }
 }
 
 @keyframes site-logo-hop {
   0%,
-  45%,
   100% {
-    transform: translateY(0);
+    transform: none;
+  }
+  12%,
+  40% {
+    transform: translateY(-0.25px);
   }
   22% {
-    transform: translateY(-4px);
+    transform: translateY(-0.5px);
   }
-  68% {
-    transform: translateY(-1.5px);
+  52% {
+    transform: none;
   }
 }
 
 @keyframes site-logo-blink {
-  0%,
-  100% {
-    transform: scaleY(1);
+  0% {
+    opacity: 1;
   }
-  40%,
-  60% {
-    transform: scaleY(0.1);
+  100% {
+    opacity: 0;
   }
 }
 
@@ -1043,6 +1277,35 @@
   }
   80% {
     transform: rotate(-0.5deg);
+  }
+}
+
+@keyframes duel-hop {
+  0% {
+    transform: scaleY(0.8);
+  }
+  45% {
+    transform: translateY(-14px);
+  }
+  85% {
+    transform: scaleY(0.84);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes duel-burst {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
   }
 }
 
@@ -1323,32 +1586,67 @@
   }
 }
 
-/* The active menu item is marked with square brackets; empty alternative text hides the brackets from screen readers.
-   The brackets sit absolutely positioned outside the text, so the link width does not change and the menu does not shift. */
+/* The open page's header link has a thin gold line under its name, on the bar's own bottom line; the pointer draws a
+   faint one. */
+.site-header-link {
+  --pad: 0.625rem;
+  position: relative;
+  padding-inline: var(--pad);
+}
+
+@media (width >= 64rem) {
+  .site-header-link {
+    --pad: 0.75rem;
+  }
+}
+
+.site-header-link::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--pad) -1px;
+  height: 2px;
+  background: color-mix(in srgb, var(--foreground) 35%, var(--background));
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+  pointer-events: none;
+}
+
+.site-header-link[data-status="active"]::after {
+  background: #edc04a;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .site-header-link:hover::after {
+    opacity: 1;
+  }
+}
+
+/* The open page in the footer and the phone menu: one gold pixel after its name. It is outside the text, so nothing
+   shifts. */
 .site-nav-link,
 .site-nav-label {
   position: relative;
 }
-/* In a row with an icon the link carries the state and its `.site-nav-label` gets the brackets, so they wrap only
-   the name and the icon column stays aligned. */
-.site-nav-link[data-status="active"]::before,
+
 .site-nav-link[data-status="active"]::after,
-[data-status="active"] > .site-nav-label::before,
 [data-status="active"] > .site-nav-label::after {
+  content: "";
   position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  pointer-events: none;
+  top: calc(50% - 3px);
+  left: calc(100% + 8px);
+  width: 6px;
+  height: 6px;
+  background: #edc04a;
 }
-.site-nav-link[data-status="active"]::before,
-[data-status="active"] > .site-nav-label::before {
-  content: "[" / "";
-  right: 100%;
-}
-.site-nav-link[data-status="active"]::after,
-[data-status="active"] > .site-nav-label::after {
-  content: "]" / "";
-  left: 100%;
+
+@media (forced-colors: active) {
+  .site-header-link[data-status="active"]::after,
+  .site-nav-link[data-status="active"]::after,
+  [data-status="active"] > .site-nav-label::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
 }
 
 @keyframes card-float-in-rise {
@@ -1721,7 +2019,7 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 
-/* The opening screen: a darker frame with no glow, and the home hero's dots instead of the share image's. */
+/* The opening screen: a darker frame with no glow. */
 .season-story-frame[data-tone="plain"] {
   background-image: none;
   background-color: #070707;
@@ -1733,21 +2031,26 @@
   mask-image: radial-gradient(70% 90% at 50% 40%, rgb(0 0 0 / 0.35), #000);
 }
 
-/* The live story draws its dots on the pointer-reactive canvas, so the CSS texture steps aside. */
-.season-story-frame:has(.home-hero-dots)::before {
+/* The live story has the dithered dawn at its foot, so the share image's dots step aside. */
+.season-story-frame:has(.pixel-sky)::before {
   content: none;
 }
 
-.season-story-frame .home-hero-dots {
-  color: #fff;
+/* A neutral ink on dark screens: the screen's colour stays on its type, cards and bars. */
+.season-story-frame .pixel-sky {
+  --sky-dawn: 10%;
 }
 
-/* A screen filled with its colour sets its type dark, and its dots too, unless its ink is light. */
-.season-story-frame[data-tone="fill"]:not([data-ink="light"]) .home-hero-dots {
-  color: #000;
+.season-story-frame .pixel-sky-dawn {
+  background-color: #fff;
 }
 
-/* The summary bento drawn bare inside the live story: the frame already has the ground and the dots. */
+/* A screen filled with its colour sets its type dark, and its dawn too, unless its ink is light. */
+.season-story-frame[data-tone="fill"]:not([data-ink="light"]) .pixel-sky-dawn {
+  background-color: #000;
+}
+
+/* The summary bento drawn bare inside the live story: the frame already has the ground. */
 .season-share[data-bare] {
   background: none;
 }
@@ -2841,6 +3144,62 @@
     opacity: 0.55;
   }
 
+  /*
+   * The 2027 card: a polished band over its coloured ground, moving with the light. The clip isolates these
+   * layers, so they are plain translucent colour instead of blends.
+   */
+  .scout-card[data-design="2027"][data-rarity] .scout-card-finish {
+    --shine: rgb(255 255 255 / 0.42);
+    --shine-soft: rgb(255 255 255 / 0.12);
+    background-image: linear-gradient(
+      115deg,
+      transparent 34%,
+      var(--shine-soft) 42%,
+      var(--shine) 49%,
+      var(--shine-soft) 56%,
+      transparent 64%
+    );
+    background-size: 250% 100%;
+    background-position: calc(100% - var(--card-mx)) 0;
+    mask-image: none;
+    mix-blend-mode: normal;
+    opacity: 1;
+  }
+
+  .scout-card[data-design="2027"][data-rarity="silver"] .scout-card-finish {
+    --shine: rgb(255 255 255 / 0.7);
+    --shine-soft: rgb(255 255 255 / 0.25);
+  }
+
+  /* Light text on a dark ground: a white shine would wash it out, so it takes the card's own edge colour. */
+  .scout-card[data-design="2027"][data-tone="dark"] .scout-card-finish {
+    --shine: color-mix(in srgb, var(--card-edge) 28%, transparent);
+    --shine-soft: color-mix(in srgb, var(--card-edge) 10%, transparent);
+  }
+
+  .scout-card[data-design="2027"] .scout-card-glare {
+    background: radial-gradient(
+      circle 260px at var(--card-mx) var(--card-my),
+      rgb(255 255 255 / 0.6),
+      rgb(255 255 255 / 0.18) 45%,
+      transparent
+    );
+    mix-blend-mode: normal;
+  }
+
+  .scout-card[data-design="2027"][data-tone="dark"] .scout-card-glare {
+    background: radial-gradient(
+      circle 260px at var(--card-mx) var(--card-my),
+      color-mix(in srgb, var(--card-edge) 34%, transparent),
+      color-mix(in srgb, var(--card-edge) 10%, transparent) 45%,
+      transparent
+    );
+  }
+
+  .scout-card[data-capturing] .skyline-light {
+    display: none;
+  }
+
   /* Each showcase mount sweeps the light across once, so touch screens see the finish too. `backwards`, not
      `both`: a held last frame would keep the glare at opacity 0 and hide it on hover for good. */
   @media (prefers-reduced-motion: no-preference) {
@@ -2868,7 +3227,15 @@
   }
 }
 
-/* Home hero: the season share image's faint dot texture. `--tier` only tints the dots the pointer lights up;
+/* The large page titles: the home hero's and the recap pages'. */
+.site-headline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Home hero: `--tier` is the colour of the dawn behind it (`PixelSky`);
    `:has()` follows the card as "Another card" swaps it. */
 .home-hero {
   --tier: #e9bf55;
@@ -2903,26 +3270,165 @@
   left: 50%;
   width: 100vw;
   translate: -50% 0;
-  /* The season share image's ground: no rarity glow, only a faint neutral light from the top, so the dots
-     read clearly and a hero without a card on the right has no lone glow there. */
+  /* The season share image's ground: no rarity glow, only a faint neutral light from the top. */
   background: radial-gradient(
     110% 50% at 50% 0%,
     color-mix(in srgb, var(--foreground) 3.5%, transparent),
     transparent 80%
   );
-  mask-image: linear-gradient(#000 75%, transparent);
 }
 
-.home-hero-bg::after {
-  content: "";
+/* The sky over the skyline (`PixelSky`): the dawn is one flat colour seen through a dither tile, so a card of another
+   rarity only changes that colour. */
+.pixel-sky {
+  --sky-dawn: 22%;
+  --sun: 50%;
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--foreground) 12%, transparent) 1px,
-    transparent 1.2px
-  );
-  background-size: 14px 14px;
-  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
+  overflow: hidden;
+  color: var(--foreground);
+}
+
+.pixel-sky-dawn {
+  position: absolute;
+  inset: auto 0 0;
+  /* The tile's own height: its pixels are the mascot's, 4px a side. */
+  height: 144px;
+  background-color: var(--tier);
+  opacity: var(--sky-dawn);
+  mask-image:
+    url("../assets/patterns/pixel-dawn.svg"),
+    radial-gradient(75% 130% at var(--sun) 100%, #000, rgb(0 0 0 / 0.35) 60%, transparent);
+  mask-repeat: repeat-x, no-repeat;
+  mask-position:
+    50% 100%,
+    0 0;
+  mask-composite: intersect;
+  transition: background-color 700ms var(--ease-out);
+}
+
+.pixel-sky-stars {
+  position: absolute;
+  inset: 0;
+  fill: currentColor;
+}
+
+.pixel-sky-stars [data-level="1"] {
+  opacity: 0.1;
+}
+
+.pixel-sky-stars [data-level="2"] {
+  opacity: 0.2;
+}
+
+.pixel-sky-stars [data-level="3"] {
+  opacity: 0.35;
+}
+
+.pixel-sky-twinkle {
+  position: absolute;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.pixel-sky-shooting {
+  position: absolute;
+  top: 18%;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--tier);
+  /* The tail thins out in whole pixel steps. */
+  box-shadow:
+    6px -6px 0 -1px var(--tier),
+    12px -12px 0 -1.5px var(--tier),
+    18px -18px 0 -2px var(--tier);
+  opacity: 0;
+}
+
+@media (width >= 64rem) {
+  /* The sun comes up behind the card. */
+  .home-hero:not(.home-hero-centered) .pixel-sky {
+    --sun: 72%;
+  }
+}
+
+/* Without room beside the content, the stars would sit behind its text. */
+@media (width < 80rem) {
+  .pixel-sky :is(.pixel-sky-stars, .pixel-sky-twinkle, .pixel-sky-shooting) {
+    display: none;
+  }
+}
+
+/* An inner page has no skyline to rise from: the dawn hangs from under the header, fainter and upside down. */
+.pixel-sky[data-hanging] {
+  --sky-dawn: 13%;
+  top: var(--site-header-h);
+}
+
+.pixel-sky[data-hanging] .pixel-sky-dawn {
+  inset: 0 0 auto;
+  transform: scaleY(-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-sky-twinkle {
+    animation: pixel-sky-twinkle 5s steps(4) infinite alternate;
+  }
+
+  .pixel-sky-twinkle:nth-of-type(2n) {
+    animation-duration: 7s;
+    animation-delay: -3s;
+  }
+
+  .pixel-sky-shooting {
+    animation: pixel-sky-shooting 17s linear 4s infinite;
+  }
+}
+
+@keyframes pixel-sky-twinkle {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0.1;
+  }
+}
+
+/* It crosses the right side of the sky and goes out behind the card, then stays away for a while. */
+@keyframes pixel-sky-shooting {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  0.5% {
+    opacity: 0.8;
+  }
+  5%,
+  100% {
+    opacity: 0;
+    transform: translate(-264px, 264px);
+  }
+}
+
+/* The skyline the home hero stands on: behind the text, as wide as the screen, its ground fading into the page. */
+.home-hero-skyline {
+  --skyline-ground: color-mix(in srgb, var(--foreground) 9%, var(--background));
+  position: absolute;
+  z-index: -1;
+  /* Fills the gap under the hero, clear of the stat legend above it. */
+  bottom: -3rem;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+}
+
+.home-hero-skyline::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2rem;
+  background: linear-gradient(transparent, var(--background));
 }
 
 /* The main pages' backdrop (`PageBackdrop`): the same ground, hung from the top of the page instead of sized by a
@@ -2988,148 +3494,6 @@
   }
 }
 
-/* The profile foot's small cards: each one keeps a single accent, so the column reads as a set of different
-   suggestions rather than a grid of identical boxes. Like `--tier` above, the hues are fixed brand colours. */
-@layer components {
-  .prompt-card {
-    --tone: var(--muted-foreground);
-    /* A soft glow behind the big corner icon; it stays faint so the copy keeps its contrast. */
-    background-image: radial-gradient(
-      120% 90% at 100% 100%,
-      color-mix(in oklab, var(--tone) 10%, transparent),
-      transparent 60%
-    );
-  }
-
-  .prompt-card[data-tone="dream-team"] {
-    --tone: #8fd14f;
-  }
-
-  /* Teal rather than trophy gold: gold would sit next to the support card's yellow in the owner's column. */
-  .prompt-card[data-tone="league"] {
-    --tone: #2fcdbd;
-  }
-
-  .prompt-card[data-tone="duel"] {
-    --tone: #f2643d;
-  }
-
-  /* The season's snowflake, in the winter blue of the recap. */
-  .prompt-card[data-tone="recap"] {
-    --tone: #8ec5ff;
-  }
-
-  .prompt-card[data-tone="leaderboard"] {
-    --tone: #a78bfa;
-  }
-
-  .prompt-card[data-tone="risers"] {
-    --tone: #8fd14f;
-  }
-
-  .prompt-card[data-tone="birthday"] {
-    --tone: #f17fb0;
-  }
-
-  .prompt-card[data-tone="email"] {
-    --tone: #4ea4f5;
-  }
-
-  .prompt-card[data-tone="readme"] {
-    --tone: #c4a5ff;
-  }
-
-  /* Buy Me a Coffee's yellow, with an edge that shows at rest: it is the one ask on the page. */
-  .prompt-card[data-tone="support"] {
-    --tone: #ffdd00;
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--tone) 32%, transparent),
-      0 1px 2px 0 rgb(0 0 0 / 0.05);
-  }
-
-  .prompt-card-icon {
-    rotate: -12deg;
-    transition:
-      rotate 400ms var(--ease-out),
-      scale 400ms var(--ease-out);
-  }
-
-  /* Touch screens get no hover, so a press darkens the card instead. Only the card moves, never the link,
-     so the stretched link keeps covering the whole card mid-press. */
-  .prompt-card:active {
-    background-color: color-mix(in oklab, var(--card) 88%, var(--background));
-  }
-
-  /* The whole column lifts the same way, the get-your-card box included, so it reads as one system. */
-  .prompt-lift {
-    transition:
-      transform 300ms var(--ease-out),
-      box-shadow 200ms var(--ease-out);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .prompt-lift:active {
-      translate: 0 1px;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .prompt-lift:hover {
-      transform: translateY(-2px) rotate(-0.4deg);
-    }
-
-    /* Inside the hover query too, so the tinted edge doesn't stick after a tap on a touch screen. */
-    .prompt-card:hover {
-      box-shadow:
-        0 0 0 1px color-mix(in oklab, var(--tone) 45%, transparent),
-        0 12px 28px -18px color-mix(in oklab, var(--tone) 60%, transparent);
-    }
-
-    .prompt-card:hover .prompt-card-icon {
-      /* Small enough that even the turned icon stays inside the corner the copy's end padding leaves free. */
-      rotate: -16deg;
-      scale: 1.04;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .prompt-lift,
-    .prompt-card-icon {
-      transition: none;
-    }
-  }
-}
-
-/* The home and recap heroes draw the same dots on a canvas that reacts to the pointer, so the CSS texture steps aside. */
-.home-hero-bg:has(.home-hero-dots)::after {
-  content: none;
-}
-
-.home-hero-dots {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--foreground);
-  /* Down past the card, fading gradually from the top. */
-  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
-}
-
-/* Behind the header's see-through ground the dots step back, so the pointer's glow never sits under the nav links.
-   The fade starts behind the header and is done soon after it, so the hero keeps its dots. */
-.home-hero-bg .home-hero-dots {
-  mask-image:
-    linear-gradient(
-      transparent 2.5rem,
-      rgb(0 0 0 / 0.15) 4rem,
-      rgb(0 0 0 / 0.4) 5.5rem,
-      rgb(0 0 0 / 0.7) 7rem,
-      #000 9rem
-    ),
-    linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
-  mask-composite: intersect;
-}
-
 /* A friend league's mark on the league board: one hue per league, a soft tile with the icon in a deeper tone. */
 @layer components {
   .league-tone {
@@ -3156,6 +3520,12 @@
   syntax: "<integer>";
   inherits: false;
   initial-value: 0;
+}
+
+@property --league-bar {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
 }
 
 @property --league-day {
@@ -3186,8 +3556,15 @@
 }
 
 .league-story-bar {
-  transform: scaleX(var(--end, 1));
+  --league-bar: var(--end, 1);
+  transform: scaleX(var(--league-bar));
   transform-origin: left;
+}
+/* Block by block; without round() the bar grows smoothly behind the same blocks. */
+@supports (scale: round(1, 1)) {
+  .league-story-bar {
+    transform: scaleX(round(var(--league-bar), calc(1 / var(--blocks))));
+  }
 }
 
 .league-story-new,
@@ -3449,14 +3826,14 @@
 @keyframes league-story-bar {
   0%,
   38% {
-    transform: scaleX(0);
+    --league-bar: 0;
   }
   56% {
-    transform: scaleX(var(--mid, 0.5));
+    --league-bar: var(--mid, 0.5);
   }
   76%,
   100% {
-    transform: scaleX(var(--end, 1));
+    --league-bar: var(--end, 1);
   }
 }
 
@@ -3505,6 +3882,7 @@
 
 .home-duel-round,
 .home-duel-score,
+.home-duel-lit,
 .home-duel-winner {
   --duel-in: clamp(0, (var(--duel-t) - var(--duel-start)) / 0.4, 1);
   --duel-out: clamp(0, (9.2 - var(--duel-t)) / 0.6, 1);
@@ -3517,8 +3895,26 @@
 }
 
 .home-duel-score,
+.home-duel-lit,
 .home-duel-winner {
   --duel-start: 3.4;
+}
+
+/* The duel page's lit step, on the way the mascot took to the winner. */
+.home-duel-lit {
+  translate: none;
+  background-color: #6b4b0c;
+  box-shadow: inset 0 2px #edc04a;
+}
+
+/* One step per round (`--duel-step`, left negative), up the stairs on either side; it leaves with the rounds, so
+   it is back in the middle before anyone sees it. */
+.home-duel-mascot {
+  left: calc((var(--duel-step) / var(--track-columns) + 0.5) * 100%);
+  bottom: calc(
+    var(--track-ground) + max(var(--duel-step), -1 * var(--duel-step)) * var(--track-rise)
+  );
+  opacity: calc(clamp(0, var(--duel-t) / 0.3, 1) * clamp(0, (9.2 - var(--duel-t)) / 0.6, 1));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -3572,7 +3968,7 @@
     animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
   }
 
-  /* The language bar, the line and the card ease in and out, so they never land with a thud. */
+  /* The language bar, the steps and the card ease in and out, so they never land with a thud. */
   .recap-peek-fill,
   .recap-peek-draw,
   .recap-peek-tilt {
@@ -3590,7 +3986,7 @@
     transform-origin: left;
   }
 
-  /* Revealed left to right by a clip: dashes would be measured on screen here, since the stroke doesn't scale. */
+  /* The steps up the ranking, revealed left to right by a clip. */
   .recap-peek-draw {
     animation-name: recap-peek-draw;
     animation-duration: 1300ms;
@@ -3814,13 +4210,19 @@
 .removed-card {
   rotate: 5deg;
   translate: 18px -6px;
-  mask-image: linear-gradient(to bottom, #000 68%, rgb(0 0 0 / 0.4) 86%, transparent 98%);
+  /* Whole down to the last 64px, the height of the pattern, where it thins out in the sky's 4px pixels. */
+  mask-image: url("../assets/patterns/pixel-crumble.svg"), linear-gradient(#000 0 0);
+  mask-repeat: repeat-x, no-repeat;
+  mask-position:
+    50% 100%,
+    0 0;
+  mask-size:
+    auto,
+    100% calc(100% - 63px);
 }
 
 .removed-card-bit {
   position: absolute;
-  border-radius: 2px;
-  background: var(--frame-2);
   opacity: 0;
 }
 
@@ -3858,7 +4260,6 @@
   0% {
     opacity: 0;
     translate: 0 0;
-    rotate: 0deg;
   }
   15% {
     opacity: 0.7;
@@ -3866,7 +4267,6 @@
   100% {
     opacity: 0;
     translate: var(--dx) var(--dy);
-    rotate: 140deg;
   }
 }
 
