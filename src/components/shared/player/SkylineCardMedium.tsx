@@ -93,7 +93,7 @@ export function SkylineCardMedium({ player, className, statsHidden }: SkylineCar
           </span>
           <span
             lang="en"
-            className="text-[4.4cqw] leading-tight font-bold whitespace-nowrap uppercase"
+            className="mt-[0.9cqw] text-[5.6cqw] leading-none font-bold whitespace-nowrap uppercase"
           >
             {player.position}
           </span>
@@ -101,7 +101,7 @@ export function SkylineCardMedium({ player, className, statsHidden }: SkylineCar
             <FlagImage
               src={COUNTRY_FLAG_URLS[country]}
               label={countryName(country)}
-              className={cn(FLAG_CLASS, "mt-[1.6cqw] h-[5.2cqw] self-start")}
+              className={cn(FLAG_CLASS, "mt-[0.6cqw] h-[5.2cqw] self-start")}
             />
           ) : null}
         </div>
@@ -124,7 +124,7 @@ export function SkylineCardMedium({ player, className, statsHidden }: SkylineCar
         >
           {STAT_ORDER.map((key) => (
             <div key={key} className="flex flex-col-reverse items-center">
-              <dt className="scout-card-muted text-[9px] leading-2.75 font-medium tracking-wide">
+              <dt className="scout-card-muted text-[10.5px] leading-2.75 font-medium tracking-wide">
                 {statShort(key)}
               </dt>
               <dd className="text-base leading-4.5 font-bold">{player.stats[key].value}</dd>

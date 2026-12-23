@@ -157,7 +157,8 @@ export function OgSkylineCardMedium({ player, avatar, locale, flag }: OgSkylineC
           <div
             style={{
               display: "flex",
-              fontSize: 9.2,
+              marginTop: 1.5,
+              fontSize: 11.76,
               fontWeight: 700,
               lineHeight: "11.5px",
               textTransform: "uppercase",
@@ -167,7 +168,7 @@ export function OgSkylineCardMedium({ player, avatar, locale, flag }: OgSkylineC
             {player.position}
           </div>
           {flag ? (
-            <img src={flag} width={16.5} height={11} style={{ marginTop: 3, borderRadius: 2 }} />
+            <img src={flag} width={16.5} height={11} style={{ marginTop: 1.5, borderRadius: 2 }} />
           ) : null}
         </div>
 
@@ -210,7 +211,7 @@ export function OgSkylineCardMedium({ player, avatar, locale, flag }: OgSkylineC
                 <div
                   style={{
                     display: "flex",
-                    fontSize: 9,
+                    fontSize: 10,
                     lineHeight: "11px",
                     letterSpacing: 0.2,
                     color: colors.muted

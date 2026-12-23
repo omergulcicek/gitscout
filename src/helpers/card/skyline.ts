@@ -38,7 +38,7 @@ export function skylineOf(player: Pick<ListPlayer, "skyline" | "year">): string 
 /** The role on each card's plate: where it starts, its type size, and the room left after it for the plate's steps. */
 const ROLE_TEXT = {
   full: { left: 12, size: 12, after: 14 },
-  medium: { left: 7, size: 9.24, after: 7.5 }
+  medium: { left: 7, size: 11.76, after: 7.5 }
 } as const
 
 /** Steps the plate grows by for the birthday card's 100. */
