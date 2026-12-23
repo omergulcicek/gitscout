@@ -53,7 +53,7 @@ export function CountryFilterMenu({ facets }: CountryFilterMenuProps) {
         aria-label={selectedLabel ? `${m.filter_country()}: ${selectedLabel}` : m.filter_country()}
         // The button's icon padding keys on a direct svg; the flag is an img, so it gets the same padding.
         className={buttonVariants({
-          variant: "outline",
+          variant: "gitscout-outline",
           size: "sm",
           className: "has-[>img]:px-2.5"
         })}
@@ -108,8 +108,6 @@ export function CountryFilterMenu({ facets }: CountryFilterMenuProps) {
 
 function Count({ value }: { value: number }) {
   return (
-    <span className="ms-auto ps-3 font-mono text-xs text-muted-foreground tabular-nums">
-      {number(value)}
-    </span>
+    <span className="ms-auto ps-3 text-xs text-muted-foreground tabular-nums">{number(value)}</span>
   )
 }

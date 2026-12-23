@@ -28,14 +28,14 @@ export function HomeRisers({ risers }: { risers: WeeklyRisers | undefined }) {
           to="/{-$lang}/risers"
           params={{ lang: getLangParam() }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "home_risers" })}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}
         >
           {m.home_risers_all({ count: number(risers.total) })}
           <ArrowRight aria-hidden />
         </Link>
       </div>
       {/* Scrolls on its own on narrow screens; eight cards fit one row on wide ones, like the other strips. */}
-      <ul className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
+      <ul className="relative -mx-4 -mt-1.5 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1.5 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
         {risers.entries.map((entry) => (
           <li
             key={entry.player.login}

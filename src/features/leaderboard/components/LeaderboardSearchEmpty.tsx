@@ -28,7 +28,7 @@ export function LeaderboardSearchEmpty({ query, total, onClear }: LeaderboardSea
     >
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-col gap-1.5 max-sm:pe-20">
-          <p className="font-mono text-xs font-medium text-(--tier)">
+          <p className="text-xs font-medium text-(--tier)">
             {m.cta_band_count({ total: number(total) })}
           </p>
           <h2
@@ -50,7 +50,7 @@ export function LeaderboardSearchEmpty({ query, total, onClear }: LeaderboardSea
           secondaryAction={
             <Button
               type="button"
-              variant="outline"
+              variant="gitscout-outline"
               size="lg"
               className="h-11 px-5"
               onClick={onClear}

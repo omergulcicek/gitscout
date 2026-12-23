@@ -14,11 +14,11 @@ export function RiserItem({ player, before, after }: RiserEntry) {
         className="flex flex-col items-center gap-0.5"
         aria-label={m.risers_change_label({ before, after })}
       >
-        <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-sm font-bold text-emerald-700 tabular-nums ring-1 ring-emerald-500/30 dark:text-emerald-400">
+        <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/15 px-2 py-0.5 font-card text-sm font-bold text-emerald-700 tabular-nums ring-1 ring-emerald-500/30 dark:text-emerald-400">
           <ArrowUp aria-hidden className="size-3.5" strokeWidth={3} />
           {after - before}
         </span>
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+        <span className="font-card text-xs text-muted-foreground tabular-nums">
           {before} → {after}
         </span>
       </span>

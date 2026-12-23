@@ -50,7 +50,7 @@ export function HomeTopList({ players, view, canSwitch, poolSize, worldTotal }: 
             params={{ lang: getLangParam() }}
             search={view === "tr" ? { country: "tr" } : {}}
             onClick={() => trackEvent({ name: "cta_clicked", placement: "home_leaderboard" })}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}
           >
             {view === "tr"
               ? m.home_full_table_tr({ count: number(poolSize) })

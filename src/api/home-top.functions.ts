@@ -140,8 +140,13 @@ export const getRisers = createServerFn({ method: "GET" })
       entries: liveRisers(players, baseline.ratings),
       since: baseline.takenAt
     }
+    const [latest] = weeks
+    // The first month is shown while it runs; its verified risers have their own section, so they aren't listed twice.
+    const open = latest !== undefined && Date.parse(latest.takenAt) > Date.now()
     const page = (risers: WeeklyRisers, week: string | null, fallback: boolean) => ({
       ...risers,
+      entries: open ? risers.entries.filter(({ player }) => !player.verified) : risers.entries,
+      open,
       nextAt: newest.nextAt,
       weeks: options,
       week,
@@ -157,7 +162,6 @@ export const getRisers = createServerFn({ method: "GET" })
       const risers = weeklyRisers(await cachedWeekRises(week), players)
       if (risers.entries.length > 0) return page(risers, weekId(week.takenAt), index > 0)
     }
-    const [latest] = weeks
     return page(newest, latest ? weekId(latest.takenAt) : null, false)
   })
 

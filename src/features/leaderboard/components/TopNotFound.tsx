@@ -16,11 +16,15 @@ export function TopNotFound() {
       title={m.top_not_found_title()}
       description={m.top_not_found_description()}
     >
-      <Button nativeButton={false} render={<Link to="/{-$lang}/top" params={{ lang }} />}>
+      <Button
+        variant="gitscout"
+        nativeButton={false}
+        render={<Link to="/{-$lang}/top" params={{ lang }} />}
+      >
         {m.top_not_found_back()}
       </Button>
       <Button
-        variant="outline"
+        variant="gitscout-outline"
         nativeButton={false}
         render={<Link to="/{-$lang}/leaderboard" params={{ lang }} />}
       >

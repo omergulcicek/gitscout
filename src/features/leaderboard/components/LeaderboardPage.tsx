@@ -64,7 +64,7 @@ export function LeaderboardPage() {
       <PageBackdrop />
       <PageHeader title={m.leaderboard_title()}>
         {facets.total > 0 ? (
-          <p className="max-w-prose font-mono text-balance text-muted-foreground">
+          <p className="max-w-prose text-balance text-muted-foreground">
             {m.leaderboard_lead({ total: number(facets.total) })}
           </p>
         ) : null}
@@ -117,7 +117,7 @@ export function LeaderboardPage() {
             <div className="flex items-center gap-3">
               {showMyRank ? (
                 <Button
-                  variant="outline"
+                  variant="gitscout-outline"
                   size="sm"
                   onClick={() => update({ q: viewer.login }, "leaderboard_my_rank")}
                 >
@@ -170,7 +170,7 @@ export function LeaderboardPage() {
           {remaining > 0 ? (
             <div className="flex flex-col items-center gap-2">
               <Button
-                variant="outline"
+                variant="gitscout-outline"
                 onClick={() => update({ limit: search.limit + LEADERBOARD_PAGE_SIZE })}
               >
                 {m.leaderboard_show_more({ count: Math.min(remaining, LEADERBOARD_PAGE_SIZE) })}

@@ -33,7 +33,7 @@ export function RecentlyAdded({ entries, lastWeekCount, generatedAt }: RecentlyA
         </p>
       </div>
       {/* On narrow screens the strip scrolls on its own; on wide screens all eight cards fit one row. */}
-      <ul className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
+      <ul className="relative -mx-4 -mt-1.5 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1.5 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
         {entries.map(({ player, addedAt }) => (
           <li
             key={player.login}

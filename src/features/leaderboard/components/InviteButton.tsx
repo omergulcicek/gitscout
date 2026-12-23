@@ -15,11 +15,11 @@ type InviteButtonProps = {
   name: string
   /** The page the invite links to; it shows how close the page is to opening. */
   slug: string
-  variant?: "default" | "outline"
+  variant?: "gitscout" | "gitscout-outline"
 }
 
 /** Shares an invite to a top page: the system share sheet on phones, the clipboard elsewhere. */
-export function InviteButton({ name, slug, variant = "outline" }: InviteButtonProps) {
+export function InviteButton({ name, slug, variant = "gitscout-outline" }: InviteButtonProps) {
   const invite = () => {
     const url = localizedUrl(`/top/${slug}`, getLocale())
     const text = m.top_invite_text({ name })

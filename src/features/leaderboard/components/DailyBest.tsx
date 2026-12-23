@@ -1,5 +1,5 @@
 import { getRouteApi, Link } from "@tanstack/react-router"
-import { Plus } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
 import type { DailyBestSlot } from "@/helpers/leaderboard/daily-best"
 import { getLangParam } from "@/helpers/localized-url"
@@ -26,42 +26,68 @@ export function DailyBest({ slots }: DailyBestProps) {
   const canSwitch = getLocale() === "tr" && hasPlayers(slots.tr)
   const view: TopView = canSwitch && top !== "world" ? "tr" : "world"
   if (!hasPlayers(slots.world)) return null
+  const filled = slots[view].flatMap(({ player }) => player ?? [])
+  const open = slots[view].flatMap(({ position, player }) => (player ? [] : position))
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="daily-best-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 id="daily-best-heading" className="text-xl font-semibold">
+          <h2 id="daily-best-heading" className="text-xl font-semibold text-balance">
             {m.daily_best_title()}
           </h2>
           {canSwitch ? <TopViewSwitch view={view} label={m.daily_best_switch_label()} /> : null}
         </div>
         <p className="text-sm text-balance text-muted-foreground">{m.daily_best_hint()}</p>
       </div>
-      {/* Scrolls on its own on narrow screens; the eight roles fit one row on wide ones. */}
-      <ul className="relative -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
-        {slots[view].map(({ position, player }) => (
-          <li key={position} className="flex w-28 shrink-0 snap-start flex-col gap-1.5 lg:w-auto">
-            <span className="text-center text-xs font-medium text-muted-foreground">
-              {position}
+      {/* Scrolls on its own on narrow screens; on wide ones the cards and the open roles share eight columns. */}
+      <ul className="relative -mx-4 -mt-1.5 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pt-1.5 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
+        {filled.map((player, index) => (
+          <li
+            key={player.position}
+            className="flex w-28 shrink-0 snap-start flex-col gap-1.5 lg:w-auto"
+          >
+            <span lang="en" className="text-center text-xs font-medium text-muted-foreground">
+              {player.position}
             </span>
-            {player ? (
-              <MiniPlayerCard player={player} />
-            ) : (
-              // An empty role keeps its place and invites the visitor to fill it.
-              <Link
-                to="/{-$lang}"
-                params={{ lang: getLangParam() }}
-                aria-label={m.daily_best_empty_label({ position })}
-                className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-card px-2 py-3 text-center text-muted-foreground transition-colors outline-none hover:border-foreground/40 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
-              >
-                <Plus aria-hidden className="size-5" />
-                <span className="text-xs font-semibold">{m.daily_best_empty()}</span>
-                <span className="text-xs">{m.daily_best_empty_cta()}</span>
-              </Link>
-            )}
+            <MiniPlayerCard player={player} isFirst={index === 0} />
           </li>
         ))}
+        {open.length > 0 ? (
+          <li
+            style={{ gridColumn: `span ${open.length}` }}
+            className="flex min-w-64 shrink-0 snap-start pt-5.5 max-lg:max-w-72 lg:min-w-0"
+          >
+            {/* One invitation for every role without a card, so empty boxes never outnumber the cards. */}
+            <Link
+              to="/{-$lang}"
+              params={{ lang: getLangParam() }}
+              aria-label={m.daily_best_empty_label({ position: open.join(", ") })}
+              className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card/60 px-3 py-3 text-center text-muted-foreground transition-colors outline-none hover:border-foreground/40 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              <span className="flex flex-wrap justify-center gap-1.5">
+                {open.map((position) => (
+                  <span
+                    key={position}
+                    lang="en"
+                    data-role={position}
+                    className="role-tint inline-flex h-5 items-center rounded-full px-2 text-xs font-medium whitespace-nowrap"
+                  >
+                    {position}
+                  </span>
+                ))}
+              </span>
+              <span className="flex flex-wrap items-center justify-center gap-x-1.5 text-sm">
+                {m.daily_best_empty()}
+                <span aria-hidden>·</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                  {m.daily_best_empty_cta()}
+                  <ArrowRight aria-hidden className="size-4" />
+                </span>
+              </span>
+            </Link>
+          </li>
+        ) : null}
       </ul>
     </section>
   )
