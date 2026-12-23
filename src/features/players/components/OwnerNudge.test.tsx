@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer } from "@/types/player.types"
 
+import type { CardDownload } from "@/features/players/components/CardDownloadButton"
 import { OwnerNudge } from "@/features/players/components/OwnerNudge"
 import { renderWithProviders } from "@/test/render"
 
@@ -37,8 +38,10 @@ function report(isIntersecting: boolean, top: number) {
   act(() => observers.at(-1)?.callback([entry], {} as IntersectionObserver))
 }
 
-function renderNudge(shown: ListPlayer = player) {
-  return renderWithProviders(<OwnerNudge player={shown} />, { route: { path: "/" } })
+function renderNudge(shown: ListPlayer = player, download?: CardDownload) {
+  return renderWithProviders(<OwnerNudge player={shown} download={download} />, {
+    route: { path: "/" }
+  })
 }
 
 const verifyButtons = () => screen.queryAllByRole("button", { name: "Verify with GitHub" })
@@ -74,6 +77,19 @@ describe("OwnerNudge", () => {
     expect(screen.queryByText("Is this your card?")).not.toBeInTheDocument()
     expect(verifyButtons()).toHaveLength(0)
   })
+
+  it.each([{ login: "octocat" }, null])(
+    "saves a new card from the box (viewer: %o)",
+    async (viewer) => {
+      getViewer.mockResolvedValue(viewer)
+      const onDownload = vi.fn().mockResolvedValue("downloaded")
+      renderNudge(player, { onDownload, isDownloading: false, isSaveReady: false })
+
+      await userEvent.click(await screen.findByRole("button", { name: "Download" }))
+      expect(onDownload).toHaveBeenCalledOnce()
+      expect(trackEvent).toHaveBeenCalledWith({ name: "card_downloaded", login: "octocat" })
+    }
+  )
 
   it("sends a signed-out visitor of a verified card to sign in", async () => {
     getViewer.mockResolvedValue(null)

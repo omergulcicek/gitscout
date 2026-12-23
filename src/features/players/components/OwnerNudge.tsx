@@ -23,6 +23,8 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog"
+import { CardDownloadButton } from "@/features/players/components/CardDownloadButton"
+import type { CardDownload } from "@/features/players/components/CardDownloadButton"
 import { useBelowFold } from "@/features/players/hooks/use-below-fold"
 import * as m from "@/paraglide/messages.js"
 
@@ -72,14 +74,17 @@ function VerifyButton({ signIn }: { signIn: ReturnType<typeof useStartGithubLogi
  * Right after a new card's reveal: an offer to verify it, and to put it in the GitHub profile README. A visitor
  * who isn't signed in is asked, since anyone can create anyone's card, and is sent to sign in first; the owner,
  * signed in, gets the README badge straight away. Someone signed in as another person sees nothing.
+ * With `download`, saving the card is offered here too, while the new card is still on screen.
  */
 export function OwnerNudge({
   player,
-  placement = "card_reveal"
+  placement = "card_reveal",
+  download
 }: {
   player: ListPlayer
   /** Counted apart: after a new card's reveal, or after looking up an existing card. */
   placement?: Extract<SignInPlacement, "card_reveal" | "card_lookup">
+  download?: CardDownload
 }) {
   const { data: viewer, isPending } = useViewer()
   const signIn = useStartGithubLogin(placement)
@@ -100,12 +105,12 @@ export function OwnerNudge({
   return (
     <Dialog>
       <div className="surface owner-nudge flex w-full max-w-80 flex-col gap-3 p-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium text-balance">
+        <div className="flex flex-col gap-1.5">
+          <h2 className="font-display text-base font-semibold text-balance">
             {isSignedInOwner ? m.owner_nudge_title_owner() : m.owner_nudge_title()}
-          </p>
+          </h2>
           {canVerify ? (
-            <ul className="mt-1 flex flex-col gap-1.5 text-xs text-muted-foreground">
+            <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
               {perks.map(({ Icon, text, className }) => (
                 <li key={text} className="flex items-center gap-2">
                   <Icon aria-hidden className={cn("size-4 shrink-0", className)} />
@@ -114,35 +119,46 @@ export function OwnerNudge({
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-balance text-muted-foreground">
+            <p className="text-sm text-balance text-muted-foreground">
               {isSignedInOwner ? m.readme_nudge_hint() : m.owner_nudge_sign_in_hint()}
             </p>
           )}
         </div>
         <div className="flex flex-col gap-2">
           {canVerify ? <VerifyButton signIn={signIn} /> : null}
-          {isSignedInOwner ? (
-            <DialogTrigger
-              render={<Button size="sm" variant="gitscout-outline" className="w-full" />}
-            >
-              <FileText aria-hidden />
-              {m.readme_nudge_action()}
-            </DialogTrigger>
-          ) : (
-            // The badge comes after signing in, so a visitor who isn't signed in goes to the sign-in page.
-            <Link
-              to="/{-$lang}/login"
-              params={{ lang: getLangParam() }}
-              className={buttonVariants({
-                size: "sm",
-                variant: canVerify ? "ghost" : "gitscout-outline",
-                className: "w-full"
-              })}
-            >
-              <FileText aria-hidden />
-              {m.readme_nudge_action()}
-            </Link>
-          )}
+          <div className="flex gap-2">
+            {download ? (
+              // Gold marks one main action a box: verifying where that is offered, saving otherwise.
+              <CardDownloadButton
+                {...download}
+                login={player.login}
+                variant={canVerify ? "gitscout-outline" : "gitscout"}
+                className="flex-1"
+              />
+            ) : null}
+            {isSignedInOwner ? (
+              <DialogTrigger
+                render={<Button size="sm" variant="gitscout-outline" className="flex-1" />}
+              >
+                <FileText aria-hidden />
+                {m.readme_nudge_action()}
+              </DialogTrigger>
+            ) : (
+              // The badge comes after signing in, so a visitor who isn't signed in goes to the sign-in page.
+              <Link
+                to="/{-$lang}/login"
+                params={{ lang: getLangParam() }}
+                className={buttonVariants({
+                  size: "sm",
+                  variant: canVerify && !download ? "ghost" : "gitscout-outline",
+                  className: "flex-1"
+                })}
+              >
+                <FileText aria-hidden />
+                {m.readme_nudge_action()}
+              </Link>
+            )}
+          </div>
         </div>
         {signIn.isError ? (
           <p role="alert" className="text-xs text-destructive">

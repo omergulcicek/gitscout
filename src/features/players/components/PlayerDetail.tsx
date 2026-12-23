@@ -297,7 +297,10 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
           </div>
           {/* Right under the card: its owner decides while the reveal is still on screen. */}
           {revealDone ? (
-            <OwnerNudge player={player} />
+            <OwnerNudge
+              player={player}
+              download={{ onDownload: download, isDownloading, isSaveReady }}
+            />
           ) : lookedUp && !player.verified ? (
             <OwnerNudge player={player} placement="card_lookup" />
           ) : null}

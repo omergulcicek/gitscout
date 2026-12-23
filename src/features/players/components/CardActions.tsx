@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Download, FileText, ImageDown, Link2, Share2 } from "lucide-react"
+import { FileText, Link2, Share2 } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -8,13 +8,11 @@ import type { CARD_SHARE_TARGETS } from "@/schemas/analytics.schema"
 
 import { trackEvent } from "@/lib/analytics"
 import { reportAndToast } from "@/lib/report-error"
-import { isImageSaved } from "@/helpers/card/save-image"
-import type { SaveImageResult } from "@/helpers/card/save-image"
 import { shareOnLinkedIn } from "@/helpers/linkedin-share-url"
 import { getLangParam, localizedUrl } from "@/helpers/localized-url"
 import { whatsappShareUrl } from "@/helpers/share-urls"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +24,8 @@ import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { CardDownloadButton } from "@/features/players/components/CardDownloadButton"
+import type { CardDownload } from "@/features/players/components/CardDownloadButton"
 import { DreamTeamButton } from "@/features/players/components/DreamTeamButton"
 import { DuelSwordsIcon } from "@/features/players/components/DuelSwordsIcon"
 import { showReadmeBadge } from "@/features/players/components/ReadmeBadgeSection"
@@ -34,12 +33,8 @@ import { shareText } from "@/features/players/helpers/share-text"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-type CardActionsProps = {
+type CardActionsProps = CardDownload & {
   player: PlayerDetail
-  onDownload: () => Promise<SaveImageResult | "skipped">
-  isDownloading: boolean
-  /** The card's picture is made and waits for a tap that opens the phone's share sheet. */
-  isSaveReady: boolean
   /** Id of the README badge section further down the page. */
   readmeBadgeId: string
   /** The viewer owns this card (signed in as it, or just created it): the duel picker opens with it on the left. */
@@ -63,16 +58,6 @@ export function CardActions({
   const trackDuel = () => trackEvent({ name: "cta_clicked", placement: "profile_card_duel" })
   const track = (target: (typeof CARD_SHARE_TARGETS)[number]) =>
     trackEvent({ name: "card_shared", login: player.login, target })
-
-  const handleDownload = () => {
-    onDownload()
-      .then((result) => {
-        if (isImageSaved(result)) trackEvent({ name: "card_downloaded", login: player.login })
-      })
-      .catch((error: unknown) =>
-        reportAndToast(error, m.download_failed(), "Could not download the card image")
-      )
-  }
 
   // First person only when the sharer is known to be the owner; anyone else, or a signed-out owner, gets
   // wording that reads right from either.
@@ -118,35 +103,14 @@ export function CardActions({
   }
 
   return (
-    <div className="flex flex-wrap justify-center gap-2">
-      {isSaveReady ? (
-        // The picture is made; this fresh tap opens the share sheet, whose "Save Image" keeps it in Photos.
-        <Button variant="gitscout-outline" size="sm" onClick={handleDownload}>
-          <ImageDown aria-hidden />
-          {m.save_image_ready()}
-        </Button>
-      ) : (
-        <>
-          {/* Download reads from its icon alone, so share and the duel keep their labels. */}
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="gitscout-outline"
-                  size="icon"
-                  className="size-8"
-                  onClick={handleDownload}
-                  disabled={isDownloading}
-                  aria-label={isDownloading ? m.download_preparing() : m.download()}
-                />
-              }
-            >
-              <Download aria-hidden />
-            </TooltipTrigger>
-            <TooltipContent>{isDownloading ? m.download_preparing() : m.download()}</TooltipContent>
-          </Tooltip>
-        </>
-      )}
+    // Tight enough for all four buttons to share the 320px column in English, "Preparing…" included.
+    <div className="flex flex-wrap justify-center gap-1.5 *:has-[>svg]:px-2">
+      <CardDownloadButton
+        login={player.login}
+        onDownload={onDownload}
+        isDownloading={isDownloading}
+        isSaveReady={isSaveReady}
+      />
       <DropdownMenu>
         <DropdownMenuTrigger className={buttonVariants({ variant: "gitscout", size: "sm" })}>
           <Share2 aria-hidden />
