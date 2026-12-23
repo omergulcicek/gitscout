@@ -70,7 +70,7 @@ describe("StatRadar", () => {
 
     const activity = screen.getByRole("button", { name: "Activity: 80" })
     expect(activity).toHaveAccessibleDescription(
-      /640 contributions in the past year.*Contributions \(past year\) 80\/100/
+      /640 rated contributions in the past year.*Contributions \(past year\) 80\/100/
     )
   })
 

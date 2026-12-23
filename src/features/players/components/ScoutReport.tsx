@@ -187,8 +187,12 @@ function ActivityCard({
   className?: string
 }) {
   const { summary } = player.stats.act
-  const contributions = summary.key === "act" ? summary.contributions : 0
   const weekly = player.year.weeklyTotals
+  // Every contribution of the year, as on GitHub and in the recap; the stat's own figure leaves out what the rating
+  // doesn't count, so it only stands in for cards without a chart.
+  const contributions =
+    weekly?.reduce((sum, value) => sum + value, 0) ??
+    (summary.key === "act" ? summary.contributions : 0)
   const tempo = personalNotes(player.login, weekly ?? [], undefined).find(
     (note) => note.kind === "tempo"
   )
