@@ -42,7 +42,10 @@ export function GithubStarsPage() {
             to="/{-$lang}/leaderboard"
             params={{ lang }}
             search={{ program: "star" }}
-            className={buttonVariants({ variant: "link", className: "h-auto w-fit px-0" })}
+            className={buttonVariants({
+              variant: "link",
+              className: "h-auto w-fit px-0 has-[>svg]:px-0!"
+            })}
           >
             <Star aria-hidden />
             {m.github_stars_on_leaderboard()}
@@ -59,7 +62,10 @@ export function GithubStarsPage() {
                 placement: "github_stars"
               })
             }
-            className={buttonVariants({ variant: "link", className: "h-auto w-fit px-0" })}
+            className={buttonVariants({
+              variant: "link",
+              className: "h-auto w-fit px-0 has-[>svg]:px-0!"
+            })}
           >
             {m.github_stars_program_link()}
             <ArrowUpRight aria-hidden />
