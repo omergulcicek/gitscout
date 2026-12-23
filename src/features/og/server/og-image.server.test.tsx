@@ -295,6 +295,7 @@ describe("OG image responses", () => {
     const version = ogVersion(dayStamp())
     vi.mocked(findLeague).mockResolvedValue({
       code: "abcdefghjk",
+      boardKey: "3f9a0c2b7e1d",
       name: "Friends",
       ownerLogin: "Octocat",
       successor: null,
@@ -408,12 +409,12 @@ describe("stored OG images", () => {
     expect(renderOgPng).toHaveBeenCalledTimes(2)
   })
 
-  it("keeps a top preview with a few missing faces, but not with many", async () => {
+  it("keeps a top preview only when every card has its photo", async () => {
     vi.mocked(findTop).mockResolvedValue(topWith(20))
-    serveAvatars(6)
+    serveAvatars(1)
     await topOgResponse("turkey", topUrl)
     expect(store.size).toBe(0)
-    serveAvatars(5)
+    serveAvatars(0)
     await topOgResponse("turkey", topUrl)
     expect(store.size).toBe(1)
   })
