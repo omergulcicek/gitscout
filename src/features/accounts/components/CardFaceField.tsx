@@ -21,7 +21,7 @@ type CardFaceFieldProps = {
 }
 
 /**
- * The permanent card shown by default on the profile: the real card, the team card, (only for GitHub Stars) the
+ * The permanent card shown by default on the profile: the real card, the real card in its 2026 design, the team card, (only for GitHub Stars) the
  * GitHub Star card, or the pixel or LEGO card. Rankings and duels always use the real card.
  */
 export function CardFaceField({ value, onChange, team, githubStar, disabled }: CardFaceFieldProps) {
@@ -36,6 +36,10 @@ export function CardFaceField({ value, onChange, team, githubStar, disabled }: C
       <Label className="flex items-center gap-2 text-sm font-normal">
         <RadioGroupItem value={REAL} />
         {m.card_face_real()}
+      </Label>
+      <Label className="flex items-center gap-2 text-sm font-normal">
+        <RadioGroupItem value="card-2026" />
+        {m.card_face_2026()}
       </Label>
       <Label
         className="flex items-center gap-2 text-sm font-normal data-[disabled]:opacity-60"
