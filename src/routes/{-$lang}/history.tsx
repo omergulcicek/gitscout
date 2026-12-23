@@ -18,7 +18,7 @@ export const Route = createFileRoute("/{-$lang}/history")({
     ]),
   head: () => ({
     meta: [
-      ...pageMeta(m.meta_history(), m.meta_history_description()),
+      ...pageMeta(m.meta_history(), m.meta_history_description(), "history"),
       { name: "robots", content: "noindex" }
     ],
     links: hreflangLinks("/history")

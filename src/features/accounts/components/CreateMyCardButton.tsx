@@ -12,7 +12,12 @@ export function CreateMyCardButton({ login }: { login: string }) {
   const addPlayer = useAddPlayer({ source: "settings" })
   return (
     <div className="flex flex-col items-center gap-2">
-      <Button size="sm" onClick={() => addPlayer.mutate(login)} disabled={addPlayer.isPending}>
+      <Button
+        variant="gitscout"
+        size="sm"
+        onClick={() => addPlayer.mutate(login)}
+        disabled={addPlayer.isPending}
+      >
         {addPlayer.isPending ? (
           <>
             <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />

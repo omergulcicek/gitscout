@@ -154,9 +154,7 @@ function SortablePick({ login, slot, player, disabled, onRemove }: SortablePickP
       >
         <GripVertical aria-hidden className="size-4" />
       </button>
-      <span className="w-4 text-center font-mono text-xs text-muted-foreground tabular-nums">
-        {slot}
-      </span>
+      <span className="w-4 text-center text-xs text-muted-foreground tabular-nums">{slot}</span>
       {player ? (
         <img
           src={avatarSrc(player.avatarUrl, 28)}

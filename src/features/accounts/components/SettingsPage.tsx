@@ -6,7 +6,7 @@ import { ArrowLeft, IdCard } from "lucide-react"
 import { cn } from "cn"
 import { useWatch } from "react-hook-form"
 
-import type { CardOccasion } from "@/types/card-preview.types"
+import type { PreviewFace } from "@/types/card-preview.types"
 import type { ListPlayer } from "@/types/player.types"
 import type { Gender, CardFace as ProfileCardFace } from "@/constants/account.constants"
 import { COUNTRIES } from "@/constants/player-country.constants"
@@ -88,7 +88,7 @@ export function SettingsPage() {
               {m.account_my_profile()}
             </Link>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5 font-mono">
+              <span className="flex items-center gap-1.5">
                 @{viewer.login}
                 {viewer.eligible ? <VerifiedIcon focusable /> : null}
               </span>
@@ -168,7 +168,7 @@ function SettingsContent({
       ? favoriteTeam
       : eligible && cardFace === "github-star" && isGithubStar(login)
         ? "github-star"
-        : eligible && (cardFace === "pixel" || cardFace === "lego")
+        : eligible && (cardFace === "card-2026" || cardFace === "pixel" || cardFace === "lego")
           ? cardFace
           : "real"
   // Every change draws the new card at once and slides it in from the side the arrow points to; a quick second
@@ -184,7 +184,8 @@ function SettingsContent({
   const teamDraft = useWatch({ control: form.control, name: "favoriteTeam" })
   // Only cards the person would get that day are previewed: Women's Day while female is selected, Republic Day when the country is
   // Türkiye. The team card is the chosen team's; other teams appear on the special cards page.
-  const occasionOptions: CardOccasion[] = [
+  const occasionOptions: PreviewFace[] = [
+    "card-2026",
     "birthday",
     // Anyone can preview and download the GitHub Star card; the permanent choice will be open only to GitHub Stars.
     "github-star",
@@ -198,7 +199,7 @@ function SettingsContent({
     ...(eligible && teamDraft ? [teamDraft] : [])
   ]
 
-  const changePreview = (next: CardOccasion | null, direction?: 1 | -1) => {
+  const changePreview = (next: PreviewFace | null, direction?: 1 | -1) => {
     const target: CardFace = next ?? "real"
     if (target === shown) return
     // A radio in the form has no arrow: the card's place in the picker's order decides the side.
@@ -281,7 +282,10 @@ function SettingsContent({
               cardPreview ? (
                 <Dialog>
                   <DialogTrigger
-                    className={cn(buttonVariants({ size: "sm", variant: "outline" }), "md:hidden")}
+                    className={cn(
+                      buttonVariants({ size: "sm", variant: "gitscout-outline" }),
+                      "md:hidden"
+                    )}
                   >
                     <IdCard aria-hidden />
                     {m.settings_show_card()}
@@ -309,11 +313,12 @@ function SettingsContent({
   )
 }
 
-type CardFace = CardOccasion | "real"
+type CardFace = PreviewFace | "real"
 
 /** A single face in the preview. The birthday card has a score of 100; other special cards keep real scores. */
 function PreviewCard({ player, face }: { player: ListPlayer; face: CardFace }) {
   if (face === "real") return <PlayerCard player={player} />
+  if (face === "card-2026") return <PlayerCard player={player} design="2026" />
   if (face === "birthday") {
     return (
       <PlayerCard
