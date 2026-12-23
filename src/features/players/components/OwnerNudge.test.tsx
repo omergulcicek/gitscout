@@ -72,7 +72,7 @@ describe("OwnerNudge", () => {
   it("gives the signed-in owner the README without asking", async () => {
     getViewer.mockResolvedValue({ login: "Octocat" })
     renderNudge()
-    expect(await screen.findByRole("button", { name: "Add to my profile" })).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Add to GitHub" })).toBeInTheDocument()
     expect(screen.getByText("Your card is ready")).toBeInTheDocument()
     expect(screen.queryByText("Is this your card?")).not.toBeInTheDocument()
     expect(verifyButtons()).toHaveLength(0)
@@ -94,7 +94,7 @@ describe("OwnerNudge", () => {
   it("sends a signed-out visitor of a verified card to sign in", async () => {
     getViewer.mockResolvedValue(null)
     renderNudge({ ...player, verified: true })
-    const link = await screen.findByRole("link", { name: "Add to my profile" })
+    const link = await screen.findByRole("link", { name: "Add to GitHub" })
     expect(link).toHaveAttribute("href", "/login")
     expect(screen.getByText("Is this your card?")).toBeInTheDocument()
     expect(verifyButtons()).toHaveLength(0)

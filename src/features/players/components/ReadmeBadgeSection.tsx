@@ -7,6 +7,7 @@ import type { ListPlayer } from "@/types/player.types"
 import { getLangParam } from "@/helpers/localized-url"
 import { prefersReducedMotion } from "@/helpers/prefers-reduced-motion"
 
+import { GithubMark } from "@/components/shared/GithubMark"
 import { ReadmeBadgeContent } from "@/components/shared/readme-badge/ReadmeBadgeContent"
 import { Button } from "@/components/ui/button"
 import {
@@ -45,8 +46,12 @@ export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadg
       className={cn("surface flex flex-col gap-4 p-4", className)}
     >
       <div className="flex flex-col gap-1">
-        <h2 id="readme-heading" className="text-lg font-semibold text-balance">
-          {m.readme_badge()}
+        <h2
+          id="readme-heading"
+          className="flex items-center gap-2 text-lg font-semibold text-balance"
+        >
+          <GithubMark className="size-5 shrink-0" />
+          {m.readme_badge_title()}
         </h2>
         <p className="text-sm text-balance text-muted-foreground">{hint}</p>
         {/* Anyone can look at the badge; a signed-in visitor also gets a way to their own. */}
@@ -76,7 +81,7 @@ export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadg
         </DialogTrigger>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{m.readme_badge()}</DialogTitle>
+            <DialogTitle>{m.readme_badge_title()}</DialogTitle>
             <DialogDescription>{hint}</DialogDescription>
           </DialogHeader>
           <ReadmeBadgeContent player={player} stickyActions />

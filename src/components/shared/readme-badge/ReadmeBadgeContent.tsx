@@ -119,8 +119,8 @@ export function ReadmeBadgeContent({ player, stickyActions = false }: ReadmeBadg
                 <Code aria-hidden />
                 {copyLabel}
               </Button>
-              <p className="text-xs text-balance text-muted-foreground">
-                {m.readme_action_code_note()}
+              <p className="text-xs text-balance wrap-anywhere text-muted-foreground">
+                {m.readme_action_code_note({ username: login })}
               </p>
             </div>
           </div>

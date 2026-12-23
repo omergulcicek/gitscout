@@ -20,7 +20,7 @@ import * as m from "@/paraglide/messages.js"
 
 /**
  * Under the share buttons: a line on the README and a button that opens the same README badge dialog as the
- * profile card's "Add to my profile".
+ * profile card's "Add to GitHub".
  */
 export function RecapReadmeDialog({ card }: { card: ListPlayer }) {
   const { data: viewer } = useViewer()
@@ -46,7 +46,7 @@ export function RecapReadmeDialog({ card }: { card: ListPlayer }) {
       </section>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{m.readme_badge()}</DialogTitle>
+          <DialogTitle>{m.readme_badge_title()}</DialogTitle>
           <DialogDescription>
             {isOwner ? m.readme_badge_hint() : m.readme_badge_hint_neutral()}
           </DialogDescription>

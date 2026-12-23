@@ -188,7 +188,9 @@ describe("SeasonPage", () => {
     expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument()
     // Under the share buttons, a button opens the profile card's README badge dialog.
     await user.click(screen.getByRole("button", { name: "Add it to your README" }))
-    expect(await screen.findByRole("dialog", { name: "README badge" })).toBeInTheDocument()
+    expect(
+      await screen.findByRole("dialog", { name: "Add to your GitHub profile" })
+    ).toBeInTheDocument()
   })
 
   it("plays the story with sound from the cover's button and records where it came from", async () => {

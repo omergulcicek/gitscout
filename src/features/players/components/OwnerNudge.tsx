@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { BadgeCheck, FileText, Flag, RefreshCw, Trophy } from "lucide-react"
+import { BadgeCheck, Flag, RefreshCw, Trophy } from "lucide-react"
 import { cn } from "cn"
 import { createPortal } from "react-dom"
 
@@ -140,7 +140,7 @@ export function OwnerNudge({
               <DialogTrigger
                 render={<Button size="sm" variant="gitscout-outline" className="flex-1" />}
               >
-                <FileText aria-hidden />
+                <GithubMark />
                 {m.readme_nudge_action()}
               </DialogTrigger>
             ) : (
@@ -154,7 +154,7 @@ export function OwnerNudge({
                   className: "flex-1"
                 })}
               >
-                <FileText aria-hidden />
+                <GithubMark />
                 {m.readme_nudge_action()}
               </Link>
             )}
@@ -173,7 +173,7 @@ export function OwnerNudge({
       </div>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{m.readme_badge()}</DialogTitle>
+          <DialogTitle>{m.readme_badge_title()}</DialogTitle>
           <DialogDescription>{m.readme_badge_hint()}</DialogDescription>
         </DialogHeader>
         <ReadmeBadgeContent player={player} />

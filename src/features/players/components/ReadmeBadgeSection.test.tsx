@@ -46,17 +46,17 @@ function renderSection(viewer: { kind: "owner" } | { kind: "unknown" } = { kind:
 describe("ReadmeBadgeSection", () => {
   it("speaks to the owner only when the owner is known", () => {
     const { unmount } = render(<ReadmeBadgeSection player={player} viewer={{ kind: "owner" }} />)
-    expect(screen.getByText(/shows your rating/i)).toBeInTheDocument()
+    expect(screen.getByText(/sees your rating/i)).toBeInTheDocument()
     unmount()
 
     renderSection()
-    expect(screen.getByText(/on its owner's profile readme/i)).toBeInTheDocument()
-    expect(screen.queryByText(/shows your rating/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/sits in the README on a GitHub profile/i)).toBeInTheDocument()
+    expect(screen.queryByText(/sees your rating/i)).not.toBeInTheDocument()
   })
 
   it("shows another signed-in person the badge too, with a link to their own", () => {
     render(<ReadmeBadgeSection player={player} viewer={{ kind: "other", login: "someone" }} />)
-    expect(screen.getByText(/on its owner's profile readme/i)).toBeInTheDocument()
+    expect(screen.getByText(/sits in the README on a GitHub profile/i)).toBeInTheDocument()
     expect(screen.getByRole("tab", { name: /medium/i })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /get your badge/i })).toBeInTheDocument()
   })
