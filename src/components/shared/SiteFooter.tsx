@@ -9,6 +9,7 @@ import { getLangParam } from "@/helpers/localized-url"
 import { useLogoPlay } from "@/hooks/use-logo-play"
 
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
+import { FooterProjects } from "@/components/shared/FooterProjects"
 import { GitscoutLogo } from "@/components/shared/icons/GitscoutLogo"
 import { PixelSkyline } from "@/components/shared/PixelSkyline"
 import { ViraStackMark } from "@/components/shared/ViraStackMark"
@@ -170,6 +171,7 @@ export function SiteFooter() {
               </div>
             </nav>
           </div>
+          <FooterProjects />
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-5 text-xs">
             <p>
               {m.footer_made_by()}{" "}
