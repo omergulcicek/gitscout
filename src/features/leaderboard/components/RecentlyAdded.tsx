@@ -34,13 +34,19 @@ export function RecentlyAdded({ entries, lastWeekCount, generatedAt }: RecentlyA
       </div>
       {/* On narrow screens the strip scrolls on its own; on wide screens all eight cards fit one row. */}
       <ul className="relative -mx-4 -mt-1.5 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1.5 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
-        {entries.map(({ player, addedAt }) => (
+        {entries.map(({ player, addedAt }, index) => (
           <li
             key={player.login}
             className="flex w-28 shrink-0 snap-start flex-col gap-1.5 lg:w-auto"
           >
             <MiniPlayerCard player={player} />
-            <span className="text-center text-xs text-muted-foreground">{timeAgo(addedAt)}</span>
+            {/* The newest one gets a live dot: the strip is there to show the site never stands still. */}
+            <span className="flex items-center justify-center gap-1.5 text-center text-sm font-medium">
+              {index === 0 ? (
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
+              ) : null}
+              {timeAgo(addedAt)}
+            </span>
           </li>
         ))}
       </ul>

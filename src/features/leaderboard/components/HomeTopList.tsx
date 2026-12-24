@@ -18,6 +18,8 @@ import * as m from "@/paraglide/messages.js"
 
 /** Rows in the top list; must match the server's home top limit. */
 const HOME_LIMIT = 10
+/** Phones show fewer, so the sections below come sooner. */
+const PHONE_LIMIT = 5
 
 const HOME_EXTRA_COLUMNS: readonly ExtraColumn[] = ["trend"]
 /** The home page's top ten doesn't load the rank change. */
@@ -40,7 +42,8 @@ export function HomeTopList({ players, view, canSwitch, poolSize, worldTotal }: 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h2 id="leaderboard-heading" className="text-xl font-semibold text-balance">
-            {m.home_top({ count: HOME_LIMIT })}
+            <span className="sm:hidden">{m.home_top({ count: PHONE_LIMIT })}</span>
+            <span className="max-sm:hidden">{m.home_top({ count: HOME_LIMIT })}</span>
           </h2>
           {canSwitch ? <TopViewSwitch view={view} label={m.home_top_switch_label()} /> : null}
         </div>
@@ -68,6 +71,7 @@ export function HomeTopList({ players, view, canSwitch, poolSize, worldTotal }: 
             players={players}
             extraColumns={HOME_EXTRA_COLUMNS}
             hiddenColumns={HOME_HIDDEN_COLUMNS}
+            phoneRows={PHONE_LIMIT}
           />
           <RarityLegend className="justify-center" />
         </>

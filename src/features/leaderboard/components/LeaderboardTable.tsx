@@ -295,6 +295,8 @@ type LeaderboardTableProps = {
   /** The player the rows are gathered around: their row stands out and the skipped ranks get a line. */
   around?: string
   aroundRowRef?: Ref<HTMLTableRowElement>
+  /** Rows shown on phones; the rest appear from `sm` up. */
+  phoneRows?: number
 }
 
 const NO_EXTRA_COLUMNS: readonly ExtraColumn[] = []
@@ -307,7 +309,8 @@ export function LeaderboardTable({
   hiddenColumns = NO_HIDDEN_COLUMNS,
   language,
   around,
-  aroundRowRef
+  aroundRowRef,
+  phoneRows
 }: LeaderboardTableProps) {
   const { search, update } = useLeaderboardSearch()
   const { data: viewer } = useViewer()
@@ -459,7 +462,9 @@ export function LeaderboardTable({
                   onClick={openRow}
                   className={cn(
                     "cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/40",
-                    mine && "bg-primary/10 hover:bg-primary/15"
+                    mine && "bg-primary/10 hover:bg-primary/15",
+                    phoneRows !== undefined && rowIndex >= phoneRows && "max-sm:hidden",
+                    phoneRows !== undefined && rowIndex === phoneRows - 1 && "max-sm:border-0"
                   )}
                 >
                   {row.getVisibleCells().map((cell, index) => {
