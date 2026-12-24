@@ -193,7 +193,7 @@ export const MINI_SKYLINE = {
 export const EMBLEM_SIZE = { full: (10 * 320) / SKYLINE_WEEKS, medium: 40 } as const
 
 /** Bottom of the full card's flag plate: with its bleed it comes out about 3:2, as flags are. */
-export const EMBLEM_FLAG_LOW = (6 * 320) / SKYLINE_WEEKS
+export const EMBLEM_FLAG_LOW = { full: (6 * 320) / SKYLINE_WEEKS, medium: 24 } as const
 
 /** The plate's tier for the country flag, per card size; it hangs under the role, or under the rating on the mini card. */
 export const FLAG_TIER = {

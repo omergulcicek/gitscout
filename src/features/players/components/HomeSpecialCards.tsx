@@ -11,6 +11,7 @@ import { isHalloween, isNewYear } from "@/helpers/card/special-days"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
+import { PlayerCardMedium } from "@/components/shared/player/PlayerCardMedium"
 import { buttonVariants } from "@/components/ui/button"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -66,14 +67,21 @@ export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null
         </Link>
       </div>
 
-      {/* Phones scroll the row sideways; from `lg` up all four fit the page width. */}
-      <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:justify-between lg:overflow-visible lg:px-0 lg:pb-0">
+      {/* Phones scroll the row sideways, with medium cards so two fit; from `lg` up all four fit the page width. The
+          room on top keeps the plates that stand out of the cards from being cut by the scrolling box. */}
+      <ul className="-mx-4 -mt-2 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-2 pb-2 sm:-mx-6 sm:scroll-px-6 sm:gap-6 sm:px-6 lg:mx-0 lg:justify-between lg:overflow-visible lg:px-0 lg:pb-0">
         {homeOccasions().map(({ occasion, when }) => {
           const { icon: Icon, card } = CARD_OCCASIONS[occasion]
           return (
-            <li key={occasion} className="flex w-56 shrink-0 snap-start flex-col gap-3">
+            <li key={occasion} className="flex w-44 shrink-0 snap-start flex-col gap-3 sm:w-56">
               {/* The full card at 70%: same face as on profiles, small enough for four in a row. */}
-              <div className="[zoom:0.7]">
+              <PlayerCardMedium
+                player={sampleFor(sample, occasion)}
+                occasion={occasion}
+                photo="later"
+                className="sm:hidden"
+              />
+              <div className="[zoom:0.7] max-sm:hidden">
                 <PlayerCard
                   player={sampleFor(sample, occasion)}
                   occasion={occasion}
@@ -81,11 +89,14 @@ export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null
                 />
               </div>
               <div className="flex flex-col gap-0.5">
-                <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-                  <Icon aria-hidden className="size-3.5 text-muted-foreground" />
+                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-balance max-sm:flex-wrap">
+                  <Icon
+                    aria-hidden
+                    className="size-3.5 shrink-0 text-muted-foreground max-sm:hidden"
+                  />
                   {card()}
                   {isLive(occasion) ? (
-                    <span className="rounded-full bg-primary px-1.5 py-0.5 text-[0.625rem] font-semibold text-primary-foreground">
+                    <span className="rounded-full bg-primary px-1.5 py-0.5 text-[0.625rem] font-semibold whitespace-nowrap text-primary-foreground">
                       {m.home_special_live()}
                     </span>
                   ) : null}

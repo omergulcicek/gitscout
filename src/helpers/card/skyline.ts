@@ -64,7 +64,7 @@ export function fittedSkyline(
   return {
     ...shape,
     emblem: emblem ? EMBLEM_SIZE[size] : undefined,
-    emblemLow: emblem === "flag" ? EMBLEM_FLAG_LOW : undefined,
+    emblemLow: emblem === "flag" ? EMBLEM_FLAG_LOW[size] : undefined,
     plate: {
       ...shape.plate,
       head,

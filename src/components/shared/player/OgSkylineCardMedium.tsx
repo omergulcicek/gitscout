@@ -9,7 +9,7 @@ import {
 } from "@/constants/skyline-card.constants"
 
 import { drawableName, fitCardName } from "@/helpers/card/card-name"
-import { creatorCardFor } from "@/helpers/card/creator-card"
+import { creatorCardFor, creatorHonorWish } from "@/helpers/card/creator-card"
 import { fittedSkyline, skylineOf } from "@/helpers/card/skyline"
 import { creatorSkylineColors } from "@/helpers/card/skyline-face"
 import { statShort, titleText } from "@/helpers/player-text"
@@ -234,8 +234,16 @@ export function OgSkylineCardMedium({ player, avatar, locale, flag }: OgSkylineC
               whiteSpace: "nowrap"
             }}
           >
-            <div style={{ ...line, display: "block", maxWidth: 112, fontWeight: 600 }}>
-              {titleText(player.title, locale)}
+            <div
+              style={{
+                ...line,
+                display: "block",
+                maxWidth: 112,
+                fontWeight: 600,
+                ...(creator ? { color: colors.accent } : {})
+              }}
+            >
+              {creator ? creatorHonorWish(creator, locale) : titleText(player.title, locale)}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 3, color: colors.muted }}>
               <GitscoutMark width={9} height={9} />

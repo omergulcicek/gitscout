@@ -1,5 +1,6 @@
 import { cn } from "cn"
 
+import type { CardOccasion } from "@/types/card-preview.types"
 import type { ListPlayer } from "@/types/player.types"
 import { STAT_ORDER } from "@/constants/scoring.constants"
 
@@ -22,6 +23,10 @@ type PlayerCardMediumProps = {
   design?: CardDesign
   /** Keeps the stat row's space but leaves it blank, for an old card whose stats weren't stored. */
   statsHidden?: boolean
+  /** `later`: one of many, whose photo is fetched as it nears the screen. */
+  photo?: "later"
+  /** A special day's card, in today's design only. */
+  occasion?: CardOccasion
 }
 
 /**
@@ -32,11 +37,21 @@ export function PlayerCardMedium({
   player,
   className,
   design = CURRENT_CARD_DESIGN,
-  statsHidden
+  statsHidden,
+  photo,
+  occasion
 }: PlayerCardMediumProps) {
   const creator = creatorCardFor(player.login)
   if (design === "2027") {
-    return <SkylineCardMedium player={player} className={className} statsHidden={statsHidden} />
+    return (
+      <SkylineCardMedium
+        player={player}
+        className={className}
+        statsHidden={statsHidden}
+        photo={photo}
+        occasion={occasion}
+      />
+    )
   }
   return (
     <figure

@@ -1,3 +1,5 @@
+import { cn } from "cn"
+
 import { PLAYER_CARD_SIZE } from "@/constants/card-size.constants"
 import { SKYLINE_ORNAMENTS } from "@/constants/skyline-ornaments.constants"
 import type { SkylineDay } from "@/constants/skyline-ornaments.constants"
@@ -35,18 +37,28 @@ export function PixelSprite({ sprite, x, y, cell, palette, swap }: Drawing) {
   return [...paths].map(([color, d]) => <path key={color} d={d} fill={color} />)
 }
 
+type SkylineOrnamentsProps = {
+  day: SkylineDay
+  /** In the full card's pixels. */
+  mascot: MascotSpot | null
+  /** Scales with the width of the box it lies in, for the medium card. */
+  fluid?: boolean
+}
+
 /** A special day's ornaments on the 2027 card: drawings on the photo and the mascot's costume. */
-export function SkylineOrnaments({ day, mascot }: { day: SkylineDay; mascot: MascotSpot | null }) {
+export function SkylineOrnaments({ day, mascot, fluid = false }: SkylineOrnamentsProps) {
   const { width, height } = PLAYER_CARD_SIZE
   const { palette, sprites, costume } = SKYLINE_ORNAMENTS[day]
   return (
     <svg
       aria-hidden
       viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
+      {...(fluid ? {} : { width, height })}
       shapeRendering="crispEdges"
-      className="pointer-events-none absolute inset-0 overflow-visible"
+      className={cn(
+        "pointer-events-none absolute overflow-visible",
+        fluid ? "inset-x-0 top-0 h-auto w-full" : "inset-0"
+      )}
     >
       {sprites.map(({ delay, ...drawing }) => (
         <g

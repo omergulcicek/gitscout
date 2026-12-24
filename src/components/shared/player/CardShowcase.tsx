@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
+import { cn } from "cn"
 
 import type { CardOccasion } from "@/types/card-preview.types"
 import type { ListPlayer, Position } from "@/types/player.types"
@@ -13,6 +14,7 @@ import { playerCountry } from "@/helpers/player-country"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { CardTilt } from "@/components/shared/player/CardTilt"
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
+import { PlayerCardMedium } from "@/components/shared/player/PlayerCardMedium"
 import { ShowcaseFilters } from "@/components/shared/player/ShowcaseFilters"
 import * as m from "@/paraglide/messages.js"
 
@@ -29,13 +31,24 @@ type CardShowcaseProps = {
   /** Links under the lead: the leaderboard filter and any outside source. */
   links: ReactNode
   cards: readonly ShowcaseCard[]
+  /**
+   * Two medium cards a row on phones, for a long list. The medium card finds a creator's face by itself, so it
+   * suits the Hall of Fame; other occasions here would need passing on.
+   */
+  hasCompactPhone?: boolean
 }
 
 /**
  * Shared layout of the card showcase pages (Hall of Fame, GitHub Stars): header, links, country and role
  * filters, then the cards in the same three-column grid as the special cards page.
  */
-export function CardShowcase({ title, lead, links, cards }: CardShowcaseProps) {
+export function CardShowcase({
+  title,
+  lead,
+  links,
+  cards,
+  hasCompactPhone = false
+}: CardShowcaseProps) {
   const [country, setCountry] = useState<CountryCode>()
   const [position, setPosition] = useState<Position>()
   const players = cards.map((card) => card.player)
@@ -65,9 +78,20 @@ export function CardShowcase({ title, lead, links, cards }: CardShowcaseProps) {
           onPositionChange={setPosition}
         />
         {shown.length > 0 ? (
-          <ul className={GRID_CLASS}>
+          <ul
+            className={cn(
+              GRID_CLASS,
+              hasCompactPhone &&
+                "max-md:grid-cols-2 max-md:items-stretch max-md:gap-3 sm:max-md:gap-4"
+            )}
+          >
             {shown.map((card, index) => (
-              <ShowcaseItem key={card.player.login} card={card} index={index} />
+              <ShowcaseItem
+                key={card.player.login}
+                card={card}
+                index={index}
+                hasCompactPhone={hasCompactPhone}
+              />
             ))}
           </ul>
         ) : (
@@ -85,9 +109,13 @@ const GRID_CLASS =
 /** Cards in the first row on wide screens; the photos below wait until they near the screen. */
 const FIRST_ROW = 4
 
-type ShowcaseItemProps = { card: ShowcaseCard; index: number }
+type ShowcaseItemProps = { card: ShowcaseCard; index: number; hasCompactPhone: boolean }
 
-function ShowcaseItem({ card: { player, occasion, style }, index }: ShowcaseItemProps) {
+function ShowcaseItem({
+  card: { player, occasion, style },
+  index,
+  hasCompactPhone
+}: ShowcaseItemProps) {
   const lang = getLangParam()
   return (
     <li className="w-full max-w-80 md:max-w-56 lg:max-w-72 xl:max-w-56">
@@ -98,7 +126,10 @@ function ShowcaseItem({ card: { player, occasion, style }, index }: ShowcaseItem
       >
         <div
           aria-hidden
-          className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10"
+          className={cn(
+            "scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10",
+            hasCompactPhone && "max-md:hidden"
+          )}
         />
         {/* The scale sits outside the card itself: downloads capture the card at full size. */}
         <div className="md:w-80 md:origin-top-left md:scale-70 lg:scale-90 xl:scale-70">
@@ -108,13 +139,26 @@ function ShowcaseItem({ card: { player, occasion, style }, index }: ShowcaseItem
             aria-label={m.duel_open_card({ name: player.name })}
             className="card-lift relative block rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
-            <CardTilt>
-              <PlayerCard
-                player={player}
-                occasion={occasion}
-                photo={index === 0 ? "first" : index < FIRST_ROW ? undefined : "later"}
-              />
-            </CardTilt>
+            {/* Both sizes are in the page and CSS shows one, so it needs no resize after loading. Lazy photos keep the
+                hidden one from being fetched. */}
+            <div className={cn(hasCompactPhone && "max-md:hidden")}>
+              <CardTilt>
+                <PlayerCard
+                  player={player}
+                  occasion={occasion}
+                  photo={
+                    hasCompactPhone || index >= FIRST_ROW
+                      ? "later"
+                      : index === 0
+                        ? "first"
+                        : undefined
+                  }
+                />
+              </CardTilt>
+            </div>
+            {hasCompactPhone ? (
+              <PlayerCardMedium player={player} photo="later" className="md:hidden" />
+            ) : null}
           </Link>
         </div>
       </div>
