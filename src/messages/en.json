@@ -1740,7 +1740,7 @@
   "readme_action_code_note": "Paste it into README.md in the {username}/{username} repo on GitHub; create the repo first if there isn't one.",
   "mascot_name": "Gitscout mascot",
   "mascot_talk": "Talk to the Gitscout mascot",
-  "mascot_star": "Hi! If you like Gitscout, you can",
+  "mascot_star": "Just kidding! If you like Gitscout, you can",
   "mascot_star_link": "star it on GitHub.",
-  "mascot_bye": "Gotta hop! These steps won't climb themselves."
+  "mascot_busy": "I'm writing code, stop distracting me!"
 }

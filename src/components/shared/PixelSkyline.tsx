@@ -31,6 +31,8 @@ type PixelSkylineProps = {
   mascot?: "always" | "wide"
   /** The mascot can be clicked and says a line. */
   talks?: boolean
+  /** Now and then the mascot that talks grumbles by itself, so visitors notice it can be clicked. */
+  grumbles?: boolean
 }
 
 /**
@@ -38,7 +40,12 @@ type PixelSkylineProps = {
  * screen, with the mascot hopping slowly along its steps. The columns are a fixed drawing, not anyone's year.
  * Decorative unless it `talks`; its height is `h-18` (72px).
  */
-export function PixelSkyline({ className, mascot = "always", talks = false }: PixelSkylineProps) {
+export function PixelSkyline({
+  className,
+  mascot = "always",
+  talks = false,
+  grumbles = false
+}: PixelSkylineProps) {
   const id = useId()
   const { skyline, across, up, hold, flee } = useMascotWalk()
   return (
@@ -93,7 +100,7 @@ export function PixelSkyline({ className, mascot = "always", talks = false }: Pi
           className="block origin-bottom"
         >
           {talks ? (
-            <MascotTalk hold={hold} flee={flee} />
+            <MascotTalk hold={hold} flee={flee} grumbles={grumbles} />
           ) : (
             <GitscoutMark
               width={SKYLINE_MASCOT_SIZE}

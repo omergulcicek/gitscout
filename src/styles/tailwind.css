@@ -3239,6 +3239,8 @@
    `:has()` follows the card as "Another card" swaps it. */
 .home-hero {
   --tier: #e9bf55;
+  /* Room under the hero that its skyline stands in. */
+  --hero-gap: 3rem;
 }
 
 .home-hero:has([data-rarity="silver"]) {
@@ -3266,7 +3268,7 @@
   /* It reaches up behind the header, so it must never take the header's clicks. */
   pointer-events: none;
   top: -7rem;
-  bottom: -3rem;
+  bottom: calc(-1 * var(--hero-gap, 3rem));
   left: 50%;
   width: 100vw;
   translate: -50% 0;
@@ -3415,12 +3417,18 @@
 .home-hero-skyline {
   --skyline-ground: color-mix(in srgb, var(--foreground) 9%, var(--background));
   position: absolute;
-  z-index: -1;
+  /* Above the hero's own boxes, which would otherwise take the mascot's clicks; the rest lets them through. */
+  z-index: 0;
   /* Fills the gap under the hero, clear of the stat legend above it. */
-  bottom: -3rem;
+  bottom: calc(-1 * var(--hero-gap, 3rem));
   left: 50%;
   width: 100vw;
   translate: -50% 0;
+}
+
+/* Ends just above the fade's last row, or on uneven screen scales a hairline of it shows there. */
+.home-hero-skyline > svg {
+  clip-path: inset(0 0 2px);
 }
 
 .home-hero-skyline::after {

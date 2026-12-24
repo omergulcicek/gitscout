@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
+import { cn } from "cn"
 
 import { SKYLINE_MASCOT_SIZE } from "@/constants/pixel-skyline.constants"
 import { siteConfig } from "@/config/site.config"
@@ -11,13 +12,18 @@ import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
 import { Popover, PopoverContent, PopoverDescription } from "@/components/ui/popover"
 import * as m from "@/paraglide/messages.js"
 
-/** What the mascot says, in order: one line per click. */
-const LINES = ["star", "bye"] as const
+/** What the mascot says, in order. The next line comes by itself, or sooner with another click. */
+const LINES = ["busy", "star"] as const
 
-/** How long a line stays without anyone on it: enough to read the longest one twice. */
-const LINE_MS = 6000
-/** The goodbye is short, and nothing keeps it open. */
-const BYE_MS = 2000
+/** How long the star invitation stays without anyone on it: enough to read it twice and reach for the link. */
+const STAR_MS = 6000
+/** The grumble is short, and nothing holds it: the invitation is what it leads to. */
+const BUSY_MS = 2500
+
+/** Time on screen before it grumbles unasked, and before each time after that. */
+const FIRST_GRUMBLE_MS = 10_000
+const NEXT_GRUMBLE_MS = 60_000
+const LOOK_MS = 1000
 
 const JUMP: Keyframe[] = [
   { transform: "scaleY(0.8)", easing: "cubic-bezier(0.2, 0.6, 0.4, 1)" },
@@ -34,58 +40,102 @@ type MascotTalkProps = {
   hold: () => () => void
   /** Hurries the walk for a moment. */
   flee: () => void
+  /** Now and then it grumbles by itself, until someone clicks it. */
+  grumbles?: boolean
+}
+
+/** On screen, with nobody typing: a bubble over a form would be a nuisance. */
+function canGrumble(box: HTMLElement | null) {
+  if (!box || document.hidden || document.activeElement?.matches("input, textarea")) return false
+  const { top, bottom } = box.getBoundingClientRect()
+  return top > 0 && bottom < window.innerHeight
+}
+
+/** A small hop with each line. */
+function jump(box: HTMLElement | null) {
+  if (!box || typeof box.animate !== "function") return
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  box.animate(JUMP, { duration: 420 })
 }
 
 /** The mascot as a button that says a line in a pixel bubble. It waits while someone is on it or reading. */
-export function MascotTalk({ hold, flee }: MascotTalkProps) {
+export function MascotTalk({ hold, flee, grumbles = false }: MascotTalkProps) {
   const [open, setOpen] = useState(false)
   const [line, setLine] = useState(0)
   const [isNear, setIsNear] = useState(false)
   const [isReading, setIsReading] = useState(false)
+  const [isUnasked, setIsUnasked] = useState(false)
+  const [wasClicked, setWasClicked] = useState(false)
+  const hasGrumbled = useRef(false)
   const mark = useRef<HTMLSpanElement>(null)
   const isHeld = open || isNear
-  const isBye = LINES[line] === "bye"
+  const isBusy = LINES[line] === "busy"
 
   useEffect(() => (isHeld ? hold() : undefined), [isHeld, hold])
 
   useEffect(() => {
-    if (!open || (isReading && !isBye)) return
+    if (!open || (isReading && !isBusy)) return
     const timer = setTimeout(
       () => {
+        // Nobody asked, so it goes back to its walk without the invitation.
+        // It stays unasked while it closes, or the focus would move to the mascot.
+        if (isUnasked) {
+          setOpen(false)
+          return
+        }
+        if (isBusy) {
+          setLine((current) => current + 1)
+          jump(mark.current)
+          return
+        }
         setIsReading(false)
         setOpen(false)
-        if (!isBye) return
-        // It said it was leaving, so a pointer still on it doesn't hold it back.
+        // Back to work, so a pointer still on it doesn't hold it.
         setIsNear(false)
         flee()
       },
-      isBye ? BYE_MS : LINE_MS
+      isBusy ? BUSY_MS : STAR_MS
     )
     return () => clearTimeout(timer)
-  }, [open, isBye, isReading, flee])
+  }, [open, isBusy, isUnasked, isReading, flee])
 
-  const jump = () => {
-    const box = mark.current
-    if (!box || typeof box.animate !== "function") return
+  useEffect(() => {
+    if (!grumbles || open || wasClicked) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    box.animate(JUMP, { duration: 420 })
-  }
+    const wait = hasGrumbled.current ? NEXT_GRUMBLE_MS : FIRST_GRUMBLE_MS
+    let seen = 0
+    const looking = setInterval(() => {
+      if (!canGrumble(mark.current)) return
+      seen += LOOK_MS
+      if (seen < wait) return
+      hasGrumbled.current = true
+      setLine(0)
+      setIsUnasked(true)
+      setOpen(true)
+      jump(mark.current)
+    }, LOOK_MS)
+    return () => clearInterval(looking)
+  }, [grumbles, open, wasClicked])
 
   return (
     <Popover
       open={open}
       onOpenChange={(next, { reason }) => {
-        if (next) {
+        setIsUnasked(false)
+        if (next || reason === "trigger-press") {
           trackFeatureOnce("mascot_talk")
+          setWasClicked(true)
+        }
+        if (next) {
           setLine(0)
-          jump()
+          jump(mark.current)
         } else if (reason === "trigger-press" && line < LINES.length - 1) {
           // Another click asks for the next line; only the last one closes.
           setLine(line + 1)
-          jump()
+          jump(mark.current)
           return
         }
-        if (!next && isBye) {
+        if (!next && !isBusy) {
           setIsNear(false)
           flee()
         }
@@ -117,16 +167,21 @@ export function MascotTalk({ hold, flee }: MascotTalkProps) {
         side="top"
         sideOffset={18}
         // A mouse click would otherwise put the focus on the link and keep the bubble open for good.
-        initialFocus={(type) => type !== "mouse" && type !== "touch"}
+        // Nor may a grumble nobody asked for move it.
+        initialFocus={(type) => !isUnasked && type !== "mouse" && type !== "touch"}
+        finalFocus={isUnasked ? false : undefined}
         aria-label={m.mascot_name()}
         onPointerEnter={() => setIsReading(true)}
         onPointerLeave={() => setIsReading(false)}
         onFocus={() => setIsReading(true)}
         onBlur={() => setIsReading(false)}
-        className="w-auto max-w-64 bg-transparent p-0 text-background shadow-none ring-0"
+        className={cn(
+          "w-auto max-w-64 bg-transparent p-0 text-background shadow-none ring-0",
+          isUnasked && "pointer-events-none"
+        )}
       >
         <PopoverDescription
-          aria-live="polite"
+          aria-live={isUnasked ? "off" : "polite"}
           className="pixel-corners bg-foreground px-3.5 py-2.5 text-center text-balance text-background"
         >
           <MascotLine line={LINES[line] ?? LINES[0]} />
@@ -146,7 +201,7 @@ type MascotLineProps = {
 }
 
 function MascotLine({ line }: MascotLineProps) {
-  if (line === "bye") return m.mascot_bye()
+  if (line === "busy") return m.mascot_busy()
   return (
     <>
       {m.mascot_star()}{" "}

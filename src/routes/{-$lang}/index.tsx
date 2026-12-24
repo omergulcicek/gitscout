@@ -67,13 +67,14 @@ function HomePage() {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
-      <div className="home-hero relative isolate grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+      {/* Phones get a taller gap below, or the mascot would walk behind the stat legend. */}
+      <div className="home-hero relative isolate grid items-center gap-10 max-lg:mb-6 max-lg:[--hero-gap:4.5rem] lg:grid-cols-[1fr_auto]">
         {/* The featured card's rarity tints the hero, the same light the season share images use. */}
         <div aria-hidden className="home-hero-bg">
           <PixelSky />
         </div>
         {/* The hero stands on the same skyline as the cards, faded into the page below. */}
-        <PixelSkyline mascot="wide" className="home-hero-skyline text-foreground/30" />
+        <PixelSkyline talks grumbles className="home-hero-skyline text-foreground/30" />
         <section className="flex max-w-2xl flex-col gap-5 pt-2 sm:pt-4">
           <HeroHistoryPill />
           <h1 className="site-headline text-5xl text-balance sm:text-6xl lg:text-7xl">

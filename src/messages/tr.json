@@ -1628,7 +1628,7 @@
   "readme_action_code_note": "GitHub'da {username}/{username} reposundaki README.md dosyasına yapıştır; repo yoksa önce oluştur.",
   "mascot_name": "Gitscout maskotu",
   "mascot_talk": "Gitscout maskotuyla konuş",
-  "mascot_star": "Selam! Gitscout'u sevdiysen GitHub'da",
+  "mascot_star": "Şaka şaka! Gitscout'u sevdiysen GitHub'da",
   "mascot_star_link": "yıldız verebilirsin.",
-  "mascot_bye": "Hadi ben kaçtım, basamaklar beni bekler!"
+  "mascot_busy": "Kod yazıyorum, beni meşgul etme!"
 }
