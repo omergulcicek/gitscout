@@ -22,8 +22,8 @@ type ProfilePromptsProps = {
   readmeBadgeId: string
 }
 
-/** Three across where the column is wide; one per row in the narrow column beside the card on tablets. */
-const ROW_CLASS = "grid gap-3 sm:grid-cols-3 sm:gap-4 md:max-lg:grid-cols-1"
+/** Three across, as small tiles on phones; one per row in the narrow column beside the card on tablets. */
+const ROW_CLASS = "grid grid-cols-3 gap-2 sm:gap-4 md:max-lg:grid-cols-1"
 
 /**
  * A row of three small cards above the scouting report, so the site's other features show near the card
@@ -41,9 +41,9 @@ export function ProfilePrompts({ player, readmeBadgeId }: ProfilePromptsProps) {
   if (!hydrated || viewerQuery.isPending) {
     return (
       <div className={ROW_CLASS} aria-hidden>
-        <Skeleton className="h-38 rounded-xl lg:h-39.5" />
-        <Skeleton className="h-38 rounded-xl lg:h-39.5" />
-        <Skeleton className="h-38 rounded-xl lg:h-39.5" />
+        <Skeleton className="h-32 rounded-xl sm:h-38 lg:h-39.5" />
+        <Skeleton className="h-32 rounded-xl sm:h-38 lg:h-39.5" />
+        <Skeleton className="h-32 rounded-xl sm:h-38 lg:h-39.5" />
       </div>
     )
   }
@@ -222,7 +222,7 @@ function NextStepCard({ hasBirthDate, badgeId }: { hasBirthDate: boolean; badgeI
     )
   }
   // Stretches to the row like the cards beside it, so the placeholder keeps their height.
-  if (!loaded) return <Skeleton className="min-h-38 rounded-xl lg:min-h-39.5" />
+  if (!loaded) return <Skeleton className="min-h-32 rounded-xl sm:min-h-38 lg:min-h-39.5" />
   if (!prefs.weekly) {
     return (
       <FeatureCard

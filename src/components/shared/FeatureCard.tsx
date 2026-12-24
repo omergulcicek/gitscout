@@ -16,7 +16,10 @@ type FeatureCardProps = {
   title: string
   text: string
   className?: string
-  /** For a narrow row of three: less padding and a smaller drawing. */
+  /**
+   * For a narrow row of three: less padding and a smaller drawing. On phones it becomes a tile, the drawing over the
+   * title and the link, with the text left to screen readers.
+   */
   compact?: boolean
   /** The link; it must be the box's only interactive element. */
   children: ReactNode
@@ -34,14 +37,34 @@ export function FeatureCard({
   return (
     <section
       className={cn(
-        "feature-card surface group relative flex min-h-38 flex-col gap-1.5 overflow-hidden py-4 outline-offset-2 outline-ring has-[a:focus-visible]:outline-2",
-        compact ? "px-4" : "px-5",
+        "feature-card surface group relative flex flex-col gap-1.5 overflow-hidden outline-offset-2 outline-ring has-[a:focus-visible]:outline-2",
+        compact
+          ? "min-h-32 px-4 py-4 max-sm:items-center max-sm:px-1.5 max-sm:py-3 max-sm:text-center sm:min-h-38"
+          : "min-h-38 px-5 py-4",
         className
       )}
     >
-      <h2 className="font-display text-base font-semibold text-balance">{title}</h2>
-      <p className="text-sm text-balance text-muted-foreground">{text}</p>
-      <div className={cn("mt-auto flex pt-2", compact ? "pe-12" : "pe-18")}>{children}</div>
+      <h2
+        className={cn(
+          "font-display text-base font-semibold text-balance",
+          compact && "max-sm:text-[13px] max-sm:leading-tight"
+        )}
+      >
+        {title}
+      </h2>
+      <p className={cn("text-sm text-balance text-muted-foreground", compact && "max-sm:sr-only")}>
+        {text}
+      </p>
+      <div
+        className={cn(
+          "mt-auto flex",
+          compact
+            ? "sm:pe-12 sm:pt-2 max-sm:[&_a]:text-xs max-sm:[&_a]:text-muted-foreground max-sm:[&_svg]:hidden"
+            : "pe-18 pt-2"
+        )}
+      >
+        {children}
+      </div>
       <PixelArt rows={PIXEL_ART[art]} floats={FLOATING.has(art)} compact={compact} />
     </section>
   )
@@ -59,10 +82,10 @@ function PixelArt({ rows, floats, compact }: PixelArtProps) {
       shapeRendering="crispEdges"
       className={cn(
         // Whole pixels a block keep the edges sharp; smaller where four boxes share a narrow row.
-        "feature-card-art absolute",
+        "feature-card-art",
         compact
-          ? "end-4 [--block:3px]"
-          : "end-5 [--block:4px] lg:max-xl:end-3 lg:max-xl:[--block:3px]",
+          ? "end-4 [--block:3px] max-sm:-order-1 max-sm:my-auto sm:absolute"
+          : "absolute end-5 [--block:4px] lg:max-xl:end-3 lg:max-xl:[--block:3px]",
         floats ? "bottom-5" : "bottom-[calc(var(--block)*-1)]"
       )}
     >
