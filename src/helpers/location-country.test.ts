@@ -26,7 +26,10 @@ describe("konumdan ülke", () => {
     ["Aotearoa", "NZ"],
     ["Tripoli, Libya", "LY"],
     ["Ashgabat", "TM"],
-    ["Nouakchott, Mauritania", "MR"]
+    ["Nouakchott, Mauritania", "MR"],
+    ["Democratic Republic of the Congo", "CD"],
+    ["Kinshasa, Democratic Republic of the Congo", "CD"],
+    ["United States of America", "US"]
   ])("%s → %s", (location, country) => {
     expect(countryFromLocation(location)).toBe(country)
   })
