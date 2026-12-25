@@ -202,6 +202,12 @@ export const ACTIVE_REPOS = {
 export const LANGUAGE_MIN_SHARE = 0.05
 
 /**
+ * Own commits in an organization repo from which it counts fully toward the role and language shares: about two a
+ * week over a year. Fewer commits count proportionally, so a small part in a popular repo can't define the card.
+ */
+export const ORG_REPO_FULL_WEIGHT_COMMITS = 100
+
+/**
  * Curve that spreads the raw score (0-100) onto the FIFA scale: linear between [raw, displayed] points.
  * As in FIFA, active players cluster in the 70-85 band and 90+ is left to the best.
  * The raw ranking doesn't change; only the displayed number does.
