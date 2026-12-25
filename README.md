@@ -40,7 +40,7 @@ Add `?size=full` for the full card or `?lang=tr` for Turkish. Your profile page 
 ## What you get
 
 - **A card with six stats:** Activity, Impact, Community, Reputation, Consistency and Experience, each from 0 to 100, plus an overall rating.
-- **Card tiers:** Icon (90+), Gold (75–89), Silver (65–74) and Bronze (0–64).
+- **Card tiers:** Icon (90+), Gold (75–89), Silver (65–74) and Bronze (30–64).
 - **Role, title and badges:** your role comes from the languages you use, your title from your strongest stat.
 - **A scouting report:** activity over the last year, teamwork, consistency and impact, compared with developers in the same role, and a note on what would raise your rating.
 - **A leaderboard:** filter by role, country, language and tier; follow weekly rank changes and six-month trends.
