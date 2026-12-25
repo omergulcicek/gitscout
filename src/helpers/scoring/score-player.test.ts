@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import type { PlayerFacts, Stat, StatKey, StoredPlayer } from "@/types/player.types"
+import type { ActiveRepo, PlayerFacts, Stat, StatKey, StoredPlayer } from "@/types/player.types"
 import { REP } from "@/constants/scoring.constants"
 
 import {
@@ -172,6 +172,59 @@ describe("mevki", () => {
     expect(breakdown.repoCount).toBe(2)
     expect(breakdown.roles[0]?.group).toBe("Data")
     expect(breakdown.languages.find((language) => language.name === "Python")?.repos).toBe(2)
+  })
+
+  describe("organization repos", () => {
+    const orgRepo = (mine: number, all: number) => ({
+      nameWithOwner: "acme/app",
+      isOrg: true,
+      stars: 999,
+      forks: 0,
+      languages: [{ name: "TypeScript", size: 100 }],
+      yearCommits: all,
+      userYearCommits: mine,
+      allCommits: all,
+      userAllCommits: mine,
+      hasTests: false,
+      hasCi: false,
+      checkStates: [],
+      userCommitsLastYear: mine
+    })
+    /** Own Python repo and organization TypeScript repo with equal stars, so the share shows the weight. */
+    const typescriptShare = (activeRepo: ActiveRepo) =>
+      computePositionBreakdown(
+        makeFacts({
+          ownedRepos: [{ ...repo([{ name: "Python", size: 100 }]), stars: 999 }],
+          activeRepos: [activeRepo]
+        })
+      ).languages.find((language) => language.name === "TypeScript")?.share
+
+    it("count fully from 100 own commits, however big the repo is", () => {
+      expect(typescriptShare(orgRepo(100, 20_000))).toBeCloseTo(0.5)
+      expect(typescriptShare(orgRepo(2_000, 20_000))).toBeCloseTo(0.5)
+    })
+
+    it("count proportionally below that", () => {
+      expect(typescriptShare(orgRepo(25, 20_000))).toBeCloseTo(0.25 / 1.25)
+    })
+
+    it("count by commit share when it is higher, so a small repo's author keeps the full weight", () => {
+      expect(typescriptShare(orgRepo(20, 20))).toBeCloseTo(0.5)
+      expect(typescriptShare(orgRepo(20, 40))).toBeCloseTo(0.5 / 1.5)
+    })
+
+    it("work for old records without the commit history", () => {
+      const old = { ...orgRepo(50, 20_000), allCommits: undefined, userAllCommits: undefined }
+      expect(typescriptShare(old)).toBeCloseTo(0.5 / 1.5)
+    })
+
+    it("don't let a few commits to a popular repo define the role", () => {
+      const facts = makeFacts({
+        ownedRepos: [{ ...repo([{ name: "Python", size: 100 }]), stars: 50 }],
+        activeRepos: [{ ...orgRepo(10, 20_000), stars: 25_000 }]
+      })
+      expect(computePosition(facts)).toBe("Backend")
+    })
   })
 })
 
