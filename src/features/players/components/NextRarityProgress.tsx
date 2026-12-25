@@ -21,7 +21,7 @@ export function NextRarityProgress({ ovr }: { ovr: number }) {
         <span className="font-medium">
           {m.next_rarity_left({ points: next.left, rarity: rarityLabel(next.rarity) })}
         </span>
-        <span aria-hidden className="font-mono text-xs text-muted-foreground tabular-nums">
+        <span aria-hidden className="text-xs text-muted-foreground tabular-nums">
           {ovr} / {next.min}
         </span>
       </div>

@@ -50,11 +50,11 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
       <ReadmeBadgePreview player={player} style={style} locale={locale} />
 
       <div className="grid gap-2 @sm:grid-cols-2">
-        <Button onClick={() => copy("prompt")}>
+        <Button variant="gitscout" onClick={() => copy("prompt")}>
           <Bot aria-hidden />
           {m.readme_copy_prompt()}
         </Button>
-        <Button variant="secondary" onClick={() => copy("markdown")}>
+        <Button variant="gitscout-outline" onClick={() => copy("markdown")}>
           <Code aria-hidden />
           {copyLabel}
         </Button>

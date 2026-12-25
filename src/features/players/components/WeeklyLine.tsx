@@ -63,10 +63,10 @@ export function WeeklyLine({ totals }: { totals: number[] }) {
           preserveAspectRatio="none"
           className="size-full overflow-visible"
         >
-          <path d={paths.area} className="fill-chart-home/15" />
+          <path d={paths.area} className="fill-chart-accent/15" />
           <path
             d={paths.line}
-            className="fill-none stroke-chart-home"
+            className="fill-none stroke-chart-accent"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -77,12 +77,12 @@ export function WeeklyLine({ totals }: { totals: number[] }) {
           <>
             <span
               aria-hidden
-              className="pointer-events-none absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-chart-home ring-2 ring-background"
+              className="pointer-events-none absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-chart-accent ring-2 ring-background"
               style={{ left: `${point.left}%`, bottom: `${point.bottom}%` }}
             />
             <span
               aria-hidden
-              className="pointer-events-none absolute bottom-full mb-2 -translate-x-1/2 rounded-md bg-popover px-2 py-1 font-mono text-xs whitespace-nowrap text-popover-foreground tabular-nums shadow-md ring-1 ring-foreground/10"
+              className="pointer-events-none absolute bottom-full mb-2 -translate-x-1/2 rounded-md bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground tabular-nums shadow-md ring-1 ring-foreground/10"
               style={{ left: `clamp(3rem, ${point.left}%, calc(100% - 3rem))` }}
             >
               {point.weeksAgo === 0

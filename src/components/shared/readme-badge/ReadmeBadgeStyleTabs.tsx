@@ -11,9 +11,7 @@ const SIZE_LABELS = {
   mini: m.readme_size_mini,
   medium: m.readme_size_medium,
   full: m.readme_size_full,
-  code: m.readme_size_code,
-  pixel: m.readme_size_pixel,
-  lego: m.readme_size_lego
+  code: m.readme_size_code
 } as const satisfies Record<BadgeStyle, () => string>
 
 type ReadmeBadgeStyleTabsProps = {
@@ -22,8 +20,8 @@ type ReadmeBadgeStyleTabsProps = {
 }
 
 /**
- * Small tabs for the README badge: the three card sizes (mini strip, medium, full), a divider, then the other
- * looks (the code snippet, pixel art and LEGO).
+ * Small tabs for the README badge: the three card sizes (mini strip, medium, full), a divider, then the code
+ * snippet.
  */
 export function ReadmeBadgeStyleTabs({ value, onChange }: ReadmeBadgeStyleTabsProps) {
   return (
@@ -42,7 +40,7 @@ export function ReadmeBadgeStyleTabs({ value, onChange }: ReadmeBadgeStyleTabsPr
             <TabsTrigger key={item} value={item} className="px-3 text-xs">
               {SIZE_LABELS[item]()}
             </TabsTrigger>,
-            // The card sizes, then the other looks: the same split as the copy event's size and type.
+            // The card sizes, then the code badge: the same split as the copy event's size and type.
             item === BADGE_SIZES.at(-1) ? (
               <span key="divider" aria-hidden className="mx-1 h-4 w-px shrink-0 bg-border" />
             ) : null

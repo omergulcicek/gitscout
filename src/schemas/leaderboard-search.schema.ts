@@ -85,6 +85,8 @@ export const leaderboardSearchDefaults = {
 export const leaderboardSearchSchema = z.object({
   // The router reads values like `?q=123` as numbers; converted to text.
   q: z.coerce.string().optional().catch(undefined),
+  /** A login: the list shows the top and the ranks around this player instead of the first page. */
+  around: z.coerce.string().max(39).optional().catch(undefined),
   pos: z.string().optional().catch(undefined),
   rarity: z.string().optional().catch(undefined),
   /** A single country: `?country=tr`; those with unknown country: `?country=unknown`. */

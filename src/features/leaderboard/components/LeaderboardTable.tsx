@@ -1,4 +1,5 @@
-import { useId } from "react"
+import { Fragment } from "react"
+import type { MouseEvent, Ref } from "react"
 
 import { Link } from "@tanstack/react-router"
 import {
@@ -11,7 +12,7 @@ import {
   useTable
 } from "@tanstack/react-table"
 import type { ColumnVisibilityState, SortingState } from "@tanstack/react-table"
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
+import { ArrowDown, ArrowUp, ArrowUpDown, Ellipsis } from "lucide-react"
 import { cn } from "cn"
 
 import type { ListPlayer, RankChange, RankedPlayer } from "@/types/player.types"
@@ -57,6 +58,7 @@ import { RarityChip } from "@/components/shared/player/RarityChip"
 import { TeamAvatarBadge } from "@/components/shared/player/TeamAvatarBadge"
 import { PlayerLanguages } from "@/features/leaderboard/components/PlayerLanguages"
 import { RankChangeBadge } from "@/features/leaderboard/components/RankChangeBadge"
+import { isMedalRank, RankMedal } from "@/features/leaderboard/components/RankMedal"
 import { TrendSparkline } from "@/features/leaderboard/components/TrendSparkline"
 import * as m from "@/paraglide/messages.js"
 
@@ -152,7 +154,7 @@ const columns = helper.columns([
     ),
     enableSorting: false,
     meta: { align: "center" },
-    cell: ({ row }) => <TrendSparkline weeks={row.original.trend} />
+    cell: ({ row }) => <TrendSparkline weeks={row.original.trend} rarity={row.original.rarity} />
   })
 ])
 
@@ -187,12 +189,6 @@ function isSortKey(id: string): id is LeaderboardSearch["sort"] {
   return LEADERBOARD_SORT_KEYS.some((key) => key === id)
 }
 
-/**
- * The top three ranks get medal metals: gold, silver, bronze. Color only on the rank badge; the card
- * type in the row (e.g. Icon) stays as is, and a silver medal doesn't turn an Icon card silver.
- */
-const MEDALS = { 1: "gold", 2: "silver", 3: "bronze" } as const
-
 type RankCellProps = {
   rank: number
   medals: boolean
@@ -201,13 +197,13 @@ type RankCellProps = {
 }
 
 function RankCell({ rank, medals, change }: RankCellProps) {
-  const medal = medals && (rank === 1 || rank === 2 || rank === 3) ? MEDALS[rank] : undefined
   // Ranks without a medal are also centered in a box of medal width; the digits line up on a single vertical axis.
-  const place = medal ? (
-    <RankMedal rank={rank} medal={medal} />
-  ) : (
-    <span className="inline-grid h-7 min-w-7 place-items-center">{rank}</span>
-  )
+  const place =
+    medals && isMedalRank(rank) ? (
+      <RankMedal rank={rank} />
+    ) : (
+      <span className="inline-grid h-7 min-w-7 place-items-center">{rank}</span>
+    )
   if (typeof change !== "number" || change === 0) return place
   return (
     // Hung below the rank so rows with and without a change keep the same height.
@@ -220,52 +216,23 @@ function RankCell({ rank, medals, change }: RankCellProps) {
   )
 }
 
-/** A ribboned medal with the rank on it; colors come from the same rarity variables as the cards. */
-function RankMedal({ rank, medal }: { rank: number; medal: (typeof MEDALS)[1 | 2 | 3] }) {
-  // Each medal's gradient uses its own id; the three SVGs on one page don't override each other's gradient.
-  const gradientId = useId()
-  return (
-    <span data-rarity={medal} className="inline-grid size-7 place-items-center">
-      <span className="sr-only">{rank}</span>
-      <svg aria-hidden viewBox="0 0 28 28" className="size-7 overflow-visible">
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" style={{ stopColor: "var(--frame-1)" }} />
-            <stop offset="55%" style={{ stopColor: "var(--bg-2)" }} />
-            <stop offset="100%" style={{ stopColor: "var(--frame-2)" }} />
-          </linearGradient>
-        </defs>
-        <path d="M6 0h5l4 10h-5z" style={{ fill: "var(--frame-2)" }} />
-        <path d="M22 0h-5l-4 10h5z" style={{ fill: "var(--frame-2)" }} opacity="0.7" />
-        <circle
-          cx="14"
-          cy="18"
-          r="9.5"
-          fill={`url(#${gradientId})`}
-          style={{ stroke: "var(--frame-2)" }}
-          strokeWidth="1"
-        />
-        <circle
-          cx="14"
-          cy="18"
-          r="7.25"
-          fill="none"
-          style={{ stroke: "var(--frame-1)" }}
-          strokeOpacity="0.7"
-          strokeWidth="0.75"
-        />
-        <text
-          x="14"
-          y="18.5"
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[10px] font-bold"
-          style={{ fill: "var(--card-ink)" }}
-        >
-          {rank}
-        </text>
-      </svg>
-    </span>
+/**
+ * Lets the whole row open the profile, as its hover suggests. The click is passed to the name's link, with the keys
+ * held, so a new tab, preloading and the event count stay the link's own.
+ */
+function openRow(event: MouseEvent<HTMLTableRowElement>) {
+  if (!(event.target instanceof Element) || event.target.closest("a, button")) return
+  // Selecting text in a row ends with a click too.
+  if (window.getSelection()?.isCollapsed === false) return
+  const { ctrlKey, metaKey, shiftKey } = event
+  event.currentTarget.querySelector("a")?.dispatchEvent(
+    new window.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey,
+      metaKey,
+      shiftKey
+    })
   )
 }
 
@@ -325,6 +292,11 @@ type LeaderboardTableProps = {
   hiddenColumns?: readonly HideableColumn[]
   /** The language the rows are filtered by. */
   language?: Language
+  /** The player the rows are gathered around: their row stands out and the skipped ranks get a line. */
+  around?: string
+  aroundRowRef?: Ref<HTMLTableRowElement>
+  /** Rows shown on phones; the rest appear from `sm` up. */
+  phoneRows?: number
 }
 
 const NO_EXTRA_COLUMNS: readonly ExtraColumn[] = []
@@ -335,7 +307,10 @@ export function LeaderboardTable({
   manualSorting = false,
   extraColumns = NO_EXTRA_COLUMNS,
   hiddenColumns = NO_HIDDEN_COLUMNS,
-  language
+  language,
+  around,
+  aroundRowRef,
+  phoneRows
 }: LeaderboardTableProps) {
   const { search, update } = useLeaderboardSearch()
   const { data: viewer } = useViewer()
@@ -381,13 +356,14 @@ export function LeaderboardTable({
       })
     }
   })
+  const { rows } = table.getRowModel()
 
   return (
-    // On narrow screens the table scrolls sideways in its own box. On wide screens it fits, so overflow is turned off;
-    // with `overflow` on, the header sticks to the box rather than the page and disappears on scroll.
+    // On narrow screens the table scrolls sideways in its own box. On wide screens it fits, so it only clips
+    // the last row to the rounded corners: `clip`, unlike `hidden`, lets the header stick to the page.
     // `relative`: the `sr-only` texts inside are absolutely positioned; without a container they overflow the scroll box
     // and widen the page sideways on mobile.
-    <div className="surface relative overflow-x-auto max-lg:scroll-fade-x lg:overflow-visible">
+    <div className="surface relative overflow-x-auto max-lg:scroll-fade-x lg:overflow-clip">
       <table className={cn("w-full text-sm", statsShown && "min-w-180")}>
         <caption className="sr-only">{m.table_caption()}</caption>
         <thead className="text-xs text-muted-foreground uppercase lg:sticky lg:top-(--site-header-h) lg:z-10">
@@ -457,69 +433,92 @@ export function LeaderboardTable({
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((row, rowIndex) => {
+          {rows.map((row, rowIndex) => {
             // The signed-in developer's own row stands out, same as on the country pages.
-            const mine = row.original.login.toLowerCase() === viewerLogin
+            const login = row.original.login.toLowerCase()
+            const isAround = login === around?.toLowerCase()
+            const mine = login === viewerLogin || isAround
+            const previous = rows[rowIndex - 1]
+            const skipped = around && previous ? row.original.rank - previous.original.rank - 1 : 0
             return (
-              <tr
-                key={row.original.login}
-                aria-current={mine ? "true" : undefined}
-                className={cn(
-                  "border-b transition-colors last:border-0 hover:bg-muted/40",
-                  mine && "bg-primary/10 hover:bg-primary/15"
-                )}
-              >
-                {row.getVisibleCells().map((cell, index) => {
-                  const { align } = readMeta(cell.column.columnDef.meta)
-                  const isRank = cell.column.id === "rank"
-                  return (
+              <Fragment key={row.original.login}>
+                {skipped > 0 ? (
+                  <tr className="border-b bg-muted/20">
                     <td
-                      key={cell.id}
-                      className={cn(
-                        isRank
-                          ? cn(
-                              "w-12 py-3 font-mono text-muted-foreground tabular-nums",
-                              tight ? "ps-3 pe-1" : "px-3"
-                            )
-                          : align === "center"
-                            ? cn(
-                                "py-3 text-center font-mono tabular-nums last:pe-3",
-                                tight ? "px-0.5" : "px-1"
-                              )
-                            : cn("py-3", tight ? "px-2" : "px-3"),
-                        // Long names are truncated so the name column doesn't swallow all the space when the table scrolls sideways. The link's click
-                        // area is tied to the cell: old WebKit ignores `relative` on `tr`, so an area tied to the row
-                        // overflowed onto the page and covered the home page's input with the last row's link.
-                        // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
-                        // On phones the rating must fit beside the name before the table scrolls.
-                        cell.column.id === "name" && "relative isolate max-w-72 max-sm:max-w-52",
-                        // With many columns on, a narrower name keeps the table inside the page.
-                        cell.column.id === "name" &&
-                          statsShown &&
-                          languageShown &&
-                          extraColumns.length === MAX_EXTRA_COLUMNS - 1 &&
-                          "max-w-60",
-                        cell.column.id === "name" &&
-                          full &&
-                          (tight || extraColumns.includes("trend") ? "max-w-56" : "max-w-60"),
-                        mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
-                      )}
+                      colSpan={row.getVisibleCells().length}
+                      className="px-3 py-2 text-xs text-muted-foreground"
                     >
-                      {isRank ? (
-                        <RankCell
-                          rank={manualSorting ? row.original.rank : rowIndex + 1}
-                          medals={medals}
-                          change={changeShown ? row.original.change : undefined}
-                        />
-                      ) : cell.column.id === "language" ? (
-                        <PlayerLanguages player={row.original} filtered={language} />
-                      ) : (
-                        <table.FlexRender cell={cell} />
-                      )}
+                      {/* Stays in view while a phone scrolls the table sideways. */}
+                      <span className="sticky left-3 inline-flex items-center gap-2">
+                        <Ellipsis aria-hidden className="size-4" />
+                        {m.leaderboard_skipped({ count: number(skipped) })}
+                      </span>
                     </td>
-                  )
-                })}
-              </tr>
+                  </tr>
+                ) : null}
+                <tr
+                  ref={isAround ? aroundRowRef : undefined}
+                  aria-current={mine ? "true" : undefined}
+                  onClick={openRow}
+                  className={cn(
+                    "cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/40",
+                    mine && "bg-primary/10 hover:bg-primary/15",
+                    phoneRows !== undefined && rowIndex >= phoneRows && "max-sm:hidden",
+                    phoneRows !== undefined && rowIndex === phoneRows - 1 && "max-sm:border-0"
+                  )}
+                >
+                  {row.getVisibleCells().map((cell, index) => {
+                    const { align } = readMeta(cell.column.columnDef.meta)
+                    const isRank = cell.column.id === "rank"
+                    return (
+                      <td
+                        key={cell.id}
+                        className={cn(
+                          isRank
+                            ? cn(
+                                "w-12 py-3 font-card text-muted-foreground tabular-nums",
+                                tight ? "ps-3 pe-1" : "px-3"
+                              )
+                            : align === "center"
+                              ? cn(
+                                  "py-3 text-center font-card tabular-nums last:pe-3",
+                                  tight ? "px-0.5" : "px-1"
+                                )
+                              : cn("py-3", tight ? "px-2" : "px-3"),
+                          // Long names are truncated so the name column doesn't swallow all the space when the table scrolls sideways. The link's click
+                          // area is tied to the cell: old WebKit ignores `relative` on `tr`, so an area tied to the row
+                          // overflowed onto the page and covered the home page's input with the last row's link.
+                          // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
+                          // On phones the rating must fit beside the name before the table scrolls.
+                          cell.column.id === "name" && "relative isolate max-w-72 max-sm:max-w-52",
+                          // With many columns on, a narrower name keeps the table inside the page.
+                          cell.column.id === "name" &&
+                            statsShown &&
+                            languageShown &&
+                            extraColumns.length === MAX_EXTRA_COLUMNS - 1 &&
+                            "max-w-60",
+                          cell.column.id === "name" &&
+                            full &&
+                            (tight || extraColumns.includes("trend") ? "max-w-56" : "max-w-60"),
+                          mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
+                        )}
+                      >
+                        {isRank ? (
+                          <RankCell
+                            rank={manualSorting ? row.original.rank : rowIndex + 1}
+                            medals={medals}
+                            change={changeShown ? row.original.change : undefined}
+                          />
+                        ) : cell.column.id === "language" ? (
+                          <PlayerLanguages player={row.original} filtered={language} />
+                        ) : (
+                          <table.FlexRender cell={cell} />
+                        )}
+                      </td>
+                    )
+                  })}
+                </tr>
+              </Fragment>
             )
           })}
         </tbody>

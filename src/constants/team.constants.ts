@@ -61,3 +61,37 @@ export const TEAM_NAMES = {
   marseille: "Marseille",
   lyon: "Lyon"
 } as const satisfies Record<Team, string>
+
+/** The line on each team card: the club's own chant or motto, so it stays the same in every language. */
+export const TEAM_SLOGANS = {
+  galatasaray: "Cimbom başı dik yürür!",
+  fenerbahce: "Yaşa Fenerbahçe!",
+  besiktas: "Şerefinle oyna, hakkınla kazan!",
+  trabzonspor: "Bize her yer Trabzon!",
+  arsenal: "Come on you Gunners!",
+  chelsea: "Blue is the colour!",
+  liverpool: "You'll Never Walk Alone",
+  "manchester-city": "Blue Moon!",
+  "manchester-united": "Glory Glory Man United!",
+  tottenham: "To dare is to do!",
+  "real-madrid": "¡Hala Madrid!",
+  barcelona: "Més que un club!",
+  "atletico-madrid": "¡Nunca dejes de creer!",
+  "bayern-munchen": "Mia san mia!",
+  "borussia-dortmund": "Echte Liebe!",
+  inter: "Pazza Inter, amala!",
+  juventus: "Fino alla fine!",
+  milan: "Sempre Milan!",
+  napoli: "Forza Napoli sempre!",
+  "paris-saint-germain": "Ici, c'est Paris!",
+  bursaspor: "Bursasporluyuz ezelden!",
+  goztepe: "Tam 35!",
+  "athletic-club": "¡Aupa Athletic!",
+  sevilla: "¡Vamos, mi Sevilla!",
+  valencia: "Amunt Valencia!",
+  "bayer-leverkusen": "Einmal Bayer, immer Bayer!",
+  roma: "Daje Roma!",
+  lazio: "Non mollare mai!",
+  marseille: "Droit au but!",
+  lyon: "Allez l'OL!"
+} as const satisfies Record<Team, string>

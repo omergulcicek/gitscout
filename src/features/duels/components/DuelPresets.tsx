@@ -8,11 +8,10 @@ import { cn } from "cn"
 import type { ListPlayer } from "@/types/player.types"
 
 import { trackEvent, trackFeatureOnce } from "@/lib/analytics"
-import { avatarSrc } from "@/helpers/avatar-src"
-import { fitCardName } from "@/helpers/card/card-name"
 import type { DuelPreset } from "@/helpers/duel-presets"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { SkylineCardMini } from "@/components/shared/player/SkylineCardMini"
 import { useDuelPresets } from "@/features/duels/hooks/use-duel-presets"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -128,7 +127,7 @@ function PresetRow({ preset: { left, right } }: { preset: DuelPreset }) {
       className="surface group grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 p-3.5 transition-colors outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <PresetCard player={left} className="group-hover:translate-x-1" />
-      <span aria-hidden className="font-mono text-xs font-bold text-muted-foreground">
+      <span aria-hidden className="font-card text-xs font-bold text-muted-foreground">
         VS
       </span>
       <PresetCard player={right} className="group-hover:-translate-x-1" />
@@ -140,32 +139,9 @@ function PresetCard({ player, className }: { player: ListPlayer; className: stri
   return (
     <span
       aria-hidden
-      data-rarity={player.rarity}
-      className={cn(
-        "scout-card flex min-w-0 rounded-xl p-1 transition-transform duration-300 ease-(--ease-out)",
-        className
-      )}
+      className={cn("flex min-w-0 transition-transform duration-300 ease-(--ease-out)", className)}
     >
-      <span className="scout-card-inner flex w-full min-w-0 flex-col items-center gap-1 rounded-lg px-2 pt-4 pb-2">
-        <img
-          src={avatarSrc(player.avatarUrl, 48)}
-          alt=""
-          width={48}
-          height={48}
-          loading="lazy"
-          className="size-12 rounded-full bg-muted"
-        />
-        {/* Name and score read as one block under the avatar; 11px fits most names whole on one line. */}
-        <span className="flex w-full min-w-0 flex-col items-center">
-          <span className="w-full truncate text-center text-[11px] leading-tight font-semibold">
-            {fitCardName(player.name, "mini")}
-          </span>
-          {/* The rarity's own colour, as the score on the big card. */}
-          <span className="scout-card-accent font-mono text-lg leading-tight font-bold tabular-nums">
-            {player.ovr}
-          </span>
-        </span>
-      </span>
+      <SkylineCardMini player={player} showFlag={false} />
     </span>
   )
 }

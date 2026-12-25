@@ -20,6 +20,7 @@ const CARD = {
   rarity: "gold",
   title: { stat: "act", rarity: "gold", variant: 0 },
   positionBreakdown: { languages: [] },
+  year: {},
   career: { followers: 10, stars: 1200, contributions: 900 },
   // The story's scout note reads the full stats.
   stats: {
@@ -80,7 +81,6 @@ vi.mock("@/lib/analytics", () => ({
 }))
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
 vi.mock("@/features/recaps/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
-vi.mock("@/components/shared/HeroDotField", () => ({ HeroDotField: () => null }))
 // The recap pictures draw the whole player card; the cover only needs their frames here.
 vi.mock("@/features/recaps/components/RecapCoverStill", () => ({
   RecapCoverStill: ({ label }: { label: string }) => <div role="img" aria-label={label} />
@@ -188,7 +188,9 @@ describe("SeasonPage", () => {
     expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument()
     // Under the share buttons, a button opens the profile card's README badge dialog.
     await user.click(screen.getByRole("button", { name: "Add it to your README" }))
-    expect(await screen.findByRole("dialog", { name: "README badge" })).toBeInTheDocument()
+    expect(
+      await screen.findByRole("dialog", { name: "Add to your GitHub profile" })
+    ).toBeInTheDocument()
   })
 
   it("plays the story with sound from the cover's button and records where it came from", async () => {

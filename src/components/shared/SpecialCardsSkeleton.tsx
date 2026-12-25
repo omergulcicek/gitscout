@@ -21,12 +21,15 @@ export function SpecialCardsSkeleton() {
 
       <ul
         aria-hidden
-        className="grid justify-items-center gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3"
+        className="grid justify-items-center gap-x-4 gap-y-14 md:grid-cols-3 xl:gap-x-8"
       >
         {Array.from({ length: OCCASION_COUNT }, (_item, index) => (
-          <li key={index} className="flex w-full max-w-80 flex-col items-center gap-6 xl:max-w-76">
+          <li
+            key={index}
+            className="flex w-full max-w-80 flex-col items-center gap-6 md:max-w-56 lg:max-w-72 xl:max-w-76"
+          >
             <div className="flex flex-col items-center gap-4">
-              <Skeleton className="h-120 w-80 max-w-full rounded-[28px] xl:h-114" />
+              <Skeleton className="h-120 w-80 max-w-full rounded-[28px] md:h-84 lg:h-108 xl:h-114" />
               <div className="flex gap-2">
                 <Skeleton className="h-8 w-20" />
                 <Skeleton className="h-8 w-24" />

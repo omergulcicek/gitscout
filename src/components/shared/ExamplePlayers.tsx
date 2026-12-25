@@ -40,7 +40,7 @@ export function ExamplePlayers({ players, destination = "card" }: ExamplePlayers
                     "aria-label": m.duel_open_card({ name: player.name })
                   })}
               params={{ lang, username: player.login }}
-              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-muted ps-0.5 pe-2.5 font-mono text-xs text-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
+              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-muted ps-0.5 pe-2.5 text-xs text-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <img
                 src={avatarSrc(player.avatarUrl, 24)}

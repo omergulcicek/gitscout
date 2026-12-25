@@ -3,8 +3,8 @@ import { PageSkeleton } from "@/components/shared/PageSkeleton"
 import { Skeleton } from "@/components/ui/skeleton"
 
 /**
- * Shown while the leaderboard page loads. Layout matches `LeaderboardPage`: title and summary, search and
- * filters, rarity chips and player count, the table below.
+ * Shown while the leaderboard page loads. Layout matches `LeaderboardPage`: title and summary, today's best, search
+ * and filters, rarity chips and player count, the table below.
  */
 export function LeaderboardSkeleton() {
   return (
@@ -15,6 +15,11 @@ export function LeaderboardSkeleton() {
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-4/5" />
         </div>
+      </div>
+
+      <div aria-hidden className="flex flex-col gap-4">
+        <Skeleton className="h-7 w-40" />
+        <Skeleton className="h-39 w-full rounded-xl" />
       </div>
 
       <div aria-hidden className="flex flex-col gap-3">

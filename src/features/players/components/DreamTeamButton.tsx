@@ -122,7 +122,7 @@ export function DreamTeamButton({ player, className }: DreamTeamButtonProps) {
         <TooltipTrigger
           render={
             <Button
-              variant="outline"
+              variant="gitscout-outline"
               size="icon"
               className={cn("size-8", className)}
               aria-label={label}
@@ -163,6 +163,7 @@ function Intro({ signedIn }: { signedIn: boolean }) {
       {signedIn ? null : (
         <div className="flex flex-col gap-2">
           <Button
+            variant="gitscout"
             size="sm"
             className="w-full"
             disabled={signIn.isPending || signIn.isSuccess}
@@ -210,7 +211,7 @@ function SwapList({ name, team, onSwap }: SwapListProps) {
           return (
             <li key={login}>
               <Button
-                variant="outline"
+                variant="gitscout-outline"
                 className="h-auto w-full justify-start gap-3 py-1.5 ps-2 pe-3"
                 aria-label={m.dream_team_swap({ out: shown, in: name })}
                 onClick={() => onSwap(login)}

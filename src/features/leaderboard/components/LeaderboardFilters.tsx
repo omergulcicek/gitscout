@@ -34,7 +34,7 @@ export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
+      <DropdownMenuTrigger className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}>
         <ListFilter aria-hidden />
         {m.filter_more()}
         {activeCount > 0 ? (

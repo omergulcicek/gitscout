@@ -25,7 +25,7 @@ export function ReadmeBadgeLocaleTabs({ value, onChange }: ReadmeBadgeLocaleTabs
     >
       <TabsList aria-label={m.readme_lang_label()} className="h-8">
         {locales.map((item) => (
-          <TabsTrigger key={item} value={item} lang={item} className="px-2.5 font-mono text-xs">
+          <TabsTrigger key={item} value={item} lang={item} className="px-2.5 text-xs">
             {item.toLocaleUpperCase("en")}
           </TabsTrigger>
         ))}

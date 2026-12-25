@@ -35,7 +35,6 @@ describe("creator card overrides", () => {
 
     const cards = container.querySelectorAll('figure[data-creator="torvalds"]')
     expect(cards).toHaveLength(2)
-    expect(cards[0]).toHaveTextContent("Linux & Git")
     expect(cards[0]).toHaveTextContent("Creator of Linux & Git")
   })
 
@@ -59,7 +58,7 @@ describe("creator card overrides", () => {
     expect(link).toHaveAttribute("data-creator", "torvalds")
   }, 15_000)
 
-  it("applies creator palette and chip on OG full and medium cards", () => {
+  it("applies the creator honour line on OG full and medium cards", () => {
     const { container } = renderWithProviders(
       <>
         <OgPlayerCard player={linus} avatar={null} />
@@ -67,7 +66,6 @@ describe("creator card overrides", () => {
       </>
     )
 
-    expect(container).toHaveTextContent("LINUX & GIT")
     expect(container).toHaveTextContent("Creator of Linux & Git")
   })
 })

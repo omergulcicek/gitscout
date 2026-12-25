@@ -215,6 +215,9 @@ export const OUTBOUND_TARGETS = [
   "author_site",
   "virastack",
   "virastack_academy",
+  "virastack_start",
+  "virastack_ai",
+  "takvim",
   "football_logos",
   "github_source"
 ] as const
@@ -282,6 +285,8 @@ export const CTA_PLACEMENTS = [
   "profile_season",
   "profile_dream_team_card",
   "profile_remove_card",
+  // On a duel's result: the winner against someone new.
+  "duel_challenge",
   "duel_recap",
   "duel_leaderboard",
   "duel_league",
@@ -332,6 +337,7 @@ export const FEATURES = [
   "card_occasion",
   "team_card_pick",
   "snow_toggle",
+  "mascot_talk",
   "recap_music",
   "level_up",
   "score_includes_open",
@@ -400,6 +406,7 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
       "recap",
       "recap_story",
       "footer",
+      "mascot",
       "profile",
       "duel",
       "recap_cover"

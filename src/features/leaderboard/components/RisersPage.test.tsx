@@ -22,7 +22,8 @@ const makePlayer = (login: string, name: string, ovr: number): ListPlayer =>
     ovrExact: ovr,
     rarity: "gold",
     position: "Backend",
-    club: ""
+    club: "",
+    year: {}
   }) as ListPlayer
 
 function renderRisers() {
@@ -47,6 +48,7 @@ describe("RisersPage", () => {
       weeks: [],
       week: null,
       fallback: false,
+      open: false,
       live: { entries: [], since: null }
     }
     mockGetRisers.mockResolvedValue(empty)
@@ -78,6 +80,7 @@ describe("RisersPage", () => {
       ],
       week: "2026-11-30",
       fallback: false,
+      open: false,
       live: { entries: [], since: null }
     }
     mockGetRisers.mockResolvedValue(data)
@@ -89,9 +92,7 @@ describe("RisersPage", () => {
     expect(screen.getByRole("heading", { name: "+1" })).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "+2 to +4" })).toBeNull()
 
-    expect(screen.getByRole("combobox", { name: "Month" })).toHaveTextContent(
-      "November 23 – November 29"
-    )
+    expect(screen.getByRole("combobox", { name: "Month" })).toHaveTextContent("November")
     // The picker names the week, so the line below keeps only the schedule.
     expect(screen.queryByText("November 23 to November 29")).toBeNull()
     expect(screen.getByText(/Next update: Monday, December 7\./)).toBeInTheDocument()
@@ -112,6 +113,7 @@ describe("RisersPage", () => {
       ],
       week: "2026-11-30",
       fallback: false,
+      open: false,
       live: {
         entries: [
           {

@@ -26,14 +26,15 @@ import { getLangParam } from "@/helpers/localized-url"
 import { useDirectSignIn } from "@/hooks/use-direct-sign-in"
 import { useViewer } from "@/hooks/use-viewer"
 
+import { GitscoutLogo } from "@/components/shared/icons/GitscoutLogo"
 import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
 import * as m from "@/paraglide/messages.js"
 
 // The header's own link look: mono, muted until hovered. The whole row is the touch target; the active page's
-// brackets wrap only its name (`site-nav-label`), so the icon column stays aligned.
+// gold pixel follows its name (`site-nav-label`).
 const linkClass =
-  "flex min-h-11 w-full items-center gap-4 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
+  "flex min-h-11 w-full items-center gap-4 rounded-sm text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
 
 /**
  * The header's links on narrow screens, in a sheet that rises from the bottom: the brand, home and the main pages,
@@ -55,7 +56,7 @@ export function MobileMenu() {
   return (
     <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
       {/* The hit area reaches past the label so the small button is still a full-size touch target. */}
-      <DrawerTrigger className="relative inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2.5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:text-foreground">
+      <DrawerTrigger className="relative inline-flex min-h-6 items-center gap-1.5 rounded-sm font-card text-[0.9375rem] font-medium text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2.5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:text-foreground">
         <Menu aria-hidden className="size-4" />
         {m.nav_menu()}
       </DrawerTrigger>
@@ -69,9 +70,9 @@ export function MobileMenu() {
           <div
             aria-hidden
             lang="en"
-            className="flex min-h-12 items-center gap-2.5 font-mono text-base font-bold tracking-tight"
+            className="flex min-h-14 items-center gap-2.5 font-card text-xl font-bold tracking-tight"
           >
-            <img src="/logo-flat.svg" alt="" width={24} height={24} className="size-6" />
+            <GitscoutLogo width={32} height={32} className="size-8" />
             Gitscout
           </div>
           <div className="flex flex-col border-t pt-2">

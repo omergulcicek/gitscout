@@ -65,7 +65,7 @@ describe("cachedList", () => {
     await (await freshListCache()).cachedList()
     await (await freshListCache()).cachedList()
     expect(db.getListPlayers).toHaveBeenCalledTimes(1)
-    expect([...store.keys()]).toEqual([`list:${SCORE_VERSION}.3`])
+    expect([...store.keys()]).toEqual([`list:${SCORE_VERSION}.4`])
   })
 
   it("leaves views out of the list and reads them on their own", async () => {
@@ -121,7 +121,7 @@ describe("cachedList", () => {
   })
 
   it("reads everything again when the shared copy is unreadable", async () => {
-    store.set(`list:${SCORE_VERSION}.3`, "not a stored list")
+    store.set(`list:${SCORE_VERSION}.4`, "not a stored list")
     await expect((await freshListCache()).cachedList()).resolves.toMatchObject({ players: [] })
     expect(db.getListPlayers).toHaveBeenCalledTimes(1)
   })
@@ -134,17 +134,17 @@ describe("cachedList", () => {
     }))
     await (await freshListCache()).cachedList()
     expect(db.getListPlayers).toHaveBeenCalledTimes(2)
-    expect(store.has(`list:${SCORE_VERSION + 1}.3`)).toBe(true)
+    expect(store.has(`list:${SCORE_VERSION + 1}.4`)).toBe(true)
   })
 
   it("keeps sample lists out of the shared copy", async () => {
     env.usesSampleData = true
-    store.set(`list:${SCORE_VERSION}.3`, "a copy a real deployment stored")
+    store.set(`list:${SCORE_VERSION}.4`, "a copy a real deployment stored")
     const cache = await freshListCache()
     await cache.cachedList()
     await cache.cachedList()
     expect(db.getListPlayers).toHaveBeenCalledTimes(1)
-    expect(store.get(`list:${SCORE_VERSION}.3`)).toBe("a copy a real deployment stored")
+    expect(store.get(`list:${SCORE_VERSION}.4`)).toBe("a copy a real deployment stored")
     expect(store.size).toBe(1)
   })
 })

@@ -1,106 +1,103 @@
 import type { ReactNode } from "react"
 
-import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 
 import type { ListPlayer } from "@/types/player.types"
 
-import { avatarSrc } from "@/helpers/avatar-src"
-import { getLangParam } from "@/helpers/localized-url"
-import { titleText } from "@/helpers/player-text"
+import { percent } from "@/helpers/player-text"
 
-import { LanguageIcon } from "@/components/shared/icons/LanguageIcon"
-import { RarityChip } from "@/components/shared/player/RarityChip"
+import { MiniPlayerCard } from "@/components/shared/player/MiniPlayerCard"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
 
 export const SUGGESTION_FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
 
-/**
- * The sideways-scrolling row on phones, four columns on wide screens. A scrolling row clips on every side, so
- * the top padding keeps the cards' outline (drawn as a shadow) from being cut off.
- */
-export const SUGGESTION_ROW =
-  "relative -mx-4 -mt-2 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-2 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:mt-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pt-0 lg:pb-0"
+/** Two cards: side by side on wide screens, else one under the other. */
+export const SUGGESTION_ROW = "grid gap-3 lg:grid-cols-2"
 
 export const SUGGESTION_BUTTON =
-  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors hover:bg-muted"
+  "framed-button flex h-9 w-full rounded-md items-center justify-center gap-1.5 px-3 text-sm font-medium transition-colors"
 
 type SuggestionCardProps = {
   player: ListPlayer
-  /** Extra lines under the name, such as why they were suggested. */
+  /** Why they were suggested, beside their card. */
   children?: ReactNode
-  /** The button at the bottom right, next to the login, or the whole width without it. */
-  action: ReactNode
-  /** The login next to the action; left out when the action already names them. */
-  showLogin?: boolean
+  /** The button under the reasons; without one, their card is the only link. */
+  action?: ReactNode
+  /** Runs as their card is opened. */
+  onOpen?: () => void
 }
 
-/** One suggested developer on a profile: photo, name, title and rating linking to their card, then an action. */
-export function SuggestionCard({
-  player,
-  children,
-  action,
-  showLogin = true
-}: SuggestionCardProps) {
+/** One suggested developer on a profile: their mini card, then why they were picked and an action. */
+export function SuggestionCard({ player, children, action, onOpen }: SuggestionCardProps) {
   return (
-    // Narrow enough on phones that about half of the next card shows, so the row reads as one to scroll.
-    <li className="surface flex w-56 shrink-0 snap-start flex-col gap-3 p-3 sm:w-72 lg:w-auto">
-      <Link
-        to="/{-$lang}/u/$username"
-        params={{ lang: getLangParam(), username: player.login }}
-        className={cn("flex min-w-0 items-center gap-3 rounded-md", SUGGESTION_FOCUS_RING)}
-      >
-        <img
-          src={avatarSrc(player.avatarUrl, 40)}
-          alt=""
-          width={40}
-          height={40}
-          loading="lazy"
-          className="size-10 shrink-0 rounded-full bg-muted"
-        />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-medium">{player.name}</span>
-          <span className="truncate text-xs text-muted-foreground">{titleText(player.title)}</span>
-        </span>
-        <RarityChip ovr={player.ovr} rarity={player.rarity} />
-      </Link>
-      {children}
-      <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
-        {showLogin ? (
-          <span className="truncate text-xs text-muted-foreground">{player.login}</span>
-        ) : null}
+    <li className="surface flex min-w-0 gap-4 p-4 lg:gap-5">
+      <div className="w-26 shrink-0 self-center sm:w-32">
+        <MiniPlayerCard player={player} onOpen={onOpen} />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-4">
+        {children}
         {action}
       </div>
     </li>
   )
 }
 
-/** The languages both developers write, as chips that wrap; nothing when there are none. */
-export function SuggestionLanguages({ languages }: { languages: string[] }) {
-  if (languages.length === 0) return null
+const MATCH_BLOCKS = 10
+
+/** How alike the two are, the first thing read on a similar developer; `why` opens the reasons. */
+export function SuggestionMatch({ match, why }: { match: number; why: ReactNode }) {
+  const filled = Math.round(match * MATCH_BLOCKS)
   return (
-    <ul aria-label={m.suggestion_languages()} className="flex min-w-0 flex-wrap gap-1">
-      {languages.map((language) => (
-        <li
-          key={language}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap"
-        >
-          <LanguageIcon name={language} className="size-3.5 text-[8px]" />
-          {language}
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="flex items-baseline gap-1.5 sm:gap-2">
+          <span className="font-card text-2xl leading-none font-bold tabular-nums sm:text-3xl">
+            {percent(match * 100)}
+          </span>
+          <span className="text-xs text-muted-foreground sm:text-sm">{m.suggestion_match()}</span>
+        </p>
+        {why}
+      </div>
+      <span aria-hidden className="flex gap-1">
+        {Array.from({ length: MATCH_BLOCKS }, (_, index) => (
+          <span
+            key={index}
+            className={cn("h-2 flex-1", index < filled ? "bg-chart-accent" : "bg-muted")}
+          />
+        ))}
+      </span>
+    </div>
   )
 }
 
-/** The match share next to a card's button, the share over its label so the button keeps the width. */
-export function SuggestionMatch({ match }: { match: number }) {
-  const percent = new Intl.NumberFormat(getLocale(), { style: "percent" }).format(match)
+/** A score where the suggested developer is ahead: the profile's own part in grey, their lead in gold. */
+export function SuggestionLead({
+  label,
+  name,
+  ownName,
+  own,
+  theirs
+}: {
+  label: string
+  name: string
+  ownName: string
+  own: number
+  theirs: number
+}) {
   return (
-    <span className="flex shrink-0 flex-col items-end leading-tight">
-      <span className="text-sm font-semibold tabular-nums">{percent}</span>
-      <span className="text-xs text-muted-foreground">{m.suggestion_match()}</span>
-    </span>
+    <div className="flex flex-col gap-1.5">
+      <p className="sr-only">{m.suggestion_lead({ label, name, theirs, ownName, own })}</p>
+      <p aria-hidden className="flex items-baseline justify-between gap-3">
+        <span className="truncate text-sm font-medium">{label}</span>
+        <span className="flex shrink-0 items-baseline gap-1.5 font-card leading-none tabular-nums">
+          <span className="text-sm text-muted-foreground">{own} →</span>
+          <span className="text-2xl leading-none font-bold">{theirs}</span>
+        </span>
+      </p>
+      <span aria-hidden className="flex h-2 bg-muted">
+        <span className="bg-foreground/30" style={{ width: `${own}%` }} />
+        <span className="bg-chart-accent" style={{ width: `${Math.max(0, theirs - own)}%` }} />
+      </span>
+    </div>
   )
 }

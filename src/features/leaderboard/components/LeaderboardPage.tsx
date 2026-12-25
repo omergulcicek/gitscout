@@ -1,11 +1,10 @@
-import { LocateFixed, Search } from "lucide-react"
+import { List, LocateFixed, Search } from "lucide-react"
 
 import { LEADERBOARD_PAGE_SIZE } from "@/schemas/leaderboard-search.schema"
 
 import { number } from "@/helpers/player-text"
 
 import { useLeaderboardSearch } from "@/hooks/use-leaderboard-search"
-import { useViewer } from "@/hooks/use-viewer"
 
 import { AddPlayerForm } from "@/components/shared/AddPlayerForm"
 import { PageBackdrop } from "@/components/shared/PageBackdrop"
@@ -26,6 +25,7 @@ import { LeaderboardTable } from "@/features/leaderboard/components/LeaderboardT
 import { RarityFilterChips } from "@/features/leaderboard/components/RarityFilterChips"
 import { RoleFilterMenu } from "@/features/leaderboard/components/RoleFilterMenu"
 import { TeamCardHint } from "@/features/leaderboard/components/TeamCardHint"
+import { useAroundMe } from "@/features/leaderboard/hooks/use-around-me"
 import { useLeaderboardSlice } from "@/features/leaderboard/hooks/use-leaderboard-slice"
 import * as m from "@/paraglide/messages.js"
 
@@ -33,7 +33,7 @@ export function LeaderboardPage() {
   const { data, isPlaceholderData, isError, isFetching, refetch } = useLeaderboardSlice()
   const { search, filters, extraColumns, hiddenColumns, update, clearFilters } =
     useLeaderboardSearch()
-  const { data: viewer } = useViewer()
+  const aroundMe = useAroundMe({ ready: !isPlaceholderData, rank: data?.slice.aroundRank })
   if (!data && isError) {
     return <LeaderboardLoadError onRetry={() => void refetch()} isRetrying={isFetching} />
   }
@@ -52,8 +52,13 @@ export function LeaderboardPage() {
     filters.verified ||
     filters.hallOfFame ||
     filters.team
-  // The search keeps the overall rank, so searching one's own name shows where one stands.
-  const showMyRank = viewer && query === "" && !hasFilters
+  const isAround = slice.aroundRank !== undefined
+  const fullListButton = (
+    <Button variant="gitscout-outline" size="sm" onClick={() => update({ around: undefined })}>
+      <List aria-hidden />
+      {m.leaderboard_full_list()}
+    </Button>
+  )
 
   return (
     <main
@@ -64,7 +69,7 @@ export function LeaderboardPage() {
       <PageBackdrop />
       <PageHeader title={m.leaderboard_title()}>
         {facets.total > 0 ? (
-          <p className="max-w-prose font-mono text-balance text-muted-foreground">
+          <p className="max-w-prose text-balance text-muted-foreground">
             {m.leaderboard_lead({ total: number(facets.total) })}
           </p>
         ) : null}
@@ -84,7 +89,9 @@ export function LeaderboardPage() {
               <Input
                 type="search"
                 value={query}
-                onChange={(event) => update({ q: event.target.value || undefined })}
+                onChange={(event) =>
+                  update({ q: event.target.value || undefined, around: undefined })
+                }
                 placeholder={m.search_placeholder()}
                 aria-label={m.search_label()}
                 className="h-8 bg-card ps-8"
@@ -115,17 +122,19 @@ export function LeaderboardPage() {
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <RarityFilterChips counts={facets.rarityCounts} />
             <div className="flex items-center gap-3">
-              {showMyRank ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => update({ q: viewer.login }, "leaderboard_my_rank")}
-                >
+              {isAround ? (
+                fullListButton
+              ) : aroundMe.canShow ? (
+                <Button variant="gitscout-outline" size="sm" onClick={aroundMe.show}>
                   <LocateFixed aria-hidden />
                   {m.leaderboard_my_rank()}
                 </Button>
               ) : null}
-              <LeaderboardResultStatus matched={slice.matched} total={facets.total} />
+              <LeaderboardResultStatus
+                matched={slice.matched}
+                total={facets.total}
+                aroundRank={slice.aroundRank}
+              />
             </div>
           </div>
           {filters.team ? <TeamCardHint /> : null}
@@ -165,12 +174,16 @@ export function LeaderboardPage() {
               extraColumns={extraColumns}
               hiddenColumns={hiddenColumns}
               language={filters.language}
+              around={isAround ? search.around : undefined}
+              aroundRowRef={aroundMe.rowRef}
             />
           </div>
-          {remaining > 0 ? (
+          {isAround ? (
+            <div className="flex justify-center">{fullListButton}</div>
+          ) : remaining > 0 ? (
             <div className="flex flex-col items-center gap-2">
               <Button
-                variant="outline"
+                variant="gitscout-outline"
                 onClick={() => update({ limit: search.limit + LEADERBOARD_PAGE_SIZE })}
               >
                 {m.leaderboard_show_more({ count: Math.min(remaining, LEADERBOARD_PAGE_SIZE) })}

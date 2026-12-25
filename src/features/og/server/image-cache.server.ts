@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 import type { ListPlayer } from "@/types/player.types"
 
 import { OG_DESIGN_VERSION } from "@/helpers/card/og-version"
+import { skylineOf } from "@/helpers/card/skyline"
 import { playerCountry } from "@/helpers/player-country"
 
 import type { Locale } from "@/paraglide/runtime.js"
@@ -56,6 +57,7 @@ export function drawnCard(player: ListPlayer) {
     rarity,
     title: [title.stat, title.rarity, title.variant],
     stats,
+    skyline: skylineOf(player),
     verified: player.verified === true,
     country: playerCountry(player) ?? null,
     fetchedAt

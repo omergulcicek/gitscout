@@ -1,23 +1,28 @@
+import { useMemo, useRef } from "react"
+
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { cn } from "cn"
 
 import type { ListPlayer } from "@/types/player.types"
-import { STAT_TIER_TEXT } from "@/constants/stat-tier.constants"
 
 import { trackEvent } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { computeDuel, pickShowcaseDuel } from "@/helpers/duel"
 import type { Duel, DuelSide } from "@/helpers/duel"
 import { getLangParam } from "@/helpers/localized-url"
-import { statLabel, statShort } from "@/helpers/player-text"
-import { statTier } from "@/helpers/scoring/stat-tier"
+import { tiebreakRatings } from "@/helpers/scoring/tiebreak-ratings"
 
-import { usePauseOffscreen } from "@/hooks/use-pause-offscreen"
+import { useOnScreen } from "@/hooks/use-on-screen"
 
 import { RarityChip } from "@/components/shared/player/RarityChip"
 import { buttonVariants } from "@/components/ui/button"
+import { DuelRounds } from "@/features/duels/components/DuelRounds"
+import { DuelTrack } from "@/features/duels/components/DuelTrack"
+import { duelBeats, mascotStep } from "@/features/duels/helpers/duel-beats"
+import { useDuelPlayback } from "@/features/duels/hooks/use-duel-playback"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 type HomeDuelProps = {
   /** The top of the list; the sample duel is picked from it, so the section needs no request of its own. */
@@ -53,7 +58,11 @@ export function HomeDuel({ players, pair }: HomeDuelProps) {
           to="/{-$lang}/vs"
           params={{ lang: getLangParam() }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "home_duel" })}
-          className={buttonVariants({ variant: "outline", size: "sm", className: "shrink-0" })}
+          className={buttonVariants({
+            variant: "gitscout-outline",
+            size: "sm",
+            className: "shrink-0"
+          })}
         >
           {m.home_duel_find_rival()}
           <ArrowRight aria-hidden />
@@ -67,54 +76,73 @@ export function HomeDuel({ players, pair }: HomeDuelProps) {
 type SampleDuelProps = { left: ListPlayer; right: ListPlayer; duel: Duel }
 
 /**
- * Rounds come in one by one on a loop driven by one clock on the box (see `.home-duel-clock`), so
- * every part fades out together before the next loop. Reduced motion shows the result. The whole box
- * opens this duel.
+ * The duel page's own playback in small: the same stairs, hops and rounds, and the same note when extra time settles
+ * it. It loops while on screen; reduced motion shows the result. The whole box opens this duel.
  */
 function SampleDuel({ left, right, duel }: SampleDuelProps) {
-  const ref = usePauseOffscreen<HTMLAnchorElement>()
+  const ref = useRef<HTMLAnchorElement>(null)
+  const isPaused = !useOnScreen(ref)
+  const beats = useMemo(() => duelBeats(duel), [duel])
+  const { beat, isDone } = useDuelPlayback(beats.length, duel.rounds.length, {
+    isLooping: true,
+    isPaused
+  })
+  const played = Math.min(beat, duel.rounds.length)
+  const taken = (side: DuelSide) =>
+    duel.rounds.slice(0, played).filter((round) => round.winner === side).length
+  const winner = duel.winner === "left" ? left : duel.winner === "right" ? right : null
+
   return (
     <Link
       ref={ref}
-      // Paused from the server render on: the clock starts once it is seen, not while the page is still hydrating.
-      data-paused=""
       to="/{-$lang}/vs/$left/$right"
       params={{ lang: getLangParam(), left: left.login, right: right.login }}
       onClick={() => trackEvent({ name: "cta_clicked", placement: "home_duel_preset" })}
       aria-label={m.home_duel_sample_label({ left: left.name, right: right.name })}
-      className="home-duel-clock surface flex h-full w-full flex-col justify-center gap-4 p-5 text-start transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring"
+      className="surface flex h-full w-full flex-col justify-center gap-3 p-5 text-start transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <div
         aria-hidden
         className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3"
       >
-        <Side player={left} side="left" wins={duel.winner === "left"} />
-        <span className="home-duel-score font-mono text-lg font-bold tabular-nums">
-          {duel.score.left}
+        <Side player={left} side="left" wins={isDone && duel.winner === "left"} />
+        <span className="font-card text-2xl leading-none font-bold tabular-nums">
+          <Score value={taken("left")} />
           <span className="px-1 text-muted-foreground">–</span>
-          {duel.score.right}
+          <Score value={taken("right")} />
         </span>
-        <Side player={right} side="right" wins={duel.winner === "right"} />
+        <Side player={right} side="right" wins={isDone && duel.winner === "right"} />
       </div>
-      <ul aria-hidden className="flex flex-col gap-2">
-        {duel.rounds.map((round, index) => (
-          <li
-            key={round.key}
-            style={{ "--round": index }}
-            title={statLabel(round.key)}
-            className="home-duel-round grid grid-cols-[2rem_1fr_2.5rem_1fr_2rem] items-center gap-2 text-sm"
-          >
-            <Value value={round.left} wins={round.winner === "left"} side="left" />
-            <Bar value={round.left} wins={round.winner === "left"} side="left" />
-            <span className="text-center font-mono text-[11px] text-muted-foreground uppercase">
-              {statShort(round.key)}
-            </span>
-            <Bar value={round.right} wins={round.winner === "right"} side="right" />
-            <Value value={round.right} wins={round.winner === "right"} side="right" />
-          </li>
-        ))}
-      </ul>
+      <div aria-hidden className="flex">
+        <DuelTrack size="sm" step={mascotStep(beats.slice(0, beat))} beat={beat} isDone={isDone} />
+      </div>
+      <div aria-hidden>
+        <DuelRounds rounds={duel.rounds} played={played} size="sm" />
+      </div>
+      {/* Always in the layout, so the box keeps its height through the loop. */}
+      <div
+        aria-hidden
+        data-done={isDone}
+        className="duel-result flex flex-col gap-0.5 text-center text-balance"
+      >
+        <span className="font-display text-base leading-tight font-semibold">
+          {winner ? m.duel_winner({ name: winner.name }) : m.duel_draw()}
+        </span>
+        {duel.decidedBy === "ovr" ? (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {m.duel_overtime_note(tiebreakRatings(left.ovrExact, right.ovrExact, getLocale()))}
+          </span>
+        ) : null}
+      </div>
     </Link>
+  )
+}
+
+function Score({ value }: { value: number }) {
+  return (
+    <span key={value} className="score-tick">
+      {value}
+    </span>
   )
 }
 
@@ -135,9 +163,9 @@ function Side({ player, side, wins }: { player: ListPlayer; side: DuelSide; wins
           loading="lazy"
           className="size-9 rounded-full bg-muted"
         />
-        {/* Only the ring comes and goes; the avatar itself stays for the whole loop. */}
+        {/* The ring comes with the result; the avatar itself stays for the whole loop. */}
         {wins ? (
-          <span className="home-duel-winner absolute inset-0 rounded-full ring-2 ring-foreground ring-offset-2 ring-offset-card" />
+          <span className="absolute inset-0 rounded-full ring-2 ring-[#edc04a] ring-offset-2 ring-offset-card" />
         ) : null}
       </span>
       <span className="flex min-w-0 flex-col gap-1">
@@ -148,40 +176,4 @@ function Side({ player, side, wins }: { player: ListPlayer; side: DuelSide; wins
       </span>
     </span>
   )
-}
-
-function Value({ value, wins, side }: { value: number; wins: boolean; side: DuelSide }) {
-  return (
-    <span
-      className={cn(
-        "font-mono tabular-nums",
-        side === "left" ? "text-left" : "text-right",
-        wins ? "font-semibold" : "opacity-50",
-        STAT_TIER_TEXT[statTier(value)]
-      )}
-    >
-      {value}
-    </span>
-  )
-}
-
-function Bar({ value, wins, side }: { value: number; wins: boolean; side: DuelSide }) {
-  return (
-    <span
-      className={cn(
-        "flex h-1.5 overflow-hidden rounded-full bg-muted",
-        side === "left" && "justify-end"
-      )}
-    >
-      <span
-        className={cn("h-full rounded-full", wins ? "bg-foreground" : "bg-muted-foreground/40")}
-        style={{ width: `${barWidth(value)}%` }}
-      />
-    </span>
-  )
-}
-
-/** Top-list stats sit in the 90s; the bar starts at 50 so the gaps between them are visible. */
-function barWidth(value: number): number {
-  return Math.min(100, Math.max(4, (value - 50) * 2))
 }

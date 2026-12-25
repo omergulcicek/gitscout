@@ -6,12 +6,13 @@ import {
   ScriptOnce,
   Scripts
 } from "@tanstack/react-router"
-import displayLatin from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url"
-import displayCss from "@fontsource-variable/bricolage-grotesque/index.css?url"
+import recapDisplayCss from "@fontsource-variable/bricolage-grotesque/index.css?url"
 import sansLatinExt from "@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url"
 import sansLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 import sansCss from "@fontsource-variable/geist/index.css?url"
-import monoCss from "@fontsource-variable/jetbrains-mono/index.css?url"
+import classicCss from "@fontsource-variable/jetbrains-mono/index.css?url"
+import displayLatin from "@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2?url"
+import displayCss from "@fontsource-variable/oxanium/index.css?url"
 
 import { seoHeadMeta } from "@/config/seo.config"
 import { siteConfig } from "@/config/site.config"
@@ -79,8 +80,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
           ]
         : []),
       { rel: "stylesheet", href: sansCss },
-      { rel: "stylesheet", href: monoCss },
       { rel: "stylesheet", href: displayCss },
+      // The 2026 cards' and the recap's fonts: only the rules load here, the files where their type is used.
+      { rel: "stylesheet", href: classicCss },
+      { rel: "stylesheet", href: recapDisplayCss },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "icon", href: "/logo.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },

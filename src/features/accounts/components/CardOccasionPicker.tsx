@@ -3,7 +3,7 @@ import type { KeyboardEvent } from "react"
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, ChevronLeft, ChevronRight, IdCard } from "lucide-react"
 
-import type { CardOccasion } from "@/types/card-preview.types"
+import type { PreviewFace } from "@/types/card-preview.types"
 import { CARD_OCCASIONS } from "@/constants/card-occasion.constants"
 import { TEAMS } from "@/constants/team.constants"
 
@@ -16,11 +16,11 @@ import * as m from "@/paraglide/messages.js"
 
 type CardOccasionPickerProps = {
   /** The special card being shown; `null` is the real card. */
-  value: CardOccasion | null
+  value: PreviewFace | null
   /** Special cards that fit the person; options that don't fit are never shown. */
-  options: readonly CardOccasion[]
+  options: readonly PreviewFace[]
   /** The arrow's direction comes along, so the card slides the way the arrow points. */
-  onChange: (occasion: CardOccasion | null, direction?: 1 | -1) => void
+  onChange: (occasion: PreviewFace | null, direction?: 1 | -1) => void
 }
 
 /** Picker under the card preview: arrows cycle between the real card and the special days that fit the person. Preview only. */
@@ -30,8 +30,9 @@ export function CardOccasionPicker({ value, options, onChange }: CardOccasionPic
     ...options.map((occasion) => ({
       key: occasion,
       occasion,
-      icon: CARD_OCCASIONS[occasion].icon,
-      label: CARD_OCCASIONS[occasion].chip
+      ...(occasion === "card-2026"
+        ? { icon: IdCard, label: m.card_face_2026 }
+        : { icon: CARD_OCCASIONS[occasion].icon, label: CARD_OCCASIONS[occasion].chip })
     }))
   ]
 
@@ -68,7 +69,7 @@ export function CardOccasionPicker({ value, options, onChange }: CardOccasionPic
       >
         <Button
           type="button"
-          variant="outline"
+          variant="gitscout-outline"
           size="icon"
           aria-label={m.card_preview_prev()}
           onClick={() => step(-1)}
@@ -91,7 +92,7 @@ export function CardOccasionPicker({ value, options, onChange }: CardOccasionPic
         </div>
         <Button
           type="button"
-          variant="outline"
+          variant="gitscout-outline"
           size="icon"
           aria-label={m.card_preview_next()}
           onClick={() => step(1)}

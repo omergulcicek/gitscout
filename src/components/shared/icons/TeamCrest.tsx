@@ -5,7 +5,8 @@ import { cn } from "cn"
 import {
   MONOCHROME_CRESTS,
   TEAM_CREST_ASPECT,
-  TEAM_CREST_FILES
+  TEAM_CREST_FILES,
+  TEAM_CREST_ON_GROUND_FILES
 } from "@/constants/team-theme.constants"
 import type { Team } from "@/constants/team.constants"
 
@@ -23,6 +24,8 @@ type TeamCrestProps = {
    * colors are independent of the theme, so this isn't used inside the card.
    */
   adaptive?: boolean
+  /** The crest lies on the club's own colour, where a crest of that same colour needs its white file. */
+  onGround?: boolean
   /** Only for long pick grids that start below the fold; card and capture crests must load eagerly. */
   loading?: "lazy" | "eager"
 }
@@ -38,13 +41,15 @@ export function TeamCrest({
   className,
   style,
   adaptive = false,
+  onGround = false,
   loading
 }: TeamCrestProps) {
+  const file = (onGround && TEAM_CREST_ON_GROUND_FILES[team]) || TEAM_CREST_FILES[team]
   const { width, height } = crestFit(TEAM_CREST_ASPECT[team])
   return (
     <span className={cn("grid place-items-center", className)} style={style}>
       <img
-        src={`/crests/${TEAM_CREST_FILES[team] ?? `${team}.svg`}`}
+        src={`/crests/${file ?? `${team}.svg`}`}
         alt={alt}
         loading={loading}
         decoding="async"

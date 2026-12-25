@@ -86,8 +86,14 @@ describe("drawnCard", () => {
     avatarUrl: "https://avatars.githubusercontent.com/u/1",
     title: { stat: "act", rarity: "gold", variant: 0 },
     stats: { act: { key: "act", value: 85 }, imp: { key: "imp", value: 70 } },
+    year: { weeklyTotals: [0, 60, 240] },
     fetchedAt: "2026-11-29T00:00:00Z"
   } as unknown as ListPlayer
+
+  it("names the list's digits and the full card's weeks alike", () => {
+    const listed = { ...player, year: {}, skyline: "08f" } as unknown as ListPlayer
+    expect(drawnCard(listed)).toEqual(drawnCard(player))
+  })
 
   it("names a full card and its list form alike, so either can key a preview", () => {
     const scored = {
@@ -114,6 +120,7 @@ describe("drawnCard", () => {
       { ...player, fetchedAt: "2026-12-06T00:00:00Z" },
       { ...player, verified: true },
       { ...player, country: "TR" },
+      { ...player, year: { ...player.year, weeklyTotals: [0, 60, 120] } },
       { ...player, stats: { ...player.stats, act: { key: "act", value: 86 } } }
     ]
     for (const changed of changes) expect(JSON.stringify(drawnCard(changed))).not.toBe(base)

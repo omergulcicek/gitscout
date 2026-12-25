@@ -174,7 +174,10 @@ export function SeasonStoryPicker({ report, share }: SeasonStoryPickerProps) {
             </button>
           ))}
         </div>
-        <p aria-live="polite" className="font-mono text-xs font-semibold tracking-widest uppercase">
+        <p
+          aria-live="polite"
+          className="font-classic text-xs font-semibold tracking-widest uppercase"
+        >
           {recapStyleLabel(variant)}
           <span className="text-(--ink-soft)"> · {recapThemeLabel(theme, rarity)}</span>
         </p>

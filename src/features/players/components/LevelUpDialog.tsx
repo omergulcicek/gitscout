@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react"
 import type { PlayerDetail, StatKey } from "@/types/player.types"
 
 import { trackEvent } from "@/lib/analytics"
+import type { CardDesign } from "@/helpers/card/card-design"
 import { shareOnLinkedIn } from "@/helpers/linkedin-share-url"
 import { rarityLabel } from "@/helpers/player-text"
 import { prefersReducedMotion } from "@/helpers/prefers-reduced-motion"
@@ -38,6 +39,8 @@ type LevelUpDialogProps = {
   levelUp: LevelUp
   /** The card has counted up to its new rating; the dialog opens a little after. */
   ready: boolean
+  /** The design the owner wears on their profile. */
+  design?: CardDesign | undefined
   onDismiss: () => void
 }
 
@@ -45,7 +48,7 @@ type LevelUpDialogProps = {
  * The owner's level-up, once the card has counted up: the old card beside today's, and a way to share the move.
  * Closing it ends the moment; nothing of it stays on the profile.
  */
-export function LevelUpDialog({ player, levelUp, ready, onDismiss }: LevelUpDialogProps) {
+export function LevelUpDialog({ player, levelUp, ready, design, onDismiss }: LevelUpDialogProps) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -114,26 +117,31 @@ export function LevelUpDialog({ player, levelUp, ready, onDismiss }: LevelUpDial
         {/* Full cards where the screen is wide and tall enough for both; the compact ones everywhere else. */}
         <div className="hidden md:[@media(min-height:45rem)]:block">
           <BeforeAfter
-            before={<PlayerCard player={before} plain statsHidden={statsHidden} />}
-            after={<PlayerCard player={player} plain />}
+            before={<PlayerCard player={before} design={design} plain statsHidden={statsHidden} />}
+            after={<PlayerCard player={player} design={design} plain />}
           />
         </div>
         <div className="md:[@media(min-height:45rem)]:hidden">
           <BeforeAfter
             before={
-              <PlayerCardMedium player={before} className="min-w-0" statsHidden={statsHidden} />
+              <PlayerCardMedium
+                player={before}
+                design={design}
+                className="min-w-0"
+                statsHidden={statsHidden}
+              />
             }
-            after={<PlayerCardMedium player={player} className="min-w-0" />}
+            after={<PlayerCardMedium player={player} design={design} className="min-w-0" />}
           />
         </div>
 
         <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-center">
-          <Button size="sm" onClick={shareOnX}>
+          <Button variant="gitscout" size="sm" onClick={shareOnX}>
             <X aria-hidden className="hidden dark:block" />
             <XDark aria-hidden className="dark:hidden" />
             {m.share_on_x()}
           </Button>
-          <Button size="sm" variant="outline" onClick={shareOnLinkedin}>
+          <Button size="sm" variant="gitscout-outline" onClick={shareOnLinkedin}>
             <Linkedin aria-hidden />
             {m.share_on_linkedin()}
           </Button>

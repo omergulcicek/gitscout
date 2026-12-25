@@ -1,11 +1,14 @@
 import type { ListPlayer } from "@/types/player.types"
 import { BADGE_CARD_SIZES, BADGE_SIGNATURE } from "@/constants/badge.constants"
+import { MEDIUM_SKYLINE_CANVAS, SKYLINE_CANVAS } from "@/constants/skyline-card.constants"
 import type { BadgeCardSize, BadgeLocale } from "@/schemas/badge.schema"
 import { usernameSchema } from "@/schemas/player.schema"
 
 import { OG_FONT_FAMILY, renderOgPng } from "@/lib/og-image"
+import { hasSkylinePng } from "@/helpers/card/card-design"
 import { playerCountry } from "@/helpers/player-country"
 
+import { OgCardCanvas } from "@/components/shared/player/OgCardCanvas"
 import { OgPlayerCard } from "@/components/shared/player/OgPlayerCard"
 import { OgPlayerCardMedium } from "@/components/shared/player/OgPlayerCardMedium"
 import { OgBadgeUnranked } from "@/features/og/components/OgBadgeUnranked"
@@ -19,7 +22,7 @@ import {
   INCOMPLETE_IMAGE_CACHE_CONTROL
 } from "@/features/og/server/image-cache.server"
 import { runWithLocale } from "@/features/og/server/locale-scope.server"
-import { loadAvatar, redirectTo } from "@/features/og/server/og-image.server"
+import { CARD_AVATAR_PX, loadAvatar, redirectTo } from "@/features/og/server/og-image.server"
 import { getBadgePlayer } from "@/server/player-reads.server"
 
 /** Drawn at 2x so it stays sharp on retina screens in a README; Markdown `width` scales it down. */
@@ -36,12 +39,17 @@ function CardFor({
 }) {
   const country = playerCountry(player)
   const flag = country ? ogFlagSrc(country) : undefined
+  const fullCard = (
+    <OgPlayerCard player={player} avatar={avatar} signature={BADGE_SIGNATURE} flag={flag} />
+  )
   return (
     <div style={{ display: "flex", fontFamily: OG_FONT_FAMILY }}>
       {size === "medium" ? (
         <OgPlayerCardMedium player={player} avatar={avatar} flag={flag} />
+      ) : hasSkylinePng() ? (
+        <OgCardCanvas>{fullCard}</OgCardCanvas>
       ) : (
-        <OgPlayerCard player={player} avatar={avatar} signature={BADGE_SIGNATURE} flag={flag} />
+        fullCard
       )}
     </div>
   )
@@ -73,10 +81,20 @@ export async function playerBadgeCardResponse(
   const locale = query.locale ?? "en"
   const dimensions = BADGE_CARD_SIZES[size]
 
+  // The skyline card reaches past its box, so it is drawn on a larger canvas; the picture keeps its width.
+  const canvas =
+    entry && hasSkylinePng()
+      ? size === "full"
+        ? { ...SKYLINE_CANVAS, scale: (dimensions.width * SCALE) / SKYLINE_CANVAS.width }
+        : { ...MEDIUM_SKYLINE_CANVAS, scale: SCALE }
+      : { ...dimensions, scale: SCALE }
+
   const { png, hit, complete } = await cachedImage(
     { name: `badge-${size}`, locale, data: entry ? drawnCard(entry.player) : null },
     async () => {
-      const avatar = entry ? await loadAvatar(entry.player.avatarUrl) : null
+      const avatar = entry
+        ? await loadAvatar(entry.player.avatarUrl, size === "full" ? CARD_AVATAR_PX : undefined)
+        : null
       // Satori calls the components while drawing, so the whole drawing runs in the chosen language.
       const drawn = await runWithLocale(locale, () =>
         renderOgPng(
@@ -85,7 +103,7 @@ export async function playerBadgeCardResponse(
           ) : (
             <OgBadgeUnranked {...dimensions} />
           ),
-          { ...dimensions, scale: SCALE }
+          canvas
         )
       )
       return { png: drawn, complete: !entry || avatar !== null }

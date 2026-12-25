@@ -37,7 +37,7 @@ function SectionHeading({ lead = false }: { lead?: boolean }) {
 /** One scouting report card: icon and title, a big number, then its detail. */
 function TraitCard({ tall = false, className }: { tall?: boolean; className?: string }) {
   return (
-    <div className={cn("surface flex min-w-0 flex-col gap-3 p-4 max-sm:p-3", className)}>
+    <div className={cn("surface flex min-w-0 flex-col gap-3 p-4", className)}>
       <div className="flex items-center gap-2">
         <Skeleton className="size-7" />
         <Skeleton className="h-4 w-24" />
@@ -113,9 +113,10 @@ export function PlayerDetailSkeleton() {
             </Block>
 
             {/* Radar and top repos */}
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Block className="items-center justify-center">
-                <Skeleton className="aspect-square w-full max-w-[220px] rounded-full" />
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Block className="items-center">
+                <Skeleton className="h-4 w-24 self-start" />
+                <Skeleton className="aspect-square w-full max-w-[190px] rounded-full" />
               </Block>
               <Block className="gap-0 p-0">
                 <Skeleton className="m-4 mb-2 h-4 w-24" />
@@ -131,9 +132,9 @@ export function PlayerDetailSkeleton() {
             </div>
 
             {/* Profile prompts: the same placeholders the row shows until it knows the viewer. */}
-            <div className="grid gap-3 sm:grid-cols-3 md:max-lg:grid-cols-1">
+            <div className="grid gap-3 sm:grid-cols-3 sm:gap-4 md:max-lg:grid-cols-1">
               {[0, 1, 2].map((item) => (
-                <Skeleton key={item} className="h-39.5 rounded-xl" />
+                <Skeleton key={item} className="h-38 rounded-xl lg:h-39.5" />
               ))}
             </div>
 
@@ -143,10 +144,7 @@ export function PlayerDetailSkeleton() {
                 <Skeleton className="h-4 w-20" />
                 <Skeleton className="h-3 w-28" />
               </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-8 w-20" />
-                <Skeleton className="h-4 w-48" />
-              </div>
+              <Skeleton className="h-6 w-40" />
               <div className="flex flex-col gap-4">
                 <BarRow />
                 <BarRow />
@@ -163,8 +161,8 @@ export function PlayerDetailSkeleton() {
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <TraitCard tall className="max-sm:col-span-2 md:max-lg:col-span-2" />
                 <TraitCard tall className="max-sm:col-span-2 md:max-lg:col-span-2" />
-                <TraitCard />
-                <TraitCard />
+                <TraitCard className="max-sm:p-3" />
+                <TraitCard className="max-sm:p-3" />
               </div>
               <Block className="gap-5">
                 <Skeleton className="h-4 w-24" />
@@ -184,7 +182,7 @@ export function PlayerDetailSkeleton() {
             {/* Badges */}
             <div className="flex flex-col gap-4">
               <SectionHeading />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {[0, 1, 2, 3, 4, 5].map((item) => (
                   <div key={item} className="surface flex min-w-0 items-start gap-3 p-3">
                     <Skeleton className="size-9 shrink-0 max-sm:hidden" />
@@ -221,30 +219,17 @@ export function PlayerDetailSkeleton() {
         </div>
 
         <div className="mt-4 flex flex-col gap-6">
-          {/* Similar developers: a sideways row on phones, four across on wide screens. */}
+          {/* Similar developers: two cards, side by side on wide screens. */}
           <div className="flex min-w-0 flex-col gap-3">
             <SectionHeading lead />
-            <div className="-mx-4 flex gap-3 overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">
-              {[0, 1, 2, 3].map((item) => (
-                <div
-                  key={item}
-                  className="surface flex w-56 shrink-0 flex-col gap-3 p-3 sm:w-72 lg:w-auto"
-                >
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-10 shrink-0 rounded-full" />
-                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <Skeleton className="h-4 w-24" />
-                      <Skeleton className="h-3 w-20" />
-                    </div>
-                    <Skeleton className="size-8 shrink-0" />
-                  </div>
-                  <div className="flex gap-2">
-                    <Skeleton className="h-5 w-20" />
-                    <Skeleton className="h-5 w-20" />
-                  </div>
-                  <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
-                    <Skeleton className="h-8 w-20" />
-                    <Skeleton className="h-6 w-10" />
+            <div className="grid gap-3 lg:grid-cols-2">
+              {[0, 1].map((item) => (
+                <div key={item} className="surface flex items-center gap-4 p-4 lg:gap-5">
+                  <Skeleton className="h-28 w-26 shrink-0 rounded-xl sm:h-34 sm:w-32" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-4">
+                    <Skeleton className="h-7 w-28" />
+                    <Skeleton className="h-2 w-full" />
+                    <Skeleton className="h-9 w-full" />
                   </div>
                 </div>
               ))}

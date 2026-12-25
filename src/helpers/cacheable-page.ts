@@ -31,6 +31,7 @@ const TEXT_PAGE = /^(?:\/tr)?\/(?:about|privacy|rating)\/?$/
 /** Query keys the leaderboard reads (`leaderboardSearchSchema`), plus the home page's `top`. */
 const LEADERBOARD_SEARCH_KEYS = [
   "q",
+  "around",
   "pos",
   "rarity",
   "country",

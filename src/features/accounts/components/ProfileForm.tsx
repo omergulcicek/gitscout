@@ -9,7 +9,7 @@ import { Controller, useFormState, useWatch } from "react-hook-form"
 import type { UseFormReturn } from "react-hook-form"
 import { toast } from "sonner"
 
-import type { CardOccasion } from "@/types/card-preview.types"
+import type { PreviewFace } from "@/types/card-preview.types"
 import { GENDERS } from "@/constants/account.constants"
 import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/constants/country-flag.constants"
 import { FIELD_TRIGGER_CLASS } from "@/constants/form.constants"
@@ -132,9 +132,9 @@ type ProfileFormProps = {
   /** The country the saved card shows, read from the GitHub location when none was chosen. */
   cardCountry?: CountryCode
   /** The special card the card preview shows; `null` is the real card. */
-  cardPreview?: CardOccasion | null
+  cardPreview?: PreviewFace | null
   /** To switch from the Women's Day preview back to the real card when the female selection is cleared. */
-  onCardPreviewChange?: (occasion: CardOccasion | null) => void
+  onCardPreviewChange?: (occasion: PreviewFace | null) => void
   /** Content placed left of the button bar; on narrow screens the button that opens the card preview. */
   footerStart?: ReactNode
 }
@@ -510,7 +510,7 @@ export function ProfileForm({
               <p className="text-xs text-balance text-muted-foreground">
                 {m.dream_team_hint({ size: DREAM_TEAM_SIZE })}
               </p>
-              <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                 {m.dream_team_count({ count: field.value.length, size: DREAM_TEAM_SIZE })}
               </span>
             </div>
@@ -541,7 +541,7 @@ export function ProfileForm({
               ? m.settings_completion_done()
               : m.settings_completion({ percent: completion.percent })}
           </h2>
-          <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
             {m.settings_completion_count({ done: completion.done, total: completion.total })}
           </span>
         </div>
@@ -551,15 +551,18 @@ export function ProfileForm({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={completion.percent}
-          className="h-1.5 overflow-hidden rounded-full bg-muted"
+          className="flex gap-1"
         >
-          <div
-            className={cn(
-              "h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none",
-              completion.percent === 100 ? "bg-success" : "bg-primary"
-            )}
-            style={{ width: `${completion.percent}%` }}
-          />
+          {/* One block per detail, as the league page counts its verified members. */}
+          {Array.from({ length: completion.total }, (_, index) => (
+            <span
+              key={index}
+              className={cn(
+                "h-2 flex-1 transition-colors duration-500 motion-reduce:transition-none",
+                index < completion.done ? "bg-[#edc04a]" : "bg-muted"
+              )}
+            />
+          ))}
         </div>
       </div>
 
@@ -584,7 +587,7 @@ export function ProfileForm({
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs",
                     done ? "border-success/40 bg-success/15 text-success" : "text-muted-foreground"
                   )}
                 >
@@ -608,7 +611,7 @@ export function ProfileForm({
                   <Button
                     type="button"
                     size="sm"
-                    variant={isDirty ? "default" : "outline"}
+                    variant={isDirty ? "gitscout" : "gitscout-outline"}
                     disabled={isSubmitting}
                     onClick={() => void continueFrom(step)}
                   >
@@ -650,7 +653,7 @@ export function ProfileForm({
             </Button>
           ) : null}
           {barSaves ? (
-            <Button type="submit" size="sm" disabled={isSubmitting}>
+            <Button variant="gitscout" type="submit" size="sm" disabled={isSubmitting}>
               {isSubmitting ? m.settings_saving() : m.settings_save()}
             </Button>
           ) : null}

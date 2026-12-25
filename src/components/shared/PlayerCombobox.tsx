@@ -10,6 +10,7 @@ import { avatarSrc } from "@/helpers/avatar-src"
 
 import { usePlayerSearch } from "@/hooks/use-player-search"
 
+import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
 import { RarityChip } from "@/components/shared/player/RarityChip"
 import {
   Combobox,
@@ -191,7 +192,12 @@ export function PlayerCombobox({
                 className="size-6 shrink-0 rounded-full bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
               />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate">{player.name}</span>
+                <span className="flex min-w-0 items-center gap-1">
+                  <span className="truncate">{player.name}</span>
+                  {player.verified ? (
+                    <VerifiedMark size={14} color="var(--verified)" label={m.verified_label()} />
+                  ) : null}
+                </span>
                 <span className="truncate text-xs text-muted-foreground">@{player.login}</span>
               </span>
               <RarityChip ovr={player.ovr} rarity={player.rarity} size="sm" />

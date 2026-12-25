@@ -28,7 +28,10 @@ type OccasionInfo = {
   who: ReactNode
 }
 
-/** Personal card first, then from the ones likely to draw the most interest worldwide and in Türkiye down to the least. Messages are read during render, so they update when the language changes. */
+/**
+ * The person's own day first, then the days everyone shares in calendar order, then the faces worn all year; the
+ * team cards follow those on the page. Messages are read during render, so they update when the language changes.
+ */
 function occasionInfos(settingsLink: ReactNode, starsLink: ReactNode): OccasionInfo[] {
   const programmersDate = new Intl.DateTimeFormat(getLocale(), {
     dateStyle: "long",
@@ -45,44 +48,11 @@ function occasionInfos(settingsLink: ReactNode, starsLink: ReactNode): OccasionI
         </>
       )
     },
-    // Style cards: the whole card redrawn, chosen in settings, shown only on the profile.
-    ...(["lego", "pixel"] as const).map((occasion) => ({
-      occasion,
-      when: m.special_style_when(),
-      who: (
-        <>
-          {m.special_style_who()} {settingsLink}
-        </>
-      )
-    })),
-    {
-      occasion: "github-star",
-      when: m.special_github_star_when(),
-      who: (
-        <>
-          {m.special_github_star_who({ count: GITHUB_STARS.size })} {starsLink}
-        </>
-      )
-    },
+    // The shared days, in calendar order.
     {
       occasion: "new-year",
       when: m.special_new_year_when(),
       who: m.special_new_year_who()
-    },
-    {
-      occasion: "programmers-day",
-      when: m.special_programmers_when({ date: programmersDate }),
-      who: m.special_programmers_who()
-    },
-    {
-      occasion: "halloween",
-      when: m.special_halloween_when(),
-      who: m.special_halloween_who()
-    },
-    {
-      occasion: "republic-day",
-      when: m.special_republic_when(),
-      who: m.special_republic_who()
     },
     {
       occasion: "womens-day",
@@ -92,7 +62,42 @@ function occasionInfos(settingsLink: ReactNode, starsLink: ReactNode): OccasionI
           {m.special_womens_who()} {settingsLink}
         </>
       )
-    }
+    },
+    {
+      occasion: "programmers-day",
+      when: m.special_programmers_when({ date: programmersDate }),
+      who: m.special_programmers_who()
+    },
+    {
+      occasion: "republic-day",
+      when: m.special_republic_when(),
+      who: m.special_republic_who()
+    },
+    {
+      occasion: "halloween",
+      when: m.special_halloween_when(),
+      who: m.special_halloween_who()
+    },
+    // Worn all year round.
+    {
+      occasion: "github-star",
+      when: m.special_github_star_when(),
+      who: (
+        <>
+          {m.special_github_star_who({ count: GITHUB_STARS.size })} {starsLink}
+        </>
+      )
+    },
+    // Style cards: the whole card redrawn, chosen in settings, shown only on the profile.
+    ...(["pixel", "lego"] as const).map((occasion) => ({
+      occasion,
+      when: m.special_style_when(),
+      who: (
+        <>
+          {m.special_style_who()} {settingsLink}
+        </>
+      )
+    }))
   ]
 }
 
@@ -137,7 +142,7 @@ export function SpecialCardsPage() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <PageHeader title={m.special_cards_title()} className="max-w-3xl">
-        <p className="font-mono text-balance text-muted-foreground">{m.special_cards_lead()}</p>
+        <p className="text-balance text-muted-foreground">{m.special_cards_lead()}</p>
         {sample ? (
           <p className="text-sm text-balance text-muted-foreground">
             {own ? m.special_cards_sample_own() : m.special_cards_sample({ name: sample.name })}
@@ -180,8 +185,9 @@ export function SpecialCardsPage() {
   )
 }
 
-// Three 304px cards (see `SampleCardWithActions`) and two 32px gaps fill the 976px page exactly.
-const GRID_CLASS = "grid justify-items-center gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3"
+// Three cards a row from tablets up (sizes in `SampleCardWithActions`); at the widest, three 304px cards and two
+// 32px gaps fill the 976px page exactly.
+const GRID_CLASS = "grid justify-items-center gap-x-4 gap-y-14 md:grid-cols-3 xl:gap-x-8"
 
 type OccasionItemProps = {
   info: OccasionInfo
@@ -193,12 +199,12 @@ function OccasionItem({ info: { occasion, when, who }, sample }: OccasionItemPro
   const { icon: Icon, card } = CARD_OCCASIONS[occasion]
   const title = card()
   return (
-    <li className="flex w-full max-w-80 flex-col items-center gap-6 xl:max-w-76">
+    <li className="flex w-full max-w-80 flex-col items-center gap-6 md:max-w-56 lg:max-w-72 xl:max-w-76">
       {sample ? <SampleCardWithActions player={sample} occasion={occasion} title={title} /> : null}
       <div className="flex w-full flex-col gap-3">
-        <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
-          <Icon aria-hidden className="size-4 text-muted-foreground" />
-          {title}
+        <h2 className="flex items-start gap-2 text-lg font-semibold">
+          <Icon aria-hidden className="mt-1.5 size-4 shrink-0 text-muted-foreground" />
+          <span className="text-balance">{title}</span>
         </h2>
         {/* Rows with icons instead of a label column: labels do not break in a narrow column. */}
         <dl className="flex flex-col gap-2 text-sm">

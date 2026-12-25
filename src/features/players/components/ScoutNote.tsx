@@ -152,12 +152,12 @@ export function ScoutNote({
       // A top card's note is the praise alone; a second heading under "Scout note" would only repeat it.
       <NoteSection key="praise">
         <li className="flex items-start gap-2">
-          <Trophy aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
+          <Trophy aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-accent" />
           {m.scout_praise_top()}
         </li>
         {top ? (
           <li className="flex items-start gap-2">
-            <Star aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
+            <Star aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-accent" />
             <WithRepoLink
               format={(repo) =>
                 (top.isOrg ? m.scout_praise_org_repo : m.scout_praise_repo)({
@@ -184,7 +184,7 @@ export function ScoutNote({
         <li data-rarity={strong.rarity} className="flex items-start gap-2 font-medium">
           <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-(--frame-2)" />
           <span>
-            {strongStatText(strong)}: <span className="font-mono tabular-nums">{strong.value}</span>
+            {strongStatText(strong)}: <span className="tabular-nums">{strong.value}</span>
           </span>
         </li>
       </NoteSection>
@@ -281,7 +281,7 @@ function StepsSection({ title, steps }: { title: string; steps: StarterStep[] })
         const Icon = STEP_ICONS[step.kind]
         return (
           <li key={step.kind} className="flex items-start gap-2 [&_strong]:font-medium">
-            <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
+            <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-accent" />
             <span>
               <RichInlineText text={stepText(step)} />
             </span>
@@ -322,13 +322,13 @@ function TierPathsCard({ tier }: { tier: TierPaths }) {
 /** "70 → 72": where it stands faint, where it would get to in colour. */
 function Change({ from, to }: { from: number; to: number }) {
   return (
-    <span className="inline-flex items-baseline gap-1 font-mono text-xs tabular-nums">
+    <span className="inline-flex items-baseline gap-1 text-xs tabular-nums">
       <span className="text-muted-foreground">{number(from)}</span>
       <span aria-hidden className="text-muted-foreground">
         →
       </span>
       <span className="sr-only"> </span>
-      <span className="font-semibold text-chart-home">{number(to)}</span>
+      <span className="font-semibold text-chart-accent">{number(to)}</span>
     </span>
   )
 }
@@ -403,7 +403,7 @@ function RepoChecklist({ report, login }: { report: RepoReport; login: string })
               <span className="inline-block font-medium first-letter:uppercase">
                 {m.scout_note_repo_row({ item: REPO_CHECK_LABELS[row.id]() })}
               </span>
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {shown.map((name, index) => (
                   <span key={name}>
                     {index > 0 ? ", " : null}
@@ -418,7 +418,7 @@ function RepoChecklist({ report, login }: { report: RepoReport; login: string })
       </ul>
       {report.documenterNeed !== null ? (
         <p className="flex items-start gap-2 text-xs text-balance text-muted-foreground [&_strong]:text-foreground">
-          <Sparkles aria-hidden className="mt-0.5 size-3.5 shrink-0 text-chart-home" />
+          <Sparkles aria-hidden className="mt-0.5 size-3.5 shrink-0 text-chart-accent" />
           <span>
             <RichInlineText
               text={m.scout_note_repos_documenter({ count: number(report.documenterNeed) })}

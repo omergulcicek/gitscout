@@ -90,10 +90,13 @@ export function AiTools({ usage }: AiToolsProps) {
         </span>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <span className="text-3xl font-semibold tabular-nums">{percent.format(share)}</span>
-        <span className="text-sm text-muted-foreground">{m.ai_tools_share()}</span>
-      </div>
+      {/* The same figure as on the scouting report's cards below. */}
+      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="font-card text-2xl leading-none font-bold tabular-nums">
+          {percent.format(share)}
+        </span>
+        <span className="text-xs text-balance text-muted-foreground">{m.ai_tools_share()}</span>
+      </p>
 
       <ul className="flex flex-col gap-3">
         {toolShares(usage).map((item) => (

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/{-$lang}/rating")({
   loader: ({ context }) =>
     context.queryClient.prefetchQuery(playerQueryOptions(DEFAULT_EXAMPLE_LOGIN)),
   head: () => ({
-    meta: pageMeta(m.meta_rating(), m.meta_rating_description(), "about"),
+    meta: pageMeta(m.meta_rating(), m.meta_rating_description(), "rating"),
     links: hreflangLinks("/rating")
   }),
   component: RatingPage

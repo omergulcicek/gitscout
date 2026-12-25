@@ -118,7 +118,6 @@ describe("LeaguesPage", () => {
     expect(company).toHaveAttribute("href", "/league/c/trendyol")
     const waiting = screen.getByRole("region", { name: /company leagues/i })
     expect(within(waiting).getByRole("link", { name: /trendyol/i })).toBe(company)
-    expect(within(waiting).getByText(/automatic/i)).toBeInTheDocument()
     const ranked = screen.getByRole("region", { name: /this month's ranking/i })
     expect(within(ranked).queryByText("Trendyol")).not.toBeInTheDocument()
     expect(within(ranked).getByText("8 members")).toBeInTheDocument()
@@ -242,14 +241,66 @@ describe("LeaguesPage", () => {
     expect(screen.queryByRole("button", { name: /create a league/i })).not.toBeInTheDocument()
   })
 
-  it("asks a visitor to sign in and never asks for their leagues", async () => {
+  it("sends a visitor to sign in from the create button and never asks for their leagues", async () => {
+    const mutate = vi.fn()
+    vi.mocked(useStartGithubLogin).mockReturnValue({
+      mutate,
+      isPending: false,
+      isSuccess: false
+    } as unknown as ReturnType<typeof useStartGithubLogin>)
     vi.mocked(useViewer).mockReturnValue({
       data: undefined,
       isPending: false
     } as unknown as ReturnType<typeof useViewer>)
+    const user = userEvent.setup()
     renderPage()
 
-    expect(await screen.findByRole("button", { name: /github/i })).toBeInTheDocument()
+    const create = await screen.findByRole("button", { name: /create a league/i })
+    expect(create).toHaveAccessibleDescription(/sign in with github/i)
+    await user.click(create)
+    expect(mutate).toHaveBeenCalledOnce()
     expect(getMyLeagues).not.toHaveBeenCalled()
+  })
+
+  it("finds a company by name and says how one joins when there is none", async () => {
+    signedIn()
+    vi.mocked(getMyLeagues).mockResolvedValue([])
+    const user = userEvent.setup()
+    renderPage()
+
+    const search = await screen.findByRole("searchbox", { name: /search companies/i })
+    await user.type(search, "trend")
+    expect(screen.getByRole("link", { name: /trendyol/i })).toBeInTheDocument()
+    await user.clear(search)
+    await user.type(search, "acme")
+    expect(screen.queryByRole("link", { name: /trendyol/i })).not.toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent(/no company league for "acme"/i)
+  })
+
+  it("lists leagues past the podium in rows under it", async () => {
+    signedIn()
+    vi.mocked(getMyLeagues).mockResolvedValue([])
+    vi.mocked(getLeagueBoard).mockResolvedValue({
+      ...board,
+      entries: Array.from({ length: 5 }, (_, index) => ({
+        kind: "friend" as const,
+        id: `key${index}`,
+        name: `Ekip ${index + 1}`,
+        members: 4,
+        verified: 4,
+        score: 90 - index * 10,
+        rank: index + 1,
+        faces: [],
+        initials: ["G"],
+        logo: null
+      }))
+    })
+    renderPage()
+
+    const ranked = await screen.findByRole("region", { name: /this month's ranking/i })
+    const [podium, rows] = within(ranked).getAllByRole("list")
+    expect(podium && within(podium).getAllByRole("listitem")).toHaveLength(3)
+    expect(rows && within(rows).getAllByRole("listitem")).toHaveLength(2)
+    expect(within(ranked).queryByRole("button", { name: /is open/i })).not.toBeInTheDocument()
   })
 })

@@ -101,7 +101,7 @@ export function RecapCoverStory({
       >
         {/* The picture's name over its colour choices. */}
         <div className={cn("flex min-w-0 flex-col gap-2.5", story && "items-center")}>
-          <figcaption className="max-w-full truncate font-mono text-sm font-semibold">
+          <figcaption className="max-w-full truncate font-card text-sm font-semibold">
             {recapStyleLabel(variant)}
             <span className="text-muted-foreground"> · {recapThemeLabel(theme, rarity)}</span>
           </figcaption>
@@ -119,7 +119,7 @@ export function RecapCoverStory({
           </div>
         </div>
         <Button
-          variant="outline"
+          variant="gitscout-outline"
           className="shrink-0"
           disabled={busy}
           aria-busy={busy}

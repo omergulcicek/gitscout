@@ -41,7 +41,7 @@ export function SeasonStoryReposSlide({ slide, own }: SeasonStoryReposSlideProps
               >
                 {first}
               </span>
-              <span className="mt-1 shrink-0 rounded-full border border-current px-2.5 py-0.5 font-mono text-sm font-semibold text-(--ink-soft)">
+              <span className="mt-1 shrink-0 rounded-full border border-current px-2.5 py-0.5 font-classic text-sm font-semibold text-(--ink-soft)">
                 #1
               </span>
             </div>
@@ -54,7 +54,7 @@ export function SeasonStoryReposSlide({ slide, own }: SeasonStoryReposSlideProps
                 data-enter="left"
                 className="flex items-baseline gap-4"
               >
-                <span className="w-10 shrink-0 font-mono text-lg font-semibold text-(--ink-soft)">
+                <span className="w-10 shrink-0 font-classic text-lg font-semibold text-(--ink-soft)">
                   #{offset + 2}
                 </span>
                 <span className="season-share-headline min-w-0 truncate text-[clamp(1.5rem,7cqw,2.5rem)]">

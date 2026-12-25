@@ -18,9 +18,9 @@ import { seasonStorySlides } from "@/helpers/season/season-story"
 
 import { OgDuelImage, OgOpenDuelImage } from "@/features/og/components/OgDuelImage"
 import { OgImage } from "@/features/og/components/OgImage"
-import { ogLeagueAvatarSize, OgLeagueImage } from "@/features/og/components/OgLeagueImage"
+import { OG_LEAGUE_ROWS, OgLeagueImage } from "@/features/og/components/OgLeagueImage"
 import { OgRecapImage } from "@/features/og/components/OgRecapImage"
-import { OG_TOP_FACES, ogTopAvatarSize, OgTopImage } from "@/features/og/components/OgTopImage"
+import { OG_TOP_CARDS, OgTopImage } from "@/features/og/components/OgTopImage"
 import { canonicalUrl } from "@/features/og/helpers/canonical-url"
 import {
   cachedImage,
@@ -38,8 +38,8 @@ import { findTop } from "@/server/top-pages.server"
 /** A 280px avatar is ~30 KB; anything far bigger isn't an avatar and would bloat the render. */
 const MAX_AVATAR_BYTES = 1024 * 1024
 
-/** A few deleted accounts must not keep a whole crowd from being stored. */
-const MAX_MISSING_FACES = 5
+/** The photo fills the card's 320px width and the badge is drawn at 2x; 460 is as large as GitHub keeps most. */
+export const CARD_AVATAR_PX = 460
 
 /** The avatar is fetched small and embedded in the image; a placeholder is drawn if it can't be fetched. */
 export async function loadAvatar(avatarUrl: string, size = 280): Promise<string | null> {
@@ -173,7 +173,7 @@ export async function playerOgResponse(username: string, url: URL): Promise<Resp
   const image = await cachedImage(
     { name: "player", locale: getLocale(), data: drawnCard(player) },
     async () => {
-      const avatar = await loadAvatar(player.avatarUrl)
+      const avatar = await loadAvatar(player.avatarUrl, CARD_AVATAR_PX)
       const png = await renderOgPng(<OgImage player={player} avatar={avatar} />)
       return { png, complete: avatar !== null }
     }
@@ -244,7 +244,7 @@ export async function openDuelOgResponse(leftName: string, url: URL): Promise<Re
   const image = await cachedImage(
     { name: "open-duel", locale: getLocale(), data: drawnCard(left) },
     async () => {
-      const avatar = await loadAvatar(left.avatarUrl)
+      const avatar = await loadAvatar(left.avatarUrl, CARD_AVATAR_PX)
       const png = await renderOgPng(<OgOpenDuelImage left={left} leftAvatar={avatar} />)
       return { png, complete: avatar !== null }
     }
@@ -274,8 +274,8 @@ export async function duelOgResponse(
   // Not stored like the others: there are over a million pairs, and a crawler walking them would fill the
   // paid shared cache. The CDN alone keeps these.
   const [leftAvatar, rightAvatar] = await Promise.all([
-    loadAvatar(left.avatarUrl),
-    loadAvatar(right.avatarUrl)
+    loadAvatar(left.avatarUrl, CARD_AVATAR_PX),
+    loadAvatar(right.avatarUrl, CARD_AVATAR_PX)
   ])
   const png = await renderOgPng(
     <OgDuelImage left={left} right={right} leftAvatar={leftAvatar} rightAvatar={rightAvatar} />
@@ -285,7 +285,7 @@ export async function duelOgResponse(
 
 /**
  * A country's or language's link preview, drawn once a week: the address carries the week (`v`), so the
- * faces can be up to a week old.
+ * cards can be up to a week old.
  */
 export async function topOgResponse(slug: string, url: URL): Promise<Response> {
   const top = await findTop(slug)
@@ -296,17 +296,15 @@ export async function topOgResponse(slug: string, url: URL): Promise<Response> {
   const canonical = canonicalUrl(url, { v: ogVersion(week) }, path)
   if (canonical) return redirectTo(canonical)
 
-  const shown = top.players.slice(0, OG_TOP_FACES)
+  const shown = top.players.slice(0, OG_TOP_CARDS)
   const image = await cachedImage(
     { name: "top", locale: getLocale(), data: [top.slug, week] },
     async () => {
-      // Small faces are fetched small: sixty full-size avatars would slow the render for nothing.
       const avatars = await Promise.all(
-        shown.map((player, index) => loadAvatar(player.avatarUrl, ogTopAvatarSize(index)))
+        shown.map((player) => loadAvatar(player.avatarUrl, CARD_AVATAR_PX))
       )
       const png = await renderOgPng(<OgTopImage top={top} avatars={avatars} />)
-      const missing = avatars.filter((avatar) => avatar === null).length
-      return { png, complete: missing <= MAX_MISSING_FACES }
+      return { png, complete: avatars.every((avatar) => avatar !== null) }
     }
   )
   return pngResponse(image)
@@ -339,13 +337,12 @@ export async function leagueOgResponse(code: string, url: URL): Promise<Response
     },
     async () => {
       const avatars = await Promise.all(
-        league.members.map((member, index) =>
-          loadAvatar(member.player.avatarUrl, ogLeagueAvatarSize(index))
-        )
+        league.members
+          .slice(0, OG_LEAGUE_ROWS)
+          .map((member) => loadAvatar(member.player.avatarUrl, CARD_AVATAR_PX))
       )
       const png = await renderOgPng(<OgLeagueImage league={league} avatars={avatars} />)
-      const missing = avatars.filter((avatar) => avatar === null).length
-      return { png, complete: missing <= MAX_MISSING_FACES }
+      return { png, complete: avatars.every((avatar) => avatar !== null) }
     }
   )
   return pngResponse(image)

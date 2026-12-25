@@ -11,7 +11,12 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
-        destructive: "bg-destructive-strong text-white shadow-xs hover:bg-destructive-strong/90",
+        /** The main action of a screen, in the gold card's shape. */
+        gitscout: "pixel-button rounded-none font-semibold",
+        /** Every other framed button: a quiet dark box, so the gold one stays the only stepped shape. */
+        "gitscout-outline": "framed-button",
+        destructive:
+          "pixel-button rounded-none text-white [--pixel-edge:var(--destructive-strong)] [--pixel-fill:var(--destructive-strong)] [--pixel-fold:var(--destructive-strong)]",
         outline:
           "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
         secondary: "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",

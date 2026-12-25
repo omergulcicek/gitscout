@@ -13,6 +13,8 @@ import { TEAMS } from "@/constants/team.constants"
 import type { Team } from "@/constants/team.constants"
 
 import { avatarSrc } from "@/helpers/avatar-src"
+import { CURRENT_CARD_DESIGN } from "@/helpers/card/card-design"
+import type { CardDesign } from "@/helpers/card/card-design"
 import { fitCardName } from "@/helpers/card/card-name"
 import { creatorCardFor, creatorCardVars, isCreatorId } from "@/helpers/card/creator-card"
 import { countryName, playerCountry } from "@/helpers/player-country"
@@ -33,6 +35,7 @@ import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
 import { WomensDayDecorations } from "@/components/shared/icons/WomensDayDecorations"
 import { LegoCard } from "@/components/shared/player/LegoCard"
 import { PixelCard } from "@/components/shared/player/PixelCard"
+import { SkylineCard } from "@/components/shared/player/SkylineCard"
 import * as m from "@/paraglide/messages.js"
 
 type PlayerCardProps = {
@@ -48,8 +51,12 @@ type PlayerCardProps = {
    * that should still be true if that honour changes (the year recap).
    */
   plain?: boolean
+  /** The design a card without a special face wears; past years pass their own (`cardDesignOfYear`). */
+  design?: CardDesign
   /** Keeps the stat row's space but leaves it blank, for an old card whose stats weren't stored. */
   statsHidden?: boolean
+  /** `first`: the page's main picture, fetched ahead of the rest. `later`: one of many, fetched as it nears the screen. */
+  photo?: "first" | "later"
 }
 
 /** Ornaments scattered over the empty areas of celebration cards. Team cards have a crest watermark instead. */
@@ -81,11 +88,30 @@ function teamStyle(team: Team): CSSProperties {
 /** Keep i/İ correct when uppercasing: English rules unless there are Turkish characters. */
 const TURKISH_CHARS = /[çğıöşüÇĞİÖŞÜ]/
 
-export function PlayerCard({ player, ref, occasion, plain, statsHidden }: PlayerCardProps) {
+export function PlayerCard({
+  player,
+  ref,
+  occasion,
+  plain,
+  design = CURRENT_CARD_DESIGN,
+  statsHidden,
+  photo
+}: PlayerCardProps) {
   // The style cards redraw the whole card, so they take over before any of the frame below.
   if (occasion === "pixel") return <PixelCard player={player} ref={ref} />
   if (occasion === "lego") return <LegoCard player={player} ref={ref} />
   const effectiveOccasion = occasion ?? (plain ? undefined : creatorCardFor(player.login))
+  if (design === "2027") {
+    return (
+      <SkylineCard
+        player={player}
+        ref={ref}
+        statsHidden={statsHidden}
+        occasion={effectiveOccasion}
+        photo={photo}
+      />
+    )
+  }
   const special = effectiveOccasion ? CARD_OCCASIONS[effectiveOccasion] : undefined
   const Decorations = effectiveOccasion ? DECORATIONS[effectiveOccasion] : undefined
   const country = playerCountry(player)
@@ -137,7 +163,7 @@ export function PlayerCard({ player, ref, occasion, plain, statsHidden }: Player
         <div className="relative flex items-start justify-between">
           {/* The card has a fixed height: if the flag joins the flow the bottom row overflows. It sits in the gap at the avatar's curved corner. */}
           <div className="relative flex flex-col">
-            <span className="scout-card-accent font-mono text-6xl leading-none font-bold tracking-tighter tabular-nums">
+            <span className="scout-card-accent font-classic text-6xl leading-none font-bold tracking-tighter tabular-nums">
               {player.ovr}
             </span>
             <span lang="en" className="mt-1.5 text-xs font-semibold tracking-widest uppercase">
@@ -202,7 +228,7 @@ export function PlayerCard({ player, ref, occasion, plain, statsHidden }: Player
             ) : null}
           </div>
           {/* The username sits right under the name: it is what the verified seal vouches for. */}
-          <p className="scout-card-muted mt-1 max-w-52 truncate font-mono text-xs">
+          <p className="scout-card-muted mt-1 max-w-52 truncate font-classic text-xs">
             @{player.login}
           </p>
           {/* A celebration card says why it is special under the username; the title keeps its band. */}
@@ -227,7 +253,7 @@ export function PlayerCard({ player, ref, occasion, plain, statsHidden }: Player
                 <dt className="scout-card-muted text-[10px] font-semibold tracking-wider">
                   {statShort(key)}
                 </dt>
-                <dd className="font-mono text-xl leading-none font-bold tabular-nums">
+                <dd className="font-classic text-xl leading-none font-bold tabular-nums">
                   {stat.value}
                 </dd>
               </div>

@@ -1,6 +1,12 @@
-import { UserX } from "lucide-react"
+import { SKYLINE_COLORS } from "@/constants/skyline-card.constants"
 
+import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
+import { SkylineArt, SkylineBack } from "@/components/shared/player/SkylineArt"
 import * as m from "@/paraglide/messages.js"
+
+const COLORS = SKYLINE_COLORS.silver
+/** No weeks at all: the skyline lies flat. */
+const EMPTY_YEAR = ""
 
 const STAT_LABELS = [
   m.stat_short_act,
@@ -11,21 +17,21 @@ const STAT_LABELS = [
   m.stat_short_exp
 ] as const
 
-/** Fragments falling off the card's crumbling bottom edge: position, size, drift and delay. */
+/** Pixels falling off the card's crumbling bottom edge, in whole 4px blocks: position, size, drift and delay. */
 const BITS = [
   { left: "14%", size: 8, dx: "-18px", dy: "70px", delay: "0s" },
-  { left: "26%", size: 5, dx: "6px", dy: "90px", delay: "0.6s" },
-  { left: "38%", size: 10, dx: "-8px", dy: "60px", delay: "1.4s" },
-  { left: "50%", size: 6, dx: "14px", dy: "100px", delay: "0.3s" },
-  { left: "61%", size: 9, dx: "22px", dy: "75px", delay: "2s" },
-  { left: "72%", size: 5, dx: "-4px", dy: "95px", delay: "1.1s" },
-  { left: "83%", size: 7, dx: "26px", dy: "65px", delay: "2.5s" },
+  { left: "26%", size: 4, dx: "6px", dy: "90px", delay: "0.6s" },
+  { left: "38%", size: 12, dx: "-8px", dy: "60px", delay: "1.4s" },
+  { left: "50%", size: 8, dx: "14px", dy: "100px", delay: "0.3s" },
+  { left: "61%", size: 8, dx: "22px", dy: "75px", delay: "2s" },
+  { left: "72%", size: 4, dx: "-4px", dy: "95px", delay: "1.1s" },
+  { left: "83%", size: 8, dx: "26px", dy: "65px", delay: "2.5s" },
   { left: "44%", size: 4, dx: "30px", dy: "110px", delay: "1.8s" }
 ] as const
 
 /**
- * A silver card leaving its empty slot and crumbling away, shown next to the card removal note. It
- * mirrors the player card's look with the shared `scout-card` styles but stays decorative.
+ * A silver card leaving its empty slot and crumbling into pixels, shown next to the card removal note. It
+ * mirrors the 2027 card (`SkylineCard`), as `LostCard` does, but stays decorative.
  */
 export function RemovedCard() {
   return (
@@ -38,66 +44,53 @@ export function RemovedCard() {
       <div className="absolute top-0 left-1/2 h-120 w-80 -translate-x-1/2 rounded-[28px] border-2 border-dashed border-muted-foreground/30" />
 
       <div className="relative">
-        <figure
-          data-rarity="silver"
-          className="removed-card scout-card relative flex h-120 w-80 shrink-0 flex-col overflow-hidden rounded-[28px] p-2"
-        >
-          <div className="scout-card-inner relative flex min-h-0 flex-1 flex-col rounded-[20px] px-5 pt-5 pb-4">
-            <div className="scout-card-texture pointer-events-none absolute inset-0 rounded-[20px]" />
+        {/* The plate and the skyline stand out of the card; the mask would cut them at its own box, so it has room. */}
+        <div className="removed-card -m-2.5 p-2.5">
+          <figure
+            data-rarity="silver"
+            data-design="2027"
+            style={{
+              "--card-ink": COLORS.ink,
+              "--card-muted": COLORS.muted,
+              backgroundColor: COLORS.ground
+            }}
+            className="scout-card relative h-120 w-80 shrink-0 rounded-[28px] font-card shadow-none!"
+          >
+            <SkylineBack skyline={EMPTY_YEAR} rarity="silver" />
+            {/* Where the photo would be: the mascot, since the person is gone. */}
+            <div
+              style={{ backgroundColor: COLORS.fold }}
+              className="absolute inset-x-0 top-0 grid aspect-square place-items-center rounded-t-[28px]"
+            >
+              <GitscoutMark className="mt-6 size-30 text-(--card-ink) opacity-80" />
+            </div>
+            <SkylineArt skyline={EMPTY_YEAR} rarity="silver" />
 
-            <div className="relative flex items-start justify-between">
-              <div className="flex flex-col">
-                <span className="scout-card-accent font-mono text-6xl leading-none font-bold tracking-tighter tabular-nums">
-                  0
-                </span>
-                <span className="mt-1.5 text-xs font-semibold tracking-widest uppercase">OFF</span>
+            <div className="absolute top-3 left-3 flex flex-col">
+              <span className="text-[39px] leading-9 font-bold tracking-[-0.04em]">0</span>
+              <span className="mt-1.25 text-[11px] leading-3.25 font-bold">OFF</span>
+            </div>
+
+            <div className="absolute inset-x-5.5 top-81.25 bottom-4.75 flex flex-col">
+              <p className="truncate text-[21px] leading-6.25 font-bold">{m.removed_card_name()}</p>
+              <p className="scout-card-muted mt-0.5 truncate text-[13px] leading-4">
+                {m.removed_card_subtitle()}
+              </p>
+              <div className="mt-4.25 flex justify-between">
+                {STAT_LABELS.map((label, index) => (
+                  <span key={index} className="flex flex-col items-center gap-0.5">
+                    <span className="text-[21px] leading-5.5 font-bold">–</span>
+                    <span className="scout-card-muted text-[10.5px] leading-3.25 font-medium tracking-[0.06em] line-through">
+                      {label()}
+                    </span>
+                  </span>
+                ))}
               </div>
-              <span className="scout-card-chip rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase">
-                {m.removed_card_chip()}
-              </span>
             </div>
+          </figure>
+        </div>
 
-            <div className="relative mt-3 flex h-38 justify-center">
-              <div className="scout-card-avatar grid aspect-square h-full place-items-center rounded-full">
-                <UserX className="scout-card-accent size-16" strokeWidth={1.5} />
-              </div>
-            </div>
-
-            <div className="relative mt-4 flex flex-col items-center text-center">
-              <p className="text-xl leading-tight font-semibold">{m.removed_card_name()}</p>
-              <p className="scout-card-muted mt-1 text-xs">{m.removed_card_subtitle()}</p>
-            </div>
-
-            <div className="scout-card-rule relative mx-auto mt-4 w-full border-t" />
-
-            <div className="relative mt-3 grid grid-cols-6 gap-x-1 gap-y-0.5 py-1">
-              {STAT_LABELS.map((label, index) => (
-                <span
-                  key={index}
-                  className="scout-card-muted text-center text-[10px] font-semibold tracking-wider line-through"
-                >
-                  {label()}
-                </span>
-              ))}
-              {STAT_LABELS.map((_, index) => (
-                <span
-                  key={index}
-                  className="scout-card-accent flex h-6 items-center justify-center font-mono text-xl leading-none font-bold"
-                >
-                  —
-                </span>
-              ))}
-            </div>
-
-            <div className="relative mt-auto flex items-center pt-3 text-[11px]">
-              <span lang="en" className="scout-card-muted font-semibold tracking-wide uppercase">
-                Gitscout
-              </span>
-            </div>
-          </div>
-        </figure>
-
-        {/* Fragments start where the mask fades the card out. */}
+        {/* Fragments start where the mask breaks the card up. */}
         <div className="pointer-events-none absolute inset-x-0 top-[88%] translate-x-[18px]">
           {BITS.map((bit, index) => (
             <span
@@ -107,6 +100,7 @@ export function RemovedCard() {
                 left: bit.left,
                 width: bit.size,
                 height: bit.size,
+                backgroundColor: COLORS.ground,
                 "--dx": bit.dx,
                 "--dy": bit.dy,
                 "--delay": bit.delay

@@ -6,7 +6,7 @@ import { BADGE_SIGNATURE } from "@/constants/badge.constants"
  */
 export function SeasonStoryBrand({ login, year }: { login: string; year: number }) {
   return (
-    <p className="flex min-w-0 items-center gap-2 font-mono text-sm tracking-[0.06em] text-(--ink-soft)">
+    <p className="flex min-w-0 items-center gap-2 font-classic text-sm tracking-[0.06em] text-(--ink-soft)">
       <img src="/logo.svg" alt="" width={20} height={20} className="size-5 shrink-0" />
       {/* The brand uppercases as English: in Turkish its "i" would turn into "İ". */}
       <b lang="en" className="shrink-0 font-bold tracking-[0.08em] text-(--ink)">
@@ -25,7 +25,7 @@ export function SeasonStoryBrand({ login, year }: { login: string; year: number 
  */
 export function SeasonStoryMark() {
   return (
-    <p className="flex items-center gap-2 font-mono text-sm font-bold text-(--ink)">
+    <p className="flex items-center gap-2 font-classic text-sm font-bold text-(--ink)">
       <img src="/logo.svg" alt="" width={20} height={20} className="size-5 shrink-0" />
       {BADGE_SIGNATURE}
     </p>
@@ -34,5 +34,5 @@ export function SeasonStoryMark() {
 
 /** The season at the foot of a saved picture, across from the brand. */
 export function SeasonStoryYear({ year }: { year: number }) {
-  return <p className="font-mono text-sm font-semibold text-(--ink-soft) tabular-nums">{year}</p>
+  return <p className="font-classic text-sm font-semibold text-(--ink-soft) tabular-nums">{year}</p>
 }

@@ -13,8 +13,10 @@ export const VERIFIED_ON_CARD: Record<Rarity, string> = {
 
 type VerifiedMarkProps = {
   size: number
-  /** Fill of the seal; the check stays white so it reads on any card face. */
+  /** Fill of the seal. */
   color: string
+  /** The check inside; white unless the seal itself is white. */
+  check?: string
   /** Accessible name on the site; Satori ignores it. */
   label?: string
 }
@@ -23,7 +25,7 @@ type VerifiedMarkProps = {
  * The verified seal drawn on the card next to the name: a filled version of the `BadgeCheck` icon used in
  * lists, so it holds up on gold and silver faces. Plain SVG, so the site and Satori draw the same shape.
  */
-export function VerifiedMark({ size, color, label }: VerifiedMarkProps) {
+export function VerifiedMark({ size, color, check = "#ffffff", label }: VerifiedMarkProps) {
   return (
     <svg
       width={size}
@@ -42,7 +44,7 @@ export function VerifiedMark({ size, color, label }: VerifiedMarkProps) {
       <path
         d="m9 12 2 2 4-4"
         fill="none"
-        stroke="#ffffff"
+        stroke={check}
         strokeWidth={2.4}
         strokeLinecap="round"
         strokeLinejoin="round"

@@ -57,7 +57,7 @@ export function PrivateContributionsTip({
         onClick={() =>
           trackEvent({ name: "outbound_clicked", target: "github_settings", placement })
         }
-        className={buttonVariants({ size: "sm", variant: "outline", className: "w-full" })}
+        className={buttonVariants({ size: "sm", variant: "gitscout-outline", className: "w-full" })}
       >
         {m.private_tip_action()}
         <ExternalLink aria-hidden />

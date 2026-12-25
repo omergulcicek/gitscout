@@ -1,4 +1,3 @@
-import { Sparkles } from "lucide-react"
 import { toast } from "sonner"
 
 import { Label } from "@/components/ui/label"
@@ -21,8 +20,7 @@ export function AiToolsPrefsSection() {
       aria-labelledby="ai-tools-prefs-heading"
       className="surface flex scroll-mt-6 flex-col gap-3 p-4"
     >
-      <h2 id="ai-tools-prefs-heading" className="flex items-center gap-2 text-base font-semibold">
-        <Sparkles aria-hidden className="size-4" />
+      <h2 id="ai-tools-prefs-heading" className="text-base font-semibold text-balance">
         {m.ai_tools_heading()}
       </h2>
       <Label className="flex cursor-pointer items-start justify-between gap-4 font-normal">

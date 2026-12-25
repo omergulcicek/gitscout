@@ -87,6 +87,7 @@ export function sampleLeagueRow(code: string) {
   // Joined long ago, so everyone competes for last month's title too.
   const joinedAt = new Date(0)
   return {
+    boardKey: SAMPLE_LEAGUE.code,
     name: SAMPLE_LEAGUE.name,
     ownerLogin: SAMPLE_LEAGUE.ownerLogin,
     members: SAMPLE_PLAYERS.map(({ githubId, login }) => ({ githubId, login, joinedAt }))

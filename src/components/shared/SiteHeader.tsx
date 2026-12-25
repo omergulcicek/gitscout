@@ -7,15 +7,18 @@ import type { CtaPlacement } from "@/schemas/analytics.schema"
 import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { useLogoPlay } from "@/hooks/use-logo-play"
+
 import { AccountButton } from "@/components/shared/AccountButton"
 import { GithubStarButton } from "@/components/shared/GithubStarButton"
+import { GitscoutLogo } from "@/components/shared/icons/GitscoutLogo"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { MobileMenu } from "@/components/shared/MobileMenu"
 import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
 import * as m from "@/paraglide/messages.js"
 
 const navLinkClass =
-  "inline-flex min-h-6 items-center rounded-sm font-mono whitespace-nowrap text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground site-nav-link"
+  "site-header-link inline-flex h-full items-center font-card text-[0.9375rem] font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset data-[status=active]:text-foreground"
 
 /** Counts which header link sent a visitor: a page view alone can't tell the bar from the page's own boxes. */
 function trackHeaderLink(placement: CtaPlacement) {
@@ -24,6 +27,7 @@ function trackHeaderLink(placement: CtaPlacement) {
 
 export function SiteHeader() {
   const lang = getLangParam()
+  const logoPlay = useLogoPlay()
 
   return (
     // One solid, blurred ground from the start, so the links always read clearly. The bottom margin gives every
@@ -38,17 +42,18 @@ export function SiteHeader() {
           to="/{-$lang}"
           params={{ lang }}
           lang="en"
+          {...logoPlay}
           onClick={trackHeaderLink("header_logo")}
-          className="relative z-10 inline-flex items-center gap-2 rounded-sm font-mono text-base font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:gap-2.5 sm:text-xl"
+          className="site-logo relative z-10 inline-flex items-center gap-2 rounded-sm font-card text-xl font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:gap-2.5"
         >
-          <img src="/logo-flat.svg" alt="" width={28} height={28} className="size-6 sm:size-7" />
+          <GitscoutLogo width={32} height={32} className="size-8" />
           <span className="max-sm:sr-only">Gitscout</span>
         </Link>
         {/* Below md the links move into the bottom sheet, so the landmark goes with them: a screen reader never
             meets a "main menu" that holds only the tools. */}
         <nav
           aria-label={m.nav_label()}
-          className="relative z-10 hidden items-center gap-4 md:ml-4 md:flex lg:ml-6 lg:gap-5"
+          className="relative z-10 hidden h-full items-center md:flex lg:ml-3"
         >
           {/* The season leads while it runs (through RECAP_NAV_UNTIL), in the same colour as the rest. */}
           <SeasonNavLink
@@ -84,7 +89,7 @@ export function SiteHeader() {
           </Link>
         </nav>
         {/* Content links sit by the logo; the tools are pushed to the right edge. */}
-        <div className="relative z-10 ml-auto flex items-center gap-2 md:gap-3">
+        <div className="relative z-10 ml-auto flex items-center gap-2">
           <LanguageSwitcher />
           <GithubStarButton />
           <AccountButton />

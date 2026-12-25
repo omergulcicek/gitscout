@@ -73,6 +73,7 @@ export function RecapPreviewPanel({ login }: { login: string }) {
       </span>
       <span
         className={buttonVariants({
+          variant: "gitscout-outline",
           size: "sm",
           className:
             "relative shrink-0 transition-transform group-hover:scale-105 motion-reduce:transition-none"

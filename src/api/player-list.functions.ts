@@ -34,6 +34,7 @@ const HOUR_MS = 60 * 60_000
 const leaderboardSliceSchema = leaderboardSearchSchema
   .pick({
     q: true,
+    around: true,
     pos: true,
     rarity: true,
     country: true,
