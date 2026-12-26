@@ -62,6 +62,7 @@ import { CardFaceField } from "@/features/accounts/components/CardFaceField"
 import { DreamTeamField } from "@/features/accounts/components/DreamTeamField"
 import { FavoriteTeamField } from "@/features/accounts/components/FavoriteTeamField"
 import { FieldHeading } from "@/features/accounts/components/FieldHeading"
+import { PortreField } from "@/features/accounts/components/PortreField"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -79,7 +80,14 @@ const formatDate = (value: string) =>
   )
 
 /** Optional fields saved in a single request. */
-const DETAIL_FIELDS = ["city", "gender", "dreamTeam", "favoriteTeam", "cardFace"] as const
+const DETAIL_FIELDS = [
+  "city",
+  "gender",
+  "dreamTeam",
+  "favoriteTeam",
+  "cardFace",
+  "portreId"
+] as const
 
 /** Each form field's name in the profile analytics. */
 const FIELD_EVENTS = {
@@ -89,7 +97,8 @@ const FIELD_EVENTS = {
   gender: "gender",
   dreamTeam: "dream_team",
   favoriteTeam: "favorite_team",
-  cardFace: "card_face"
+  cardFace: "card_face",
+  portreId: "portre_id"
 } as const satisfies Record<keyof ProfileFormValues, ProfileField>
 
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -109,6 +118,7 @@ type Step = (typeof STEPS)[number]
 const FIELD_STEPS = {
   favoriteTeam: "team",
   cardFace: "team",
+  portreId: "team",
   country: "place",
   city: "place",
   gender: "about",
@@ -117,7 +127,7 @@ const FIELD_STEPS = {
 } as const satisfies Record<keyof ProfileFormValues, Step>
 
 const STEP_TITLES = {
-  team: m.setup_team_title,
+  team: m.settings_card_title,
   place: m.setup_place_title,
   about: m.setup_personal_title,
   dream: m.dream_team_label
@@ -262,7 +272,8 @@ export function ProfileForm({
       ...(changed("gender") ? { gender: values.gender } : {}),
       ...(changed("dreamTeam") ? { dreamTeam: values.dreamTeam } : {}),
       ...(changed("favoriteTeam") ? { favoriteTeam: values.favoriteTeam } : {}),
-      ...(changed("cardFace") ? { cardFace: values.cardFace } : {})
+      ...(changed("cardFace") ? { cardFace: values.cardFace } : {}),
+      ...(changed("portreId") ? { portreId: values.portreId || null } : {})
     }
     if (detailFields.length > 0) {
       steps.push({
@@ -319,11 +330,17 @@ export function ProfileForm({
     }, openInvalid)()
 
   const summaries: Record<Step, string | null> = {
-    team: draft.favoriteTeam
-      ? draft.cardFace === "team"
-        ? m.card_face_team({ team: TEAM_NAMES[draft.favoriteTeam] })
-        : TEAM_NAMES[draft.favoriteTeam]
-      : null,
+    team:
+      [
+        draft.favoriteTeam
+          ? draft.cardFace === "team"
+            ? m.card_face_team({ team: TEAM_NAMES[draft.favoriteTeam] })
+            : TEAM_NAMES[draft.favoriteTeam]
+          : null,
+        draft.portreId?.trim() ? m.portre_summary() : null
+      ]
+        .filter(Boolean)
+        .join(" · ") || null,
     place:
       [
         // "From GitHub" still shows the country the card reads from the GitHub location.
@@ -348,29 +365,38 @@ export function ProfileForm({
   const stepFields: Record<Step, ReactNode> = {
     team: (
       <div className={PAIR_CLASS}>
-        <div className="flex flex-col gap-2">
-          <FieldHeading id="team-label" label={m.team_label()} info={m.team_hint()} />
+        <div className="flex min-w-0 flex-col gap-5">
           <Controller
-            name="favoriteTeam"
+            name="portreId"
             control={form.control}
             render={({ field }) => (
-              <FavoriteTeamField
-                value={field.value}
-                onChange={(next) => {
-                  field.onChange(next)
-                  // If a team card is being previewed, it switches to the new team's card; when the team is cleared it returns to the real card.
-                  if (cardPreview && TEAMS.some((team) => team === cardPreview)) {
-                    onCardPreviewChange?.(next)
-                  }
-                  // When the team is removed, the permanent team card choice also reverts to the real card.
-                  if (!next && form.getValues("cardFace") === "team") {
-                    form.setValue("cardFace", null, { shouldDirty: true })
-                  }
-                }}
-                disabled={isSubmitting}
-              />
+              <PortreField field={field} error={errors.portreId} disabled={isSubmitting} />
             )}
           />
+          <div className="flex flex-col gap-2">
+            <FieldHeading id="team-label" label={m.team_label()} info={m.team_hint()} />
+            <Controller
+              name="favoriteTeam"
+              control={form.control}
+              render={({ field }) => (
+                <FavoriteTeamField
+                  value={field.value}
+                  onChange={(next) => {
+                    field.onChange(next)
+                    // If a team card is being previewed, it switches to the new team's card; when the team is cleared it returns to the real card.
+                    if (cardPreview && TEAMS.some((team) => team === cardPreview)) {
+                      onCardPreviewChange?.(next)
+                    }
+                    // When the team is removed, the permanent team card choice also reverts to the real card.
+                    if (!next && form.getValues("cardFace") === "team") {
+                      form.setValue("cardFace", null, { shouldDirty: true })
+                    }
+                  }}
+                  disabled={isSubmitting}
+                />
+              )}
+            />
+          </div>
         </div>
 
         <div className="flex flex-col gap-2">

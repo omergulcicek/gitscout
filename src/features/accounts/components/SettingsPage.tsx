@@ -35,6 +35,7 @@ import { ProfileForm } from "@/features/accounts/components/ProfileForm"
 import { ReadmeBadgeTeaser } from "@/features/accounts/components/ReadmeBadgeTeaser"
 import { SettingsSkeleton } from "@/features/accounts/components/SettingsSkeleton"
 import { SignInPanel } from "@/features/accounts/components/SignInPanel"
+import { usePortrePreview } from "@/features/accounts/hooks/use-portre-preview"
 import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -116,6 +117,7 @@ export function SettingsPage() {
             dreamTeam={viewer.dreamTeam}
             favoriteTeam={viewer.favoriteTeam}
             cardFace={viewer.cardFace}
+            portreId={viewer.portreId}
           />
         </>
       )}
@@ -133,6 +135,7 @@ type SettingsContentProps = {
   dreamTeam: string[]
   favoriteTeam: Team | null
   cardFace: ProfileCardFace | null
+  portreId: string | null
 }
 
 /** The form is set up here so the card can show the chosen country live before saving. */
@@ -145,7 +148,8 @@ function SettingsContent({
   gender,
   dreamTeam,
   favoriteTeam,
-  cardFace
+  cardFace,
+  portreId
 }: SettingsContentProps) {
   const { data: player, isPending } = useQuery(playerQueryOptions(login))
   const form = useProfileForm({
@@ -155,13 +159,18 @@ function SettingsContent({
     gender,
     dreamTeam,
     favoriteTeam,
-    cardFace
+    cardFace,
+    portreId
   })
   const draft = useWatch({ control: form.control, name: "country" })
-  const changed = draft !== (country ?? null)
+  // Follows the typed ID as soon as it is a real portrait; until then the card stays as it was.
+  const portrait = usePortrePreview(useWatch({ control: form.control, name: "portreId" }))
+  const changed = draft !== (country ?? null) || (portrait ?? null) !== portreId
   // The chosen country is reflected on the card only for a verified account; otherwise the card stays as is.
   const previewPlayer =
-    player && eligible ? { ...player, claimedCountry: draft ?? undefined } : player
+    player && eligible
+      ? { ...player, claimedCountry: draft ?? undefined, portreId: portrait }
+      : player
   // On first open the saved permanent card shows; the real card if its condition no longer holds.
   const savedFace: CardFace =
     eligible && cardFace === "team" && favoriteTeam
@@ -317,15 +326,16 @@ type CardFace = PreviewFace | "real"
 
 /** A single face in the preview. The birthday card has a score of 100; other special cards keep real scores. */
 function PreviewCard({ player, face }: { player: ListPlayer; face: CardFace }) {
-  if (face === "real") return <PlayerCard player={player} />
-  if (face === "card-2026") return <PlayerCard player={player} design="2026" />
+  if (face === "real") return <PlayerCard player={player} portrait="reacts" />
+  if (face === "card-2026") return <PlayerCard player={player} design="2026" portrait="reacts" />
   if (face === "birthday") {
     return (
       <PlayerCard
         player={{ ...player, ovr: BIRTHDAY_OVR, ovrExact: BIRTHDAY_OVR, rarity: "icon" }}
         occasion="birthday"
+        portrait="reacts"
       />
     )
   }
-  return <PlayerCard player={player} occasion={face} />
+  return <PlayerCard player={player} occasion={face} portrait="reacts" />
 }

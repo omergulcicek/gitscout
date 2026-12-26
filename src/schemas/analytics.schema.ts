@@ -187,6 +187,7 @@ export const PROFILE_FIELDS = [
   "dream_team",
   "favorite_team",
   "card_face",
+  "portre_id",
   "birth_date",
   "email"
 ] as const

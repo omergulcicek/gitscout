@@ -54,7 +54,7 @@ function renderForm(saved: Saved = {}, initialPath = "/settings") {
 }
 
 const STEP_NAMES = {
-  team: /^Which team do you support\?/,
+  team: /^How should your card look\?/,
   place: /^Where are you from\?/,
   about: /^A little about you/,
   dream: /^Your dream team/
@@ -335,5 +335,33 @@ describe("ProfileForm", () => {
     )
     // The meter counts what is saved: the city is the first of five.
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "20")
+  })
+
+  it("saves the ID out of a pasted portre.io link", async () => {
+    const user = renderForm()
+
+    await openStep(user, "team")
+    await user.type(
+      screen.getByLabelText("Your Portre ID"),
+      "https://portre.io/tr?p=a0121142707755000230"
+    )
+    await user.click(screen.getByRole("button", { name: "Save and continue" }))
+
+    await waitFor(() =>
+      expect(updateProfileDetails).toHaveBeenCalledWith({
+        data: { portreId: "a0121142707755000230" }
+      })
+    )
+  })
+
+  it("keeps an ID nobody has and says so", async () => {
+    const user = renderForm()
+
+    await openStep(user, "team")
+    await user.type(screen.getByLabelText("Your Portre ID"), "nobody-here")
+    await user.click(screen.getByRole("button", { name: "Save and continue" }))
+
+    expect(await screen.findByText("No portrait found with this ID.")).toBeInTheDocument()
+    expect(updateProfileDetails).not.toHaveBeenCalled()
   })
 })
