@@ -727,6 +727,7 @@
   "footer_tagline": "Herkese açık GitHub profilini koleksiyonluk bir karta dönüştürür.",
   "footer_made_by": "Geliştiren",
   "duel_presets_switch_label": "Hazır kapışma listesi",
+  "leaderboard_limit_reached": "Listenin devamı için arama ve filtreleri kullanabilirsin.",
   "leaderboard_show_more": "{count} kişi daha göster",
   "leaderboard_shown": "{total} geliştiriciden {shown} tanesi gösteriliyor",
   "leaderboard_lead": "Herkese açık GitHub verisinden puanlanan {total}\u00a0geliştirici.",

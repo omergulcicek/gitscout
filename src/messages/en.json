@@ -755,6 +755,7 @@
   "footer_tagline": "Gitscout turns a public GitHub profile into a collectible card.",
   "footer_made_by": "Made by",
   "duel_presets_switch_label": "Ready-made duel list",
+  "leaderboard_limit_reached": "Use the search and filters to see the rest of the list.",
   "leaderboard_show_more": "Show {count} more",
   "leaderboard_shown": "Showing {shown} of {total} developers",
   "leaderboard_lead": "{total}\u00a0developers rated from public GitHub data.",

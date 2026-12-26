@@ -88,9 +88,11 @@ describe("withoutUnknownSearch", () => {
     ["/about?%E0=1", "/about"],
     ["/tr/u/torvalds/recap?s=languages&v=2", "/tr/u/torvalds/recap?s=languages"],
     ["/leaderboard?sort=act&limit=250", "/leaderboard?sort=act&limit=300"],
-    ["/tr?limit=100000", "/tr?limit=5000"],
+    ["/tr?limit=100000", "/tr?limit=500"],
     ["/leaderboard?limit=5&sort=act", "/leaderboard?sort=act"],
-    ["/leaderboard?limit=abc", "/leaderboard"]
+    ["/leaderboard?limit=abc", "/leaderboard"],
+    ["/sitemap.xml?x=1", "/sitemap.xml"],
+    ["/api/top.json?x=1", "/api/top.json"]
   ])("moves %s to %s", (address, expected) => {
     const url = clean(address)
     expect(url && `${url.pathname}${url.search}`).toBe(expected)

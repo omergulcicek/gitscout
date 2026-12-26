@@ -69,8 +69,11 @@ export const POSITION_SLUGS = {
 /** The leaderboard draws this many rows at a time; "Show more" adds that many again. */
 export const LEADERBOARD_PAGE_SIZE = 100
 
-/** Most rows a link can ask for. Every distinct `limit` is its own CDN entry, so the values stay few. */
-export const LEADERBOARD_MAX_LIMIT = 5000
+/**
+ * Most rows a link can ask for. The whole list is a 2 MB page that takes seconds to draw, and each search text is
+ * its own CDN entry, so a script could ask for it anew every time. Further down, the search and filters lead.
+ */
+export const LEADERBOARD_MAX_LIMIT = 500
 
 export const leaderboardSearchDefaults = {
   sort: "ovr",

@@ -1,6 +1,6 @@
 import { List, LocateFixed, Search } from "lucide-react"
 
-import { LEADERBOARD_PAGE_SIZE } from "@/schemas/leaderboard-search.schema"
+import { LEADERBOARD_MAX_LIMIT, LEADERBOARD_PAGE_SIZE } from "@/schemas/leaderboard-search.schema"
 
 import { number } from "@/helpers/player-text"
 
@@ -182,12 +182,16 @@ export function LeaderboardPage() {
             <div className="flex justify-center">{fullListButton}</div>
           ) : remaining > 0 ? (
             <div className="flex flex-col items-center gap-2">
-              <Button
-                variant="gitscout-outline"
-                onClick={() => update({ limit: search.limit + LEADERBOARD_PAGE_SIZE })}
-              >
-                {m.leaderboard_show_more({ count: Math.min(remaining, LEADERBOARD_PAGE_SIZE) })}
-              </Button>
+              {search.limit < LEADERBOARD_MAX_LIMIT ? (
+                <Button
+                  variant="gitscout-outline"
+                  onClick={() => update({ limit: search.limit + LEADERBOARD_PAGE_SIZE })}
+                >
+                  {m.leaderboard_show_more({ count: Math.min(remaining, LEADERBOARD_PAGE_SIZE) })}
+                </Button>
+              ) : (
+                <p className="text-sm text-balance">{m.leaderboard_limit_reached()}</p>
+              )}
               <p className="text-xs text-balance text-muted-foreground">
                 {m.leaderboard_shown({
                   shown: number(slice.players.length),
