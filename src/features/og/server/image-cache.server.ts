@@ -64,6 +64,21 @@ export function drawnCard(player: ListPlayer) {
   }
 }
 
+const drawing = new Map<string, Promise<unknown>>()
+
+/** Requests for the same picture that arrive while it is being drawn wait for that one drawing. */
+export function drawOnce<T extends DrawnImage | null>(
+  key: string,
+  draw: () => Promise<T>
+): Promise<T> {
+  const pending = drawing.get(key)
+  // A key names one picture, so whoever is drawing it returns this same type.
+  if (pending) return pending as Promise<T>
+  const drawn = draw().finally(() => drawing.delete(key))
+  drawing.set(key, drawn)
+  return drawn
+}
+
 /**
  * Drawn images are kept for a week in the shared cache. The CDN in front starts empty in every region and after
  * every deployment; this copy survives both. In development images are always drawn, so card edits show at once.
@@ -82,8 +97,11 @@ export async function cachedImage(
   const stored = await readSharedBytes(key)
   if (stored) return { png: stored, hit: true, complete: true }
 
-  const { png, complete } = await draw()
-  if (complete) await writeSharedBytes(key, png, WEEK_SECONDS)
+  const { png, complete } = await drawOnce(key, async () => {
+    const drawn = await draw()
+    if (drawn.complete) await writeSharedBytes(key, drawn.png, WEEK_SECONDS)
+    return drawn
+  })
   return { png, hit: false, complete }
 }
 

@@ -13,6 +13,7 @@ import {
   weekStamp
 } from "@/helpers/card/og-version"
 import { createKeyedCache } from "@/helpers/keyed-cache"
+import { createRollingLimit } from "@/helpers/rolling-limit"
 import { SEASON_YEAR } from "@/helpers/season/season"
 import { seasonStorySlides } from "@/helpers/season/season-story"
 
@@ -25,6 +26,7 @@ import { canonicalUrl } from "@/features/og/helpers/canonical-url"
 import {
   cachedImage,
   drawnCard,
+  drawOnce,
   imageCacheHeader,
   INCOMPLETE_IMAGE_CACHE_CONTROL
 } from "@/features/og/server/image-cache.server"
@@ -252,7 +254,29 @@ export async function openDuelOgResponse(leftName: string, url: URL): Promise<Re
   return pngResponse(image)
 }
 
-/** The duel page's link preview image; returns 404 if one of the players is missing. */
+/**
+ * Duel pictures one server draws in an hour. There are millions of pairs and each new one takes about a second
+ * of paid CPU, so a script walking them could use up the month's budget and pause the site; the firewall lets
+ * in anyone who calls itself a preview bot. Far above what people share in an hour.
+ */
+const DUEL_DRAWS_PER_HOUR = 60
+const duelDraws = createRollingLimit({ max: DUEL_DRAWS_PER_HOUR, windowMs: 60 * 60_000 })
+
+/** The duel page's own ready-made picture, kept briefly so the pair gets its real one later. */
+function readyDuelImage(): Response {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: getLocale() === "tr" ? "/og-pages/vs-tr.jpg" : "/og-pages/vs.jpg",
+      "Cache-Control": INCOMPLETE_IMAGE_CACHE_CONTROL
+    }
+  })
+}
+
+/**
+ * The duel page's link preview image; returns 404 if one of the players is missing, and the ready-made duel
+ * picture once this server has drawn its share for the hour.
+ */
 export async function duelOgResponse(
   leftName: string,
   rightName: string,
@@ -273,14 +297,18 @@ export async function duelOgResponse(
 
   // Not stored like the others: there are over a million pairs, and a crawler walking them would fill the
   // paid shared cache. The CDN alone keeps these.
-  const [leftAvatar, rightAvatar] = await Promise.all([
-    loadAvatar(left.avatarUrl, CARD_AVATAR_PX),
-    loadAvatar(right.avatarUrl, CARD_AVATAR_PX)
-  ])
-  const png = await renderOgPng(
-    <OgDuelImage left={left} right={right} leftAvatar={leftAvatar} rightAvatar={rightAvatar} />
-  )
-  return pngResponse({ png, hit: false, complete: leftAvatar !== null && rightAvatar !== null })
+  const image = await drawOnce(`duel:${url.pathname}${url.search}`, async () => {
+    if (!duelDraws.take()) return null
+    const [leftAvatar, rightAvatar] = await Promise.all([
+      loadAvatar(left.avatarUrl, CARD_AVATAR_PX),
+      loadAvatar(right.avatarUrl, CARD_AVATAR_PX)
+    ])
+    const png = await renderOgPng(
+      <OgDuelImage left={left} right={right} leftAvatar={leftAvatar} rightAvatar={rightAvatar} />
+    )
+    return { png, complete: leftAvatar !== null && rightAvatar !== null }
+  })
+  return image ? pngResponse({ ...image, hit: false }) : readyDuelImage()
 }
 
 /**

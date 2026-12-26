@@ -41,6 +41,13 @@ describe("cachedImage", () => {
     vi.unstubAllEnvs()
   })
 
+  it("draws once for requests that arrive together", async () => {
+    const draw = draws()
+    const images = await Promise.all([cachedImage(SOURCE, draw), cachedImage(SOURCE, draw)])
+    expect(draw).toHaveBeenCalledTimes(1)
+    expect(images.map((image) => image.complete)).toEqual([true, true])
+  })
+
   it("draws once and then serves the stored bytes", async () => {
     const draw = draws()
     expect(await cachedImage(SOURCE, draw)).toMatchObject({ hit: false, complete: true })
