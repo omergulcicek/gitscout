@@ -34,6 +34,7 @@ import { TeamDecorations } from "@/components/shared/icons/TeamDecorations"
 import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
 import { WomensDayDecorations } from "@/components/shared/icons/WomensDayDecorations"
 import { LegoCard } from "@/components/shared/player/LegoCard"
+import { LivePortrait } from "@/components/shared/player/LivePortrait"
 import { PixelCard } from "@/components/shared/player/PixelCard"
 import { SkylineCard } from "@/components/shared/player/SkylineCard"
 import * as m from "@/paraglide/messages.js"
@@ -57,6 +58,11 @@ type PlayerCardProps = {
   statsHidden?: boolean
   /** `first`: the page's main picture, fetched ahead of the rest. `later`: one of many, fetched as it nears the screen. */
   photo?: "first" | "later"
+  /**
+   * Shows the owner's portre.io portrait, if they have one, instead of the photo. `watches` inside a link, where
+   * clicks belong to the link; elsewhere it also `reacts` to them. The pixel and LEGO cards keep the photo.
+   */
+  portrait?: "reacts" | "watches"
 }
 
 /** Ornaments scattered over the empty areas of celebration cards. Team cards have a crest watermark instead. */
@@ -85,6 +91,9 @@ function teamStyle(team: Team): CSSProperties {
   }
 }
 
+/** Inside the 2026 card's ring: its 154px box without the border and the gap. */
+const PORTRAIT_SIZE = 144
+
 /** Keep i/İ correct when uppercasing: English rules unless there are Turkish characters. */
 const TURKISH_CHARS = /[çğıöşüÇĞİÖŞÜ]/
 
@@ -95,7 +104,8 @@ export function PlayerCard({
   plain,
   design = CURRENT_CARD_DESIGN,
   statsHidden,
-  photo
+  photo,
+  portrait
 }: PlayerCardProps) {
   // The style cards redraw the whole card, so they take over before any of the frame below.
   if (occasion === "pixel") return <PixelCard player={player} ref={ref} />
@@ -109,6 +119,7 @@ export function PlayerCard({
         statsHidden={statsHidden}
         occasion={effectiveOccasion}
         photo={photo}
+        portrait={portrait}
       />
     )
   }
@@ -118,6 +129,17 @@ export function PlayerCard({
   const creator =
     effectiveOccasion && isCreatorId(effectiveOccasion) ? effectiveOccasion : undefined
   const team = creator ? undefined : TEAMS.find((item) => item === effectiveOccasion)
+
+  const photoImage = (
+    <img
+      src={avatarSrc(player.avatarUrl, 152)}
+      alt={m.avatar_alt({ name: player.name })}
+      crossOrigin="anonymous"
+      width={152}
+      height={152}
+      className="scout-card-portrait aspect-square h-full w-auto rounded-full object-cover"
+    />
+  )
 
   return (
     <figure
@@ -205,14 +227,21 @@ export function PlayerCard({
 
         {/* One portrait size on every card (144px photo inside its ring): names stay on one line. */}
         <div className="relative mt-3 flex h-38.5 shrink-0 justify-center">
-          <img
-            src={avatarSrc(player.avatarUrl, 152)}
-            alt={m.avatar_alt({ name: player.name })}
-            crossOrigin="anonymous"
-            width={152}
-            height={152}
-            className="scout-card-portrait aspect-square h-full w-auto rounded-full object-cover"
-          />
+          {portrait && player.portreId ? (
+            <span className="scout-card-portrait block aspect-square h-full rounded-full">
+              <span className="relative block size-full overflow-hidden rounded-full">
+                <LivePortrait
+                  id={player.portreId}
+                  title={m.avatar_alt({ name: player.name })}
+                  size={PORTRAIT_SIZE}
+                  reactions={portrait === "reacts"}
+                  fallback={photoImage}
+                />
+              </span>
+            </span>
+          ) : (
+            photoImage
+          )}
         </div>
 
         <div className="relative mt-4 flex flex-col items-center text-center">

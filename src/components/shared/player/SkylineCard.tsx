@@ -25,6 +25,7 @@ import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
 import { SkylineOrnaments } from "@/components/shared/icons/SkylineOrnaments"
 import { TeamCrest } from "@/components/shared/icons/TeamCrest"
 import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
+import { LivePortrait } from "@/components/shared/player/LivePortrait"
 import { SkylineArt, SkylineBack } from "@/components/shared/player/SkylineArt"
 import * as m from "@/paraglide/messages.js"
 
@@ -37,6 +38,8 @@ type SkylineCardProps = {
   occasion?: CardOccasion
   /** `first`: the page's main picture, fetched ahead of the rest. `later`: one of many, fetched as it nears the screen. */
   photo?: "first" | "later"
+  /** Shows the owner's portre.io portrait instead of the photo; see `PlayerCard`. */
+  portrait?: "reacts" | "watches"
 }
 
 /** Where a crest or a logo lies on the emblem plate. */
@@ -54,7 +57,14 @@ const WISH_FITS = 25
  * Every text that varies in length has a row of its own, so long names, usernames and roles never meet.
  * `OgSkylineCard` is its twin for the PNGs; change both together.
  */
-export function SkylineCard({ player, ref, statsHidden, occasion, photo }: SkylineCardProps) {
+export function SkylineCard({
+  player,
+  ref,
+  statsHidden,
+  occasion,
+  photo,
+  portrait
+}: SkylineCardProps) {
   const face = occasion ? skylineFace(occasion) : undefined
   const colors = face?.colors ?? SKYLINE_COLORS[player.rarity]
   // The Republic Day card is the flag itself, so it shows no second one.
@@ -71,6 +81,19 @@ export function SkylineCard({ player, ref, statsHidden, occasion, photo }: Skyli
   }
   const wish = occasion ? CARD_OCCASIONS[occasion].wish() : ""
   const { ground, spot } = skylineArt(art.skyline, art.shape)
+
+  const photoImage = (
+    <img
+      src={avatarSrc(player.avatarUrl, PLAYER_CARD_SIZE.width)}
+      alt={m.avatar_alt({ name: player.name })}
+      crossOrigin="anonymous"
+      fetchPriority={photo === "first" ? "high" : undefined}
+      loading={photo === "later" ? "lazy" : undefined}
+      width={PLAYER_CARD_SIZE.width}
+      height={PLAYER_CARD_SIZE.width}
+      className="absolute inset-x-0 top-0 aspect-square w-full rounded-t-[28px] object-cover"
+    />
+  )
 
   return (
     <figure
@@ -105,16 +128,19 @@ export function SkylineCard({ player, ref, statsHidden, occasion, photo }: Skyli
       </figcaption>
 
       <SkylineBack {...art} />
-      <img
-        src={avatarSrc(player.avatarUrl, PLAYER_CARD_SIZE.width)}
-        alt={m.avatar_alt({ name: player.name })}
-        crossOrigin="anonymous"
-        fetchPriority={photo === "first" ? "high" : undefined}
-        loading={photo === "later" ? "lazy" : undefined}
-        width={PLAYER_CARD_SIZE.width}
-        height={PLAYER_CARD_SIZE.width}
-        className="absolute inset-x-0 top-0 aspect-square w-full rounded-t-[28px] object-cover"
-      />
+      {portrait && player.portreId ? (
+        <div className="absolute inset-x-0 top-0 aspect-square overflow-hidden rounded-t-[28px]">
+          <LivePortrait
+            id={player.portreId}
+            title={m.avatar_alt({ name: player.name })}
+            size={PLAYER_CARD_SIZE.width}
+            reactions={portrait === "reacts"}
+            fallback={photoImage}
+          />
+        </div>
+      ) : (
+        photoImage
+      )}
       <SkylineArt {...art} />
       {/* The metal's shine and the light that follows the pointer. Cut to the coloured ground, so the photo stays
           clear, and under the text. Off in downloads, which match the PNGs. */}

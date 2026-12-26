@@ -126,6 +126,7 @@ export async function getListPlayers(
         p.country as claimed_country,
         case when a.eligible and a.card_face = 'team' then a.favorite_team end as card_team,
         case when a.eligible and a.card_face in ('pixel', 'lego') then a.card_face end as card_style,
+        case when a.eligible then a.portre_id end as portre_id,
         case when greatest(p.updated_at, a.updated_at) > now() - make_interval(hours => ${CHANGED_HOURS})
           then greatest(p.updated_at, a.updated_at) end as changed_at
       from players p
@@ -230,6 +231,7 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
         case when a.eligible then to_char(a.birth_date, 'MM-DD') end as birth_month_day,
         coalesce(a.eligible and a.gender = 'female', false) as female,
         case when a.eligible then a.card_face end as card_face,
+        case when a.eligible then a.portre_id end as portre_id,
         case when a.eligible then a.favorite_team end as favorite_team,
         -- Small generated columns instead of facts: reading any key of facts decompresses all of it.
         p.social_links,

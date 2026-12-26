@@ -379,6 +379,8 @@ export type ScoredPlayer = {
   cardTeam?: Team
   /** The pixel or LEGO card when the verified owner chose it as their card; only on list reads, for the home page's card. */
   cardStyle?: "pixel" | "lego"
+  /** The verified owner's portre.io portrait, which their own card shows in place of the photo; added at read time. */
+  portreId?: string
   /** Only on profile reads; never stored in the score summary. */
   socialLinks?: SocialLinks
   /** The GitHub profile's company field as written; only on profile reads, never stored in the score summary. */

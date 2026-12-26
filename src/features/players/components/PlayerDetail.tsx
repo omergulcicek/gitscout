@@ -290,6 +290,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
                     occasion={levelingUp ? undefined : shownOccasion}
                     design={design}
                     photo="first"
+                    portrait="reacts"
                   />
                 </CardTilt>
               </div>

@@ -38,6 +38,7 @@ function frozenRow(
     birthdayToday: _birthday,
     womensDayToday: _womensDay,
     cardFace: _cardFace,
+    portreId: _portreId,
     ...card
   } = toListPlayer(inputs.scored)
   return {
