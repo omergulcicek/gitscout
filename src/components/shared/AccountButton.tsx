@@ -17,10 +17,10 @@ import {
 } from "@/components/ui/dropdown-menu"
 import * as m from "@/paraglide/messages.js"
 
-// The same framed box as the GitHub star beside it, in the brighter text colour: signing in is what the site grows
+// The same ghost button as the GitHub star and the language beside it, in the brighter text colour: signing in is what the site grows
 // on, so it should not be the faintest thing in the bar.
 const linkClass =
-  "framed-button relative after:absolute after:-inset-x-1 after:-inset-y-2 inline-flex h-8 items-center gap-1.5 px-2 font-card text-[0.9375rem] font-medium whitespace-nowrap text-foreground transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+  "relative after:absolute after:-inset-x-1 after:-inset-y-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 font-card text-[0.9375rem] font-medium whitespace-nowrap text-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
 
 /**
  * The sign-in button in the header. Signing in is optional: a signed-out person goes to the info page, unless

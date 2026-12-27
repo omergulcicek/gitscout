@@ -89,9 +89,9 @@ export function SiteHeader() {
           </Link>
         </nav>
         {/* Content links sit by the logo; the tools are pushed to the right edge. */}
-        <div className="relative z-10 ml-auto flex items-center gap-2">
-          <LanguageSwitcher />
+        <div className="relative z-10 ml-auto flex items-center gap-1">
           <GithubStarButton />
+          <LanguageSwitcher />
           <AccountButton />
         </div>
       </div>
