@@ -219,6 +219,7 @@ export const OUTBOUND_TARGETS = [
   "virastack_start",
   "virastack_ai",
   "takvim",
+  "portre",
   "football_logos",
   "github_source"
 ] as const
