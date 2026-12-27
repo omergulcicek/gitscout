@@ -28,11 +28,16 @@ import { NotFound } from "@/components/shared/NotFound"
 import { SiteFooter } from "@/components/shared/SiteFooter"
 import { SiteHeader } from "@/components/shared/SiteHeader"
 import { SkipLink } from "@/components/shared/SkipLink"
+import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 interface RouterContext {
   queryClient: QueryClient
 }
+
+/** An address that no route has, or one whose page said that it does not exist. */
+const isNotFound = (match: { status: string; _notFound?: boolean }) =>
+  match.status === "notFound" || match._notFound === true
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   head: ({ matches }) => ({
@@ -42,6 +47,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       // The mobile browser bar matches the site's dark ground.
       { name: "theme-color", content: "#0a0a0a" },
       ...seoHeadMeta(),
+      // A page that sets a title of its own still wins over this one.
+      ...(matches.some(isNotFound)
+        ? [{ title: `${m.not_found_title()} · ${siteConfig.name}` }]
+        : []),
       // Pages that know a cleaner address (lowercase logins) set their own `og:url`, which wins over this one.
       // Index routes match with a trailing slash; canonical addresses have none.
       {
