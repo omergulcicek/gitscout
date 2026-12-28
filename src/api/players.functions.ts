@@ -18,6 +18,7 @@ import { similarMatches, similarMatchesFrom } from "@/helpers/similar-matches"
 import { similarCreators } from "@/helpers/similar-players"
 
 import { cacheServerFnAnswer } from "@/server/cdn-cache.server"
+import { getLeagueTitleMonths } from "@/server/league-store.server"
 import {
   cachedLanguageMixes,
   cachedList,
@@ -30,6 +31,16 @@ import { cachedProfile } from "@/server/profile-cache.server"
 
 /** How many of the recap's people to learn from a profile shows: one row of cards. */
 const PROFILE_MENTORS = 2
+
+/** Side data: a failed read is reported and the profile opens without the badge. */
+async function leagueTitlesOf(login: string): Promise<string[]> {
+  try {
+    return await getLeagueTitleMonths(login)
+  } catch (error) {
+    console.error("[league] could not read a player's titles", error)
+    return []
+  }
+}
 
 export const getPlayer = createServerFn({ method: "GET" })
   // An invalid username counts as "not found" (404), not a validation error (500).
@@ -50,6 +61,7 @@ export const getPlayer = createServerFn({ method: "GET" })
     const card = entry ?? toListPlayer(player)
     const mentors = seasonMentors(card, all, mixes)
     const mentorsTr = playerCountry(card) === "TR" ? seasonMentors(card, all, mixes, "TR") : mentors
+    const leagueTitles = await leagueTitlesOf(player.login)
     const pool = benchmarkPool(player, all)
     // Kept and purged with the profile page itself: a refresh or an owner's edit takes both out by tag.
     const policy = pageCachePolicy(`/u/${username.data}`)
@@ -67,7 +79,8 @@ export const getPlayer = createServerFn({ method: "GET" })
       mentors: { ...mentors, list: mentors.list.slice(0, PROFILE_MENTORS) },
       mentorsTr: { ...mentorsTr, list: mentorsTr.list.slice(0, PROFILE_MENTORS) },
       seasons,
-      weeklyRise: profileRise(player, rises, ratings)
+      weeklyRise: profileRise(player, rises, ratings),
+      leagueTitles
     }
   })
 

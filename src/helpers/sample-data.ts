@@ -113,6 +113,12 @@ export function sampleLeagueChampions(code: string) {
   })
 }
 
+/** The months a sample player won in the sample league, newest first. */
+export const sampleLeagueTitleMonths = (login: string): string[] =>
+  sampleLeagueChampions(SAMPLE_LEAGUE.code)
+    .filter((title) => title.login === login.toLowerCase())
+    .map((title) => title.month)
+
 /**
  * The sample players' daily contributions for last month and this one, so their league points read as
  * `leaguePoints`: full days from the 1st, the rest on the next day, as far as the month has gone.

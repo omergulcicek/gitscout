@@ -42,7 +42,7 @@ const league: MyLeague = {
   name: "Kod Sevenler",
   members: 8,
   faces: ["ada", "linus", "grace", "ken", "dennis"].map(face),
-  standing: { place: 2, points: 94 },
+  standing: { place: 2, points: 94, lastPoints: 0 },
   daysLeft: 20
 }
 

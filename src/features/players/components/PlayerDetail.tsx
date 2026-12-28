@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react"
 import { cn } from "cn"
 
 import type { CardOccasion } from "@/types/card-preview.types"
+import type { PlayerDetail as PlayerDetailData } from "@/types/player.types"
 import type { ProfileSetupProps } from "@/types/profile-setup.types"
 import { CREATOR_CARD_BY_ID } from "@/constants/creator-cards.constants"
 import type { CountryCode } from "@/constants/player-country.constants"
@@ -16,18 +17,21 @@ import { creatorCardFor } from "@/helpers/card/creator-card"
 import { isHalloween, isNewYear, isRepublicDay } from "@/helpers/card/special-days"
 import { profileCompanies } from "@/helpers/company/company-name"
 import { isGithubStar } from "@/helpers/github-star"
+import { monthStart } from "@/helpers/league-month"
 import { getLangParam } from "@/helpers/localized-url"
 import { playerCountry } from "@/helpers/player-country"
 import { rarityLabel } from "@/helpers/player-text"
 import { sameLogin } from "@/helpers/same-login"
 import { computeRarity } from "@/helpers/scoring/score-player"
 
+import { useDevPreview } from "@/hooks/use-dev-preview"
 import { usePlayerCompanyLeague } from "@/hooks/use-league"
 import { usePlayer } from "@/hooks/use-player"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { CardTilt } from "@/components/shared/player/CardTilt"
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
+import { RevealConfetti } from "@/components/shared/player/RevealConfetti"
 import { SocialLinks } from "@/components/shared/SocialLinks"
 import { buttonVariants } from "@/components/ui/button"
 import { AiTools } from "@/features/players/components/AiTools"
@@ -39,6 +43,7 @@ import { CountryLink } from "@/features/players/components/CountryLink"
 import { DreamTeamSection } from "@/features/players/components/DreamTeamSection"
 import { GithubStarBadge } from "@/features/players/components/GithubStarBadge"
 import { HallOfFameBadge } from "@/features/players/components/HallOfFameBadge"
+import { LeagueTitleBadge } from "@/features/players/components/LeagueTitleBadge"
 import { LevelUpDialog } from "@/features/players/components/LevelUpDialog"
 import { LevelUpReplayButton } from "@/features/players/components/LevelUpReplayButton"
 import { NextRarityProgress } from "@/features/players/components/NextRarityProgress"
@@ -52,7 +57,6 @@ import { ReadmeBadgeSection } from "@/features/players/components/ReadmeBadgeSec
 import { RecapPreviewPanel } from "@/features/players/components/RecapPreviewPanel"
 import { RefreshNote } from "@/features/players/components/RefreshNote"
 import { RemoveCardLink } from "@/features/players/components/RemoveCardLink"
-import { RevealConfetti } from "@/features/players/components/RevealConfetti"
 import { RevealReplayButton } from "@/features/players/components/RevealReplayButton"
 import { ScoreIncludes } from "@/features/players/components/ScoreIncludes"
 import { ScoutReport } from "@/features/players/components/ScoutReport"
@@ -69,6 +73,7 @@ import { useCardLookup } from "@/features/players/hooks/use-card-lookup"
 import { useCardReveal } from "@/features/players/hooks/use-card-reveal"
 import { useEasedCount } from "@/features/players/hooks/use-eased-count"
 import { useLevelUp } from "@/features/players/hooks/use-level-up"
+import { useOwnerProgress } from "@/features/players/hooks/use-owner-progress"
 import { useProfileSetupOffer } from "@/features/players/hooks/use-profile-setup-offer"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -89,9 +94,16 @@ type PlayerDetailProps = {
   ProfileSetup: ComponentType<ProfileSetupProps>
   /** The tip about private contributions, drawn by the account feature. */
   renderPrivateTip: (login: string) => ReactNode
+  /** The owner's league title moment, drawn by the league feature; shown once nothing else is celebrating. */
+  renderLeagueWin: (player: PlayerDetailData) => ReactNode
 }
 
-export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: PlayerDetailProps) {
+export function PlayerDetail({
+  username,
+  ProfileSetup,
+  renderPrivateTip,
+  renderLeagueWin
+}: PlayerDetailProps) {
   const { data: savedPlayer } = usePlayer(username)
   // The country picked in the setup shows on the card before it's saved; `null` means the GitHub location.
   const [setupCountry, setSetupCountry] = useState<CountryCode | null | undefined>(undefined)
@@ -154,6 +166,9 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
   }, [ownVisit])
   // Only the signed-in owner: anyone else opening the page first would otherwise see their moment.
   const levelUpState = useLevelUp(player.login, player.ovr, ownVisit && !birthday)
+  const progress = useOwnerProgress(ownVisit)
+  const titlePreview = useDevPreview("title")
+  const leagueTitles = titlePreview ? [monthStart(now, -1)] : player.leagueTitles
   // A reveal owns the card while it plays: a level-up under it would count, celebrate and open its dialog early.
   const levelUp = revealing
     ? { ...levelUpState, levelUp: null, ovr: player.ovr, done: false }
@@ -314,14 +329,19 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
               onDismiss={levelUp.dismiss}
             />
           ) : null}
+          {/* The level-up comes first: it is known only once the owner's progress is in. */}
+          {titlePreview || (ownVisit && !progress.isPending && !levelUp.levelUp)
+            ? renderLeagueWin(player)
+            : null}
           <PlayerRank ranking={player.ranking} position={player.position} />
           {player.weeklyRise ? <WeeklyRiseBadge rise={player.weeklyRise} /> : null}
           {/* Uses the real score: a birthday card shows 100, and during the reveal it would give it away. */}
           {showScoreNotes ? <NextRarityProgress ovr={player.ovr} /> : null}
-          {isGithubStar(player.login) || creatorCard ? (
+          {isGithubStar(player.login) || creatorCard || leagueTitles.length > 0 ? (
             <div className="flex flex-wrap justify-center gap-2">
               {isGithubStar(player.login) ? <GithubStarBadge /> : null}
               {creatorCard ? <HallOfFameBadge /> : null}
+              <LeagueTitleBadge months={leagueTitles} />
             </div>
           ) : null}
           <CardActions

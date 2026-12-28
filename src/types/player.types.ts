@@ -650,4 +650,6 @@ export type PlayerDetail = ScoredPlayer & {
    * between the last two snapshots for anyone else, as on the risers page. Null unless it rose.
    */
   weeklyRise: { before: number; after: number } | null
+  /** Months won in a friend league (YYYY-MM-DD), newest first; never which league. */
+  leagueTitles: string[]
 }

@@ -6,6 +6,7 @@ import type { Rarity } from "@/types/player.types"
 import { usePauseOffscreen } from "@/hooks/use-pause-offscreen"
 
 import { RarityChip } from "@/components/shared/player/RarityChip"
+import { PixelCrown } from "@/features/leagues/components/PixelCrown"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 import type { Locale } from "@/paraglide/runtime.js"
@@ -223,20 +224,5 @@ export function LeagueStory({ className, fill = false }: LeagueStoryProps) {
         <p className="league-story-moral text-sm text-muted-foreground">{m.home_league_moral()}</p>
       )}
     </div>
-  )
-}
-
-/** The champion's crown in square blocks, three points over a band. */
-function PixelCrown({ className }: { className?: string }) {
-  return (
-    <svg
-      width={18}
-      height={12}
-      viewBox="0 0 9 6"
-      shapeRendering="crispEdges"
-      className={cn("text-github-star", className)}
-    >
-      <path fill="currentColor" d="M0 1h1v1h1v1h1V2h1V0h1v2h1v1h1V2h1V1h1v5H0z" />
-    </svg>
   )
 }

@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react"
 
+import { cn } from "cn"
+
 const COLORS = [
   "var(--frame-1)",
   "var(--frame-2)",
@@ -61,13 +63,16 @@ function topPieces(): Piece[] {
 }
 
 /**
- * The celebration for a freshly revealed gold or icon card: two bursts fired in from the left and right
+ * The celebration for a freshly revealed gold or icon card, a level-up or a league title: two bursts fired in from the left and right
  * edges plus a light rain from the top. Plays once; hidden when the visitor prefers reduced motion.
  */
-export function RevealConfetti() {
+export function RevealConfetti({ className }: { className?: string }) {
   const pieces = [...sidePieces("left"), ...sidePieces("right"), ...topPieces()]
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
+    <div
+      aria-hidden
+      className={cn("pointer-events-none fixed inset-0 z-40 overflow-hidden", className)}
+    >
       {pieces.map((piece) => (
         <span key={piece.key} className="reveal-confetti-piece" style={piece.style} />
       ))}
