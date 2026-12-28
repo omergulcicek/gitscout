@@ -167,6 +167,7 @@ export function PlayerDetail({
   // Only the signed-in owner: anyone else opening the page first would otherwise see their moment.
   const levelUpState = useLevelUp(player.login, player.ovr, ownVisit && !birthday)
   const progress = useOwnerProgress(ownVisit)
+  const statsPreview = useDevPreview("stats")
   const titlePreview = useDevPreview("title")
   const leagueTitles = titlePreview ? [monthStart(now, -1)] : player.leagueTitles
   // A reveal owns the card while it plays: a level-up under it would count, celebrate and open its dialog early.
@@ -362,8 +363,8 @@ export function PlayerDetail({
             <SeasonLinks login={player.login} seasons={player.seasons} />
           </div>
           {/* Loads after the page, so it sits last: nothing above it moves when it arrives. */}
-          {isOwner && !revealing ? (
-            <OwnerProgress rank={player.ranking.overall} total={player.ranking.total} />
+          {(isOwner && !revealing) || statsPreview ? (
+            <OwnerProgress player={player} preview={statsPreview} />
           ) : null}
         </aside>
 
