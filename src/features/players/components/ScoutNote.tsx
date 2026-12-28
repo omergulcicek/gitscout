@@ -74,8 +74,6 @@ const PEER_LABELS: Record<PeerMetric, () => string> = {
 const LEVER_TEXT: Record<LeverId, (inputs: { count: string }) => string> = {
   prs: m.scout_lever_prs,
   reviews: m.scout_lever_reviews,
-  stars: m.scout_lever_stars,
-  followers: m.scout_lever_followers,
   contributions: m.scout_lever_contributions,
   days: m.scout_lever_days
 }

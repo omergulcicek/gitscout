@@ -6,8 +6,11 @@ import { computeOvr } from "@/helpers/scoring/score-player"
 
 import { nextRarity } from "@/features/players/helpers/next-rarity"
 
-/** A count the card's formula scores; a goal says how much more of it would move a stat. */
-export type LeverId = "prs" | "reviews" | "stars" | "followers" | "contributions" | "days"
+/**
+ * A count the card's formula scores; a goal says how much more of it would move a stat. Stars and followers are left
+ * out: others give them, so a goal would only push people to chase them.
+ */
+export type LeverId = "prs" | "reviews" | "contributions" | "days"
 
 type Lever = {
   stat: StatKey
@@ -20,12 +23,6 @@ type Lever = {
 const LEVERS: Record<LeverId, Lever> = {
   prs: { stat: "rep", part: "rep_prs", count: (s) => (s.key === "rep" ? s.prs : null) },
   reviews: { stat: "rep", part: "rep_reviews", count: (s) => (s.key === "rep" ? s.reviews : null) },
-  stars: { stat: "imp", part: "imp_stars", count: (s) => (s.key === "imp" ? s.stars : null) },
-  followers: {
-    stat: "com",
-    part: "com_followers",
-    count: (s) => (s.key === "com" ? s.followers : null)
-  },
   contributions: {
     stat: "act",
     part: "act_contributions",
@@ -40,15 +37,16 @@ const LEVERS: Record<LeverId, Lever> = {
 }
 
 /** Counts that only grow, so a tier path stays true while the player works towards it. */
-const TIER_LEVERS: readonly LeverId[] = ["prs", "reviews", "stars", "followers"]
+const TIER_LEVERS: readonly LeverId[] = ["prs", "reviews"]
 
-/** The counts that can move each stat, in the order a tie is settled. Seniority has none: only time moves it. */
+/**
+ * The counts that can move each stat, in the order a tie is settled. Seniority has none, as only time moves it; impact and
+ * community have none, as only other people move them.
+ */
 const GOAL_LEVERS: Partial<Record<StatKey, readonly LeverId[]>> = {
   rep: ["prs", "reviews"],
   con: ["days"],
-  act: ["contributions"],
-  imp: ["stars"],
-  com: ["followers"]
+  act: ["contributions"]
 }
 
 const STRONG_FROM = 70
@@ -57,10 +55,7 @@ const STRONG_FROM = 70
 export type Horizon = "short" | "medium"
 
 type HorizonRule = {
-  /**
-   * The most a goal asks for. Stars and followers aren't in the developer's hands, so they get only a modest
-   * share of what the player already has.
-   */
+  /** The most a goal asks for. */
   limit: Record<LeverId, (count: number) => number>
   /** How many points the goal lifts a weak stat (stopping at 70) and a strong one. */
   weakStep: number
@@ -76,9 +71,7 @@ const HORIZONS: Record<Horizon, HorizonRule> = {
       prs: () => 10,
       reviews: () => 20,
       contributions: (count) => Math.max(75, Math.round(count * 0.08)),
-      days: () => 15,
-      stars: (count) => Math.max(10, Math.round(count * 0.03)),
-      followers: (count) => Math.max(10, Math.round(count * 0.03))
+      days: () => 15
     },
     weakStep: 3,
     strongStep: 2,
@@ -90,9 +83,7 @@ const HORIZONS: Record<Horizon, HorizonRule> = {
       prs: () => 50,
       reviews: () => 100,
       contributions: (count) => Math.max(300, Math.round(count * 0.3)),
-      days: () => 60,
-      stars: (count) => Math.max(50, Math.round(count * 0.1)),
-      followers: (count) => Math.max(50, Math.round(count * 0.1))
+      days: () => 60
     },
     weakStep: 10,
     strongStep: 5,
