@@ -9,6 +9,7 @@ import { usernameSchema } from "@/schemas/player.schema"
 import { pageCachePolicy } from "@/helpers/cacheable-page"
 import { toListPlayer, withLiveEntry } from "@/helpers/list-player"
 import { playerCountry } from "@/helpers/player-country"
+import { listLanguages } from "@/helpers/player-language"
 import { profileRise } from "@/helpers/profile-rise"
 import { benchmarkPool, computeBenchmarks } from "@/helpers/scoring/benchmarks"
 import { computeRanking } from "@/helpers/scoring/score-player"
@@ -68,7 +69,8 @@ export const getPlayer = createServerFn({ method: "GET" })
     if (policy) cacheServerFnAnswer(policy)
     return {
       ...player,
-      ranking: computeRanking(player, all),
+      // The list entry carries the languages; a card not listed yet takes them from its own summary.
+      ranking: computeRanking({ ...listLanguages(player), ...card }, all),
       benchmarks: computeBenchmarks(player, pool.players),
       benchmarkPool: { position: pool.position, total: pool.players.length },
       tierPeers: tierPeers(player, all),

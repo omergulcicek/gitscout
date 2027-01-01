@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { ListPlayer } from "@/types/player.types"
 
 import { playerBadgeResponse } from "@/features/og/server/badge.server"
-import { getBadgePlayer } from "@/server/player-reads.server"
+import { getBadgeCountryRank, getBadgePlayer } from "@/server/player-reads.server"
 
 vi.mock("@/server/player-reads.server", () => ({
-  getBadgePlayer: vi.fn()
+  getBadgePlayer: vi.fn(),
+  getBadgeCountryRank: vi.fn()
 }))
 
 const stat = (key: string, value: number) => ({ key, value })
@@ -134,6 +135,28 @@ describe("playerBadgeResponse", () => {
       { type: "card", size: "full" }
     )
     expect(card.headers.get("Location")).toBe("/badge/Octocat.svg")
+  })
+
+  it("adds the flag and country rank only when asked, leaving the plain strip as it was", async () => {
+    vi.mocked(getBadgePlayer).mockResolvedValue({ player: PLAYER, rank: 1 })
+    vi.mocked(getBadgeCountryRank).mockResolvedValue({ country: "TR", rank: 150, total: 2841 })
+    const badge = async (search: string, rank?: "country") => {
+      const url = new URL(`https://gitscout.io/badge/Octocat.svg${search}`)
+      const response = await playerBadgeResponse("Octocat", url, { rank })
+      expect(response.status).toBe(200)
+      return response.text()
+    }
+
+    const plain = await badge("")
+    expect(getBadgeCountryRank).not.toHaveBeenCalled()
+    expect(plain).not.toContain("<image")
+
+    const ranked = await badge("?rank=country", "country")
+    expect(ranked).toContain('<image href="data:image/svg+xml')
+    expect(ranked).toContain("Türkiye #150/2841")
+
+    vi.mocked(getBadgeCountryRank).mockResolvedValue(null)
+    expect(await badge("?rank=country", "country")).toBe(plain)
   })
 
   it("returns the unranked code badge for an unknown login", async () => {

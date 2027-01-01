@@ -41,7 +41,7 @@ describe("readmeBadgeSnippet", () => {
     )
   })
 
-  it.each(["mini", "medium", "full", "code"] as const)(
+  it.each(["mini", "mini-rank", "medium", "full", "code"] as const)(
     "llms.txt içindeki %s örneğiyle aynı biçimde",
     (size) => {
       const llms = readFileSync("public/llms.txt", "utf8")

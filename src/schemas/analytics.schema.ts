@@ -276,9 +276,9 @@ export const CTA_PLACEMENTS = [
   "profile_email",
   "profile_risers",
   // The rank cells under the card, each counted apart.
-  "profile_rank_overall",
-  "profile_rank_position",
   "profile_rank_country",
+  "profile_rank_position",
+  "profile_rank_language",
   "profile_position",
   "profile_country",
   "profile_hall_of_fame",
@@ -504,6 +504,8 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     size: z.enum(["mini", "medium", "full"]).optional(),
     // The code badge came later still, then the pixel art and LEGO cards; none of them has a card size.
     type: z.enum(["card", "code", "pixel", "lego"]).optional(),
+    // Set when the mini badge was copied with the country rank.
+    rank: z.literal("country").optional(),
     locale: z.enum(["en", "tr"]).optional()
   })
 ])

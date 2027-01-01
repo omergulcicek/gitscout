@@ -335,6 +335,8 @@ export type PlayerRanking = {
   positionTotal: number
   /** Rank among the developers of the player's own country; null when the country is unknown. */
   inCountry: { country: CountryCode; rank: number; total: number } | null
+  /** Rank among the developers of the player's biggest language that has a filter; null when they have none. */
+  inLanguage: { language: Language; rank: number; total: number } | null
 }
 
 export type ScoredPlayer = {
