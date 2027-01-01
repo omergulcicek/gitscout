@@ -2,7 +2,7 @@ import { AMBIGUOUS_ISO_CODES, LOCATION_ALIASES } from "@/constants/location-coun
 import { COUNTRIES } from "@/constants/player-country.constants"
 import type { CountryCode } from "@/constants/player-country.constants"
 
-const MAX_ALIAS_WORDS = 3
+const MAX_ALIAS_WORDS = 5
 
 /**
  * Normalizes for a comparison independent of case, accents and Turkish characters:
