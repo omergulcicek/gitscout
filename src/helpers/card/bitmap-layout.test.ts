@@ -7,6 +7,7 @@ describe("layoutBitmapText", () => {
     expect(layoutBitmapText("I", "en")).toEqual({
       width: 3,
       rows: 5,
+      letterTop: 0,
       cells: [
         { x: 0, y: 0 },
         { x: 1, y: 0 },
@@ -52,6 +53,7 @@ describe("layoutBitmapText", () => {
   it("keeps room for accents when asked, so rows of text line up", () => {
     const plain = layoutBitmapText("I", "en", { reserve: true })
     expect(plain?.rows).toBe(8)
+    expect(plain?.letterTop).toBe(2)
     expect(plain?.cells).toContainEqual({ x: 0, y: 2 })
     expect(layoutBitmapText("Ş", "tr", { reserve: true })?.rows).toBe(8)
   })
@@ -62,6 +64,11 @@ describe("layoutBitmapText", () => {
   })
 
   it("has no blocks for empty text", () => {
-    expect(layoutBitmapText("", "en")).toEqual({ width: 1, rows: 5, cells: [] })
+    expect(layoutBitmapText("", "en")).toEqual({
+      width: 1,
+      rows: 5,
+      letterTop: 0,
+      cells: []
+    })
   })
 })
