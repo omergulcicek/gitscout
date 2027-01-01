@@ -40,7 +40,7 @@ export function CardHistoryPage({ signIn }: CardHistoryPageProps) {
       {isPending ? (
         <>
           <PageHeader title={m.history_title()} />
-          <Skeleton className="h-120 w-80 rounded-[28px]" />
+          <ShelfSkeleton />
         </>
       ) : viewer ? (
         <>
@@ -60,7 +60,7 @@ function Shelf({ login }: { login: string }) {
   const { data: cards, isPending } = useMyYearCards()
   const live = useQuery(playerQueryOptions(login))
 
-  if (isPending || live.isPending) return <Skeleton className="h-120 w-80 rounded-[28px]" />
+  if (isPending || live.isPending) return <ShelfSkeleton />
 
   const byYear = new Map((cards ?? []).map((card) => [card.year, card]))
   const now = new Date()
@@ -82,6 +82,20 @@ function Shelf({ login }: { login: string }) {
         )
       })}
     </ol>
+  )
+}
+
+/** Two cards, the live one and the last kept year, so the shelf does not grow sideways when it loads. */
+function ShelfSkeleton() {
+  return (
+    <div className="flex flex-wrap justify-center gap-x-8 gap-y-10 sm:justify-start">
+      {[0, 1].map((slot) => (
+        <div key={slot} className="flex flex-col items-center gap-3">
+          <Skeleton className="h-120 w-80 rounded-[28px] max-[351px]:[zoom:0.9]" />
+          <Skeleton className="h-5 w-28" />
+        </div>
+      ))}
+    </div>
   )
 }
 
