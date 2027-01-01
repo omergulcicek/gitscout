@@ -8,6 +8,7 @@ import { siteConfig } from "@/config/site.config"
 
 import { ogVersion } from "@/helpers/card/og-version"
 import { getLangParam, hreflangLinks } from "@/helpers/localized-url"
+import { playerDescription } from "@/helpers/player-description"
 import { isFormerLogin } from "@/helpers/renamed-login"
 import { profileJsonLd } from "@/helpers/seo-json-ld"
 
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/{-$lang}/u/$username")({
     const prefix = params.lang ? `/${params.lang}` : ""
     const version = ogVersion(Date.parse(loaderData.fetchedAt))
     const image = `${siteConfig.url}${prefix}/og/${loaderData.login}?v=${version}`
-    const description = m.og_description({ name: loaderData.name, ovr: loaderData.ovr })
+    const description = playerDescription(loaderData)
     return {
       meta: [
         { title },
