@@ -6,7 +6,7 @@ import * as m from "@/paraglide/messages.js"
 /**
  * Parts of the badge code; the settings page row colors it with them. Since English is the default,
  * the language appears in the address only when another language is chosen; existing README addresses don't change.
- * The parameters keep the badge routes' canonical order (type, size, lang), so a pasted address is never redirected.
+ * The parameters keep the badge routes' canonical order (type, size, rank, lang), so a pasted address is never redirected.
  * The mini strip and the code badge are SVGs with their own size, so they need no
  * `width` and stay Markdown.
  */
@@ -18,6 +18,7 @@ export function readmeBadgeParts(
 ) {
   const params = new URLSearchParams()
   if (style === "code") params.set("type", style)
+  else if (style === "mini-rank") params.set("rank", "country")
   else if (style !== "mini") params.set("size", style)
   if (locale !== "en") params.set("lang", locale)
   const query = params.size > 0 ? `?${params.toString()}` : ""
@@ -48,7 +49,7 @@ export function readmeBadgeSnippet(
 }
 
 /**
- * The AI prompt that adds the badge to the README: the mini strip and the code badge have their own, the cards name their size. A
+ * The AI prompt that adds the badge to the README: the mini strips and the code badge have their own, the cards name their size. A
  * language other than English is appended, so the agent asks for the badge in that language.
  */
 export function readmeBadgePrompt(
@@ -61,13 +62,16 @@ export function readmeBadgePrompt(
   const prompt =
     style === "mini"
       ? m.readme_prompt({ url, username: login })
-      : style === "code"
-        ? m.readme_prompt_code({ url, username: login })
-        : m.readme_prompt_card({ url, username: login, size: style })
+      : style === "mini-rank"
+        ? m.readme_prompt_rank({ url, username: login })
+        : style === "code"
+          ? m.readme_prompt_code({ url, username: login })
+          : m.readme_prompt_card({ url, username: login, size: style })
   return locale === "en" ? prompt : `${prompt} ${m.readme_prompt_lang({ lang: locale })}`
 }
 
-/** The picked option as the analytics event records it: a card size, or the badge type. */
+/** The picked option as the analytics event records it: a card size, the mini strip with its rank, or the badge type. */
 export function badgeEventStyle(style: BadgeStyle) {
+  if (style === "mini-rank") return { size: "mini", rank: "country" } as const
   return style === "code" ? { type: style } : { size: style }
 }

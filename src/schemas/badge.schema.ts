@@ -28,8 +28,13 @@ export const codeBadgeSizeSchema = z.enum(["medium", "full"])
 
 export type CodeBadgeSize = z.infer<typeof codeBadgeSizeSchema>
 
-/** The options in the README picker: the three card sizes and the code badge. */
-export const badgeStyleSchema = z.enum([...badgeSizeSchema.options, "code"])
+/** What the mini badge adds after the rating, chosen with `?rank=`; without it the badge shows the rating alone. */
+export const badgeRankSchema = z.enum(["country"])
+
+export type BadgeRank = z.infer<typeof badgeRankSchema>
+
+/** The options in the README picker: the three card sizes, the mini strip with the country rank and the code badge. */
+export const badgeStyleSchema = z.enum([...badgeSizeSchema.options, "mini-rank", "code"])
 
 export type BadgeStyle = z.infer<typeof badgeStyleSchema>
 

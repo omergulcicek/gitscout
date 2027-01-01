@@ -28,6 +28,8 @@ type PlayerBadgeInput = {
   locale?: BadgeLocale
   /** Today's design if omitted. */
   design?: CardDesign
+  /** The rank in the player's country, drawn after the rating; `spoken` reads it out. Only the 2027 strip draws it. */
+  countryRank?: { flag: string; rank: number; spoken: string } | undefined
 }
 
 const DRAWINGS = {
@@ -50,8 +52,17 @@ function playerBadgeText({ ovr, rarity, locale = "en", design }: PlayerBadgeInpu
 
 /** Badge of a player who has a card; the server response and the preview on the profile page use the same output. */
 export function playerBadgeSvg(input: PlayerBadgeInput): string {
-  const { render } = DRAWINGS[designOf(input.design)]
-  return render({ ...playerBadgeText(input), tone: input.rarity })
+  const text = playerBadgeText(input)
+  const { countryRank } = input
+  if (countryRank && designOf(input.design) === "2027") {
+    return renderSkylineBadgeSvg({
+      ...text,
+      spoken: `${text.spoken} · ${countryRank.spoken}`,
+      tone: input.rarity,
+      rank: { flag: countryRank.flag, text: `#${countryRank.rank}` }
+    })
+  }
+  return DRAWINGS[designOf(input.design)].render({ ...text, tone: input.rarity })
 }
 
 /** Pixel size of `playerBadgeSvg` for the same input, for the `<img>` width and height. */

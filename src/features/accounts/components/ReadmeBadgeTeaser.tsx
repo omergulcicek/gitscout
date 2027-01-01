@@ -5,6 +5,8 @@ import { Bot, Code } from "lucide-react"
 import type { ListPlayer } from "@/types/player.types"
 import type { BadgeLocale, BadgeStyle } from "@/schemas/badge.schema"
 
+import { playerCountry } from "@/helpers/player-country"
+
 import { useReadmeBadgeCopy } from "@/hooks/use-readme-badge-copy"
 
 import { ReadmeBadgeLocaleTabs } from "@/components/shared/readme-badge/ReadmeBadgeLocaleTabs"
@@ -44,7 +46,11 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <ReadmeBadgeStyleTabs value={style} onChange={setStyle} />
+        <ReadmeBadgeStyleTabs
+          value={style}
+          onChange={setStyle}
+          hasCountry={playerCountry(player) !== undefined}
+        />
         <ReadmeBadgeLocaleTabs value={locale} onChange={setLocale} />
       </div>
       <ReadmeBadgePreview player={player} style={style} locale={locale} />

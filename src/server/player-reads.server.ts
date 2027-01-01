@@ -7,6 +7,7 @@ import { usernameSchema } from "@/schemas/player.schema"
 
 import { toListPlayer, withLiveEntry } from "@/helpers/list-player"
 import { playerCountry } from "@/helpers/player-country"
+import { computeCountryRank } from "@/helpers/scoring/score-player"
 import { computeSeason, SEASON_YEAR, seasonStanding } from "@/helpers/season/season"
 import { frozenSeasonFacts, isFreezeWindow, isSeasonClosed } from "@/helpers/season/season-freeze"
 import type { SeasonRival } from "@/helpers/season/season-highlight"
@@ -54,6 +55,11 @@ export const getBadgePlayer = createServerOnlyFn(
     const player = players[index]
     return player ? { rank: index + 1, player } : null
   }
+)
+
+/** A badge player's rank in their country, counted in the same cached list; null when the country is unknown. */
+export const getBadgeCountryRank = createServerOnlyFn(async (player: ListPlayer) =>
+  computeCountryRank(player, await cachedPlayers())
 )
 
 /**

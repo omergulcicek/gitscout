@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { badgeLocaleSchema, badgeTypeSchema, codeBadgeSizeSchema } from "@/schemas/badge.schema"
+import {
+  badgeLocaleSchema,
+  badgeRankSchema,
+  badgeTypeSchema,
+  codeBadgeSizeSchema
+} from "@/schemas/badge.schema"
 
 import { retiredBadgeTarget } from "@/features/og/helpers/retired-badge"
 import { playerBadgeResponse } from "@/features/og/server/badge.server"
@@ -8,7 +13,7 @@ import { redirectTo } from "@/features/og/server/og-image.server"
 
 /**
  * The badge added to profile READMEs; the address is permanent and does not depend on a language prefix. The language is chosen with `?lang=tr`;
- * a missing or unrecognised language falls back to English. `?type=code` draws the code badge, `?size=full` scales it up;
+ * a missing or unrecognised language falls back to English. `?type=code` draws the code badge, `?size=full` scales it up; `?rank=country` adds the country rank to the mini strip;
  * unknown values fall back to the defaults so the README does not break. The retired pixel art and LEGO badges go to
  * the full card instead of the strip.
  */
@@ -31,7 +36,11 @@ export const Route = createFileRoute("/badge/{$username}.svg")({
           .optional()
           .catch(undefined)
           .parse(url.searchParams.get("size") ?? undefined)
-        return playerBadgeResponse(params.username, url, { locale, type, size })
+        const rank = badgeRankSchema
+          .optional()
+          .catch(undefined)
+          .parse(url.searchParams.get("rank") ?? undefined)
+        return playerBadgeResponse(params.username, url, { locale, type, size, rank })
       }
     }
   }

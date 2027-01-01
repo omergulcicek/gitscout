@@ -10,7 +10,8 @@ describe("mini README badge outlines", () => {
     const text = [
       m.badge_label({}, options),
       m.badge_not_ranked({}, options),
-      m.badge_rating({ ovr: "0123456789" }, options)
+      m.badge_rating({ ovr: "0123456789" }, options),
+      "#"
     ].join("")
     expect([...text].filter((char) => !(char in BADGE_GLYPHS))).toEqual([])
   })

@@ -7,6 +7,7 @@ import type { ListPlayer } from "@/types/player.types"
 import type { BadgeLocale, BadgeStyle } from "@/schemas/badge.schema"
 
 import { trackFeatureOnce } from "@/lib/analytics"
+import { playerCountry } from "@/helpers/player-country"
 
 import { useReadmeBadgeCopy } from "@/hooks/use-readme-badge-copy"
 
@@ -85,7 +86,11 @@ export function ReadmeBadgeContent({ player, stickyActions = false }: ReadmeBadg
 
   return (
     <div className="@container flex flex-col gap-4">
-      <ReadmeBadgeStyleTabs value={style} onChange={setStyle} />
+      <ReadmeBadgeStyleTabs
+        value={style}
+        onChange={setStyle}
+        hasCountry={playerCountry(player) !== undefined}
+      />
 
       <div className="grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_20rem] @2xl:items-start">
         <ReadmeBadgePreview

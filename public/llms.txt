@@ -32,6 +32,14 @@ Full:
 <a href="https://gitscout.io/u/<username>"><img src="https://gitscout.io/badge/<username>.png?size=full" alt="Gitscout" width="320"></a>
 ```
 
+### Mini badge with the country rank
+
+The mini badge can also show the player's rank in their country, with the flag, after the rating. Use it only when the user asks for the country rank (`rank: country`). Without a known country it shows the plain mini badge. Use the snippet exactly as written, as Markdown:
+
+```md
+[![Gitscout](https://gitscout.io/badge/<username>.svg?rank=country)](https://gitscout.io/u/<username>)
+```
+
 ### Code badge
 
 The badge also comes as a code snippet: the player drawn as an object in a dark editor (SVG), written in the language they use most (TypeScript when it is unknown). Use it only when the user asks for the code badge (`type: code`). Use the snippet exactly as written, as Markdown:
@@ -47,6 +55,7 @@ It is 360 px wide. For a larger one (480 px), add `size=full` after `type=code`:
 Every badge is English by default. For Turkish, add `lang=tr` to the image URL; use it only when the user asks for Turkish:
 
 - Mini: `https://gitscout.io/badge/<username>.svg?lang=tr`
+- Mini with the country rank: `https://gitscout.io/badge/<username>.svg?rank=country&lang=tr`
 - Cards: `https://gitscout.io/badge/<username>.png?size=medium&lang=tr` (or `size=full&lang=tr`)
 - Code: `https://gitscout.io/badge/<username>.svg?type=code&lang=tr` (`lang` always comes last)
 

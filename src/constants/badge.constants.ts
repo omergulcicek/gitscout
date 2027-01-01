@@ -3,8 +3,14 @@ import type { BadgeCardSize, BadgeSize, BadgeStyle, CodeBadgeSize } from "@/sche
 /** Order of the options in settings: smallest to largest. */
 export const BADGE_SIZES = ["mini", "medium", "full"] as const satisfies readonly BadgeSize[]
 
-/** The README picker's options: the card sizes, then the code badge. */
-export const BADGE_STYLES = [...BADGE_SIZES, "code"] as const satisfies readonly BadgeStyle[]
+/** The README picker's options: the mini strips, the cards, then the code badge. */
+export const BADGE_STYLES = [
+  "mini",
+  "mini-rank",
+  "medium",
+  "full",
+  "code"
+] as const satisfies readonly BadgeStyle[]
 
 /**
  * Drawing sizes of the card badges (CSS px). The PNG is rendered at double resolution and the README HTML

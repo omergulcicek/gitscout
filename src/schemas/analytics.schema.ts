@@ -504,6 +504,8 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     size: z.enum(["mini", "medium", "full"]).optional(),
     // The code badge came later still, then the pixel art and LEGO cards; none of them has a card size.
     type: z.enum(["card", "code", "pixel", "lego"]).optional(),
+    // Set when the mini badge was copied with the country rank.
+    rank: z.literal("country").optional(),
     locale: z.enum(["en", "tr"]).optional()
   })
 ])

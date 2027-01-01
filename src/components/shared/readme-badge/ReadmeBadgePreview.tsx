@@ -6,6 +6,7 @@ import type { ListPlayer } from "@/types/player.types"
 import type { BadgeLocale, BadgeStyle } from "@/schemas/badge.schema"
 
 import { codeBadgeSvg } from "@/helpers/card/code-badge-svg"
+import { readmeBadgeParts } from "@/helpers/card/readme-badge"
 import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/helpers/scoring/player-badge"
 
 import { BadgeCardPreview } from "@/components/shared/BadgeCardPreview"
@@ -47,6 +48,16 @@ function Badge({
         alt={alt}
         {...playerBadgeSize({ ovr, rarity, locale })}
         className="h-5 w-fit max-w-full"
+      />
+    )
+  }
+  if (style === "mini-rank") {
+    // The rank is counted in the whole list, which only the server has, so this one is the server's own image.
+    return (
+      <img
+        src={readmeBadgeParts("", login, style, locale).image}
+        alt={alt}
+        className="h-5 w-auto max-w-full"
       />
     )
   }
