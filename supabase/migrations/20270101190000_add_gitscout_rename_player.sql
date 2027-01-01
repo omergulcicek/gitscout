@@ -76,6 +76,8 @@ begin
   if p_keep_old then
     insert into gitscout.player_former_logins (login, github_id) values (v_old, p_github_id)
     on conflict (login) do update set github_id = excluded.github_id, renamed_at = now();
+  else
+    delete from gitscout.player_former_logins where login = v_old;
   end if;
 
   -- The account row otherwise learns the new name only at the next sign-in.
