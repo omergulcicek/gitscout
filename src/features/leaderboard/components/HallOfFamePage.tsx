@@ -38,13 +38,17 @@ export function HallOfFamePage() {
       title={m.hall_of_fame_title()}
       lead={m.hall_of_fame_lead()}
       cards={cards}
+      hasCompactPhone
       links={
         // The creators also have a filter on the leaderboard; this opens it, so they can be compared there.
         <Link
           to="/{-$lang}/leaderboard"
           params={{ lang }}
           search={{ hof: 1 }}
-          className={buttonVariants({ variant: "link", className: "h-auto w-fit px-0" })}
+          className={buttonVariants({
+            variant: "link",
+            className: "h-auto w-fit px-0 has-[>svg]:px-0!"
+          })}
         >
           <Trophy aria-hidden />
           {m.hall_of_fame_on_leaderboard()}

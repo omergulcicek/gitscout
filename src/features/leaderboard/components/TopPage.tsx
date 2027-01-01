@@ -18,11 +18,13 @@ import { sameLogin } from "@/helpers/same-login"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { TopIcon } from "@/components/shared/icons/TopIcon"
+import { PageBackdrop } from "@/components/shared/PageBackdrop"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { MiniPlayerCard } from "@/components/shared/player/MiniPlayerCard"
 import { PlayerCardMedium } from "@/components/shared/player/PlayerCardMedium"
 import { buttonVariants } from "@/components/ui/button"
 import { InviteButton } from "@/features/leaderboard/components/InviteButton"
+import { isMedalRank, RankMedal } from "@/features/leaderboard/components/RankMedal"
 import { TopProgressBar } from "@/features/leaderboard/components/TopProgressBar"
 import { useTop } from "@/features/leaderboard/hooks/use-top"
 import * as m from "@/paraglide/messages.js"
@@ -47,6 +49,7 @@ export function TopPage() {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-2 pb-20 outline-none sm:px-6"
     >
+      <PageBackdrop />
       <Link
         to="/{-$lang}/top"
         params={{ lang }}
@@ -58,11 +61,9 @@ export function TopPage() {
       <div className="flex flex-col gap-10">
         <PageHeader
           align={data.unlocked ? "center" : "start"}
+          // The title already names it, so only the flag or icon stands above.
           eyebrow={
-            <span className="inline-flex items-center gap-2">
-              <TopIcon subject={data} flagClassName="h-3.5" />
-              {topName(data)}
-            </span>
+            <TopIcon subject={data} flagClassName="mb-1.5 h-6" languageClassName="mb-1.5 size-8" />
           }
           title={topTitle(data)}
         >
@@ -76,7 +77,7 @@ export function TopPage() {
 
 function TopIntro({ data }: { data: Top }) {
   return (
-    <p className="max-w-2xl font-mono text-balance text-muted-foreground">
+    <p className="max-w-2xl text-balance text-muted-foreground">
       {topIntro(data)}{" "}
       {data.topPosition ? m.top_country_intro_role({ role: data.topPosition }) : null}
     </p>
@@ -99,9 +100,13 @@ function UnlockedTop({ data }: { data: Top }) {
       >
         {podium.map((player) => (
           <li key={player.login} className="flex flex-col items-center gap-2">
-            <span className="font-mono text-sm font-bold text-muted-foreground">
-              #{player.rank}
-            </span>
+            {isMedalRank(player.rank) ? (
+              <RankMedal rank={player.rank} />
+            ) : (
+              <span className="grid h-7 place-items-center font-card text-base font-bold text-muted-foreground">
+                {player.rank}
+              </span>
+            )}
             <Link
               to="/{-$lang}/u/$username"
               params={{ lang, username: player.login }}
@@ -129,7 +134,7 @@ function UnlockedTop({ data }: { data: Top }) {
               >
                 <span
                   className={cn(
-                    "text-center font-mono text-xs font-bold tabular-nums",
+                    "text-center font-card text-xs font-bold tabular-nums",
                     mine ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
@@ -157,7 +162,7 @@ function UnlockedTop({ data }: { data: Top }) {
             ? { country: serializeCountry(data.country) }
             : { language: serializeLanguage(data.language) }
         }
-        className={buttonVariants({ variant: "outline", className: "self-center" })}
+        className={buttonVariants({ variant: "gitscout-outline", className: "self-center" })}
       >
         {topFullTable(data)}
         <ArrowRight aria-hidden />
@@ -178,11 +183,11 @@ function LockedTop({ data }: { data: Top }) {
         <TopProgressBar total={data.total} min={data.min} />
         <p className="text-sm font-medium">{m.top_missing({ missing, name })}</p>
         <div className="flex flex-wrap gap-2">
-          <InviteButton name={name} slug={data.slug} variant="default" />
+          <InviteButton name={name} slug={data.slug} variant="gitscout" />
           <Link
             to="/{-$lang}"
             params={{ lang }}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}
           >
             {m.top_make_card()}
           </Link>
@@ -191,7 +196,7 @@ function LockedTop({ data }: { data: Top }) {
 
       {data.players.length > 0 ? (
         <section className="flex flex-col gap-4" aria-labelledby="members-heading">
-          <h2 id="members-heading" className="text-xl font-semibold">
+          <h2 id="members-heading" className="text-xl font-semibold text-balance">
             {m.top_locked_members()}
           </h2>
           <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">

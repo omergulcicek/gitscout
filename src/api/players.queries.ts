@@ -72,6 +72,7 @@ export const topQueryOptions = (slug: string) =>
 export type LeaderboardSliceParams = Pick<
   LeaderboardSearch,
   | "q"
+  | "around"
   | "pos"
   | "rarity"
   | "country"

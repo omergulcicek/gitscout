@@ -80,7 +80,7 @@ describe("ProfilePrompts", () => {
 
   it("offers a signed-out visitor a duel with this card, leagues and risers", () => {
     render(<ProfilePrompts player={player} readmeBadgeId="readme-badge" />)
-    expect(screen.getByText(m.similar_duel({ name: "Octo" }))).toBeTruthy()
+    expect(screen.getByText(m.prompt_duel_visitor_cta())).toBeTruthy()
     expect(screen.getByText(m.league_title())).toBeTruthy()
     expect(screen.getByText(m.risers_title())).toBeTruthy()
     // The get-your-card box sits beside the README badge further down, not in this row.
@@ -96,7 +96,7 @@ describe("ProfilePrompts", () => {
     expect(screen.queryByText(m.company_prompt_title({ name: "Virastack" }))).toBeNull()
     expect(screen.getByText(m.league_title())).toBeTruthy()
     expect(screen.getByText(m.risers_title())).toBeTruthy()
-    expect(screen.getByText(m.similar_duel({ name: "Octo" }))).toBeTruthy()
+    expect(screen.getByText(m.prompt_duel_visitor_cta())).toBeTruthy()
   })
 
   it("asks an unverified owner without a team to build one, beside a duel and the league", () => {

@@ -74,7 +74,7 @@ export function LeagueDraftRow({ onClose }: { onClose: () => void }) {
               />
             )}
           />
-          <Button type="submit" size="sm" disabled={isSubmitting}>
+          <Button variant="gitscout" type="submit" size="sm" disabled={isSubmitting}>
             {m.league_create()}
           </Button>
           <Button

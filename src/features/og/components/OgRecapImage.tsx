@@ -1,51 +1,34 @@
+import type { ReactNode } from "react"
+
 import type { SeasonReport } from "@/types/season.types"
-import { BADGE_SIGNATURE } from "@/constants/badge.constants"
-import { PLAYER_CARD_SIZE } from "@/constants/card-size.constants"
-import type { CountryCode } from "@/constants/player-country.constants"
 import { RECAP_VOLT } from "@/constants/recap-theme.constants"
 
-import { OG_DISPLAY_FONT_FAMILY, OG_FONT_FAMILY, OG_SIZE } from "@/lib/og-image"
-import { countryName, playerCountry } from "@/helpers/player-country"
+import { OG_FONT_FAMILY } from "@/lib/og-image"
+import { cardDesignOfYear } from "@/helpers/card/card-design"
+import { drawableName, fitCardName } from "@/helpers/card/card-name"
+import { countryName } from "@/helpers/player-country"
 import { growthPercent, number } from "@/helpers/player-text"
 import { seasonGrowth } from "@/helpers/season/season"
 import { dailyCell, dailyLevels } from "@/helpers/season/season-story"
 import type { SummaryFact } from "@/helpers/season/season-story"
 import { capitalize, monthName } from "@/helpers/season/season-summary-text"
 
-import { OgPlayerCard } from "@/components/shared/player/OgPlayerCard"
-import { OgFlag, ogFlagSrc } from "@/features/og/components/OgFlag"
-import { svgDataUri } from "@/features/og/helpers/svg-data-uri"
+import { OgFlag } from "@/features/og/components/OgFlag"
+import { OgSceneCard } from "@/features/og/components/OgSceneCard"
+import { OgTemplate } from "@/features/og/components/OgTemplate"
+import { OG_MUTED } from "@/features/og/constants/og.constants"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
 
-/**
- * The recap's link preview (1200×630), the page's wide picture drawn on the server: the card on the left, the
- * year beside it in volt, the count huge, the whole year day by day and the rest on a ruled strip. Drawn with
- * Satori: flex layout and inline styles only, so colours are mixed by hand and the calendar is laid out cell
- * by cell.
- */
-
-// Embedded at build time: the server function has no `public/` folder to read from once deployed.
-const LOGO_SVG = Object.values(
-  import.meta.glob<string>("/public/logo.svg", { query: "?raw", import: "default", eager: true })
-)[0]
-
-const PADDING_X = 60
-const GAP = 48
-/** Width of the column beside the card. */
-const COLUMN_WIDTH = OG_SIZE.width - PADDING_X * 2 - PLAYER_CARD_SIZE.width - GAP
-/** The calendar's cell and the gap between cells, so its 53 weeks fill the column. */
+/** The calendar's cell and the gap between cells; its 53 weeks set the width of the column beside the card. */
+const CELL = 11
 const CELL_GAP = 2
 const WEEKS = 53
-const CELL = Math.floor((COLUMN_WIDTH - (WEEKS - 1) * CELL_GAP) / WEEKS)
+const COLUMN_WIDTH = WEEKS * (CELL + CELL_GAP) - CELL_GAP
 /** How strong each calendar level is: a day without contributions faint, the busiest in full. */
 const CALENDAR_ALPHAS = [0.08, 0.32, 0.55, 0.78, 1] as const
 
-const INK_SOFT = "rgba(255,255,255,0.7)"
-const RULE = "rgba(255,255,255,0.25)"
-
-/** One of the year's numbers on the strip, with the place's flag beside its rank. */
-type StripItem = { key: string; label: string; value: string; country?: CountryCode | null }
+/** One of the year's numbers. */
+type RecapFigure = { key: string; label: string; value: string; color?: string; icon?: ReactNode }
 
 type OgRecapImageProps = {
   report: SeasonReport
@@ -53,6 +36,7 @@ type OgRecapImageProps = {
   facts: SummaryFact[]
 }
 
+/** The recap's link preview: the year's card, its numbers and the whole year day by day. */
 export function OgRecapImage({ report, avatar, facts }: OgRecapImageProps) {
   const { card, season } = report
   const year = season.year
@@ -63,14 +47,26 @@ export function OgRecapImage({ report, avatar, facts }: OgRecapImageProps) {
   const month = fact("month")
   const place = fact("place")
   const growth = season.previous ? seasonGrowth(season) : null
-  // The flag under the position, as on the story's card and the README badge.
-  const country = playerCountry(card)
-  const flag = country ? ogFlagSrc(country) : undefined
+  const name = fitCardName(drawableName(card.name, card.login), "full")
+  const title = m.recap_cover_title({ name, year })
 
-  const strip: StripItem[] = [
+  const figures: RecapFigure[] = [
+    contributions && {
+      key: "contributions",
+      label: m.season_summary_contributions(),
+      value: number(contributions.value),
+      color: RECAP_VOLT
+    },
+    growth !== null && {
+      key: "growth",
+      label: m.recap_cover_growth(),
+      value: growthPercent(Math.abs(growth)),
+      icon: <TrendIcon up={growth >= 0} />
+    },
+    { key: "stars", label: m.recap_cover_stars(), value: number(report.player.career.stars) },
     streak && {
       key: "streak",
-      label: m.recap_cover_streak(),
+      label: m.season_summary_streak(),
       value: m.recap_cover_days({ days: number(streak.value) })
     },
     month && {
@@ -82,200 +78,85 @@ export function OgRecapImage({ report, avatar, facts }: OgRecapImageProps) {
       key: "place",
       label: `${place.position} · ${place.country ? countryName(place.country) : m.recap_cover_world()}`,
       value: `#${number(place.rank)}`,
-      country: place.country
-    },
-    { key: "stars", label: m.recap_cover_stars(), value: number(report.player.career.stars) }
-  ].filter((item) => item !== undefined)
+      icon: place.country ? <OgFlag country={place.country} height={22} /> : undefined
+    }
+  ].filter((item) => typeof item === "object")
 
   return (
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        gap: GAP,
-        padding: `0 ${PADDING_X}px 40px`,
-        backgroundColor: "#070707",
-        backgroundImage:
-          "radial-gradient(ellipse 110% 50% at 50% 0%, rgba(255,255,255,0.035), transparent 80%)",
-        color: "#fff",
-        fontFamily: OG_FONT_FAMILY
-      }}
+    <OgTemplate
+      title={title}
+      accent={title.slice(name.length).trim()}
+      lead={`@${card.login} · GitHub`}
+      gap={52}
     >
-      <div style={{ display: "flex", filter: "drop-shadow(0 24px 40px rgba(0,0,0,0.7))" }}>
-        {/* The year's picture shows the card by its rarity: a Hall of Fame face could stop being true. */}
-        <OgPlayerCard player={card} avatar={avatar} flag={flag} plain />
+      {/* The year's picture shows the card by its rarity: a Hall of Fame face could stop being true. */}
+      <div style={{ display: "flex", fontFamily: OG_FONT_FAMILY }}>
+        <OgSceneCard player={card} avatar={avatar} design={cardDesignOfYear(year)} plain />
       </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 26, width: COLUMN_WIDTH }}>
+        <Figures items={figures.slice(0, 3)} />
+        <YearCalendar daily={season.daily} year={year} />
+        <Figures items={figures.slice(3)} />
+      </div>
+    </OgTemplate>
+  )
+}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 22, width: COLUMN_WIDTH }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <div style={{ display: "flex", fontSize: 18, fontWeight: 700, color: RECAP_VOLT }}>
-            @{card.login} · GitHub
+function Figures({ items }: { items: RecapFigure[] }) {
+  return (
+    <div style={{ display: "flex" }}>
+      {items.map((item) => (
+        <div
+          key={item.key}
+          style={{ display: "flex", flexDirection: "column", gap: 6, width: COLUMN_WIDTH / 3 }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              fontSize: 40,
+              fontWeight: 700,
+              lineHeight: 1,
+              color: item.color ?? "#fff"
+            }}
+          >
+            {item.value}
+            {item.icon ?? null}
           </div>
           <div
             style={{
               display: "flex",
-              fontFamily: OG_DISPLAY_FONT_FAMILY,
-              fontSize: 48,
-              fontWeight: 700,
+              fontSize: 20,
+              fontWeight: 600,
               lineHeight: 1.1,
-              letterSpacing: -1.6
+              color: OG_MUTED,
+              whiteSpace: "nowrap"
             }}
           >
-            {m.recap_card_title({ year })}
+            {item.label}
           </div>
         </div>
-
-        {contributions ? (
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 24 }}>
-            <div
-              style={{
-                display: "flex",
-                fontFamily: OG_DISPLAY_FONT_FAMILY,
-                fontSize: 112,
-                fontWeight: 700,
-                lineHeight: 0.85,
-                letterSpacing: -4,
-                color: RECAP_VOLT
-              }}
-            >
-              {number(contributions.value)}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4, paddingBottom: 6 }}>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: 15,
-                  fontWeight: 700,
-                  letterSpacing: 3,
-                  color: INK_SOFT
-                }}
-              >
-                {m.season_summary_contributions().toLocaleUpperCase(getLocale())}
-              </div>
-              {growth !== null ? (
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <TrendIcon up={growth >= 0} />
-                  <div
-                    style={{
-                      display: "flex",
-                      fontFamily: OG_DISPLAY_FONT_FAMILY,
-                      fontSize: 22,
-                      fontWeight: 700
-                    }}
-                  >
-                    {growthPercent(Math.abs(growth))}
-                  </div>
-                  <div style={{ display: "flex", fontSize: 15, color: INK_SOFT }}>
-                    {m.recap_cover_growth()}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
-
-        <YearCalendar daily={season.daily} year={year} />
-
-        <div
-          style={{
-            display: "flex",
-            borderTop: `1px solid ${RULE}`,
-            borderBottom: `1px solid ${RULE}`
-          }}
-        >
-          {strip.map((item, index) => (
-            <div
-              key={item.key}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 4,
-                flex: 1,
-                minWidth: 0,
-                paddingTop: 12,
-                paddingBottom: 12,
-                paddingLeft: index === 0 ? 0 : 14,
-                paddingRight: index === strip.length - 1 ? 0 : 14,
-                borderLeft: index === 0 ? "none" : `1px solid ${RULE}`
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  fontFamily: OG_DISPLAY_FONT_FAMILY,
-                  fontSize: 26,
-                  fontWeight: 700,
-                  lineHeight: 1.2,
-                  whiteSpace: "nowrap"
-                }}
-              >
-                {item.value}
-                {item.country ? <OgFlag country={item.country} height={18} /> : null}
-              </div>
-              <div
-                style={{
-                  display: "block",
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: 1,
-                  color: INK_SOFT,
-                  overflow: "hidden",
-                  whiteSpace: "nowrap",
-                  textOverflow: "ellipsis"
-                }}
-              >
-                {item.label.toLocaleUpperCase(getLocale())}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div
-        style={{
-          position: "absolute",
-          left: PADDING_X,
-          width: OG_SIZE.width - PADDING_X * 2,
-          // Satori drops `bottom` and `right` on this row, so it is placed by its top and width: 30px above the foot.
-          top: OG_SIZE.height - 30 - 22,
-          height: 22,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          fontSize: 15,
-          fontWeight: 700
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {LOGO_SVG ? <img src={svgDataUri(LOGO_SVG)} width={20} height={20} /> : null}
-          {BADGE_SIGNATURE}
-        </div>
-        <div style={{ display: "flex", color: INK_SOFT }}>{year}</div>
-      </div>
+      ))}
     </div>
   )
 }
 
-/** The change against last year's arrow, lucide's trend lines drawn by hand. */
+/** The change against last year, lucide's trend lines. */
 function TrendIcon({ up }: { up: boolean }) {
-  const color = up ? RECAP_VOLT : INK_SOFT
   return (
-    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2}>
-      <polyline
-        points={up ? "22 7 13.5 15.5 8.5 10.5 2 17" : "22 17 13.5 8.5 8.5 13.5 2 7"}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <polyline
-        points={up ? "16 7 22 7 22 13" : "16 17 22 17 22 11"}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg
+      width={34}
+      height={34}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={up ? RECAP_VOLT : OG_MUTED}
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={up ? "M22 7l-8.5 8.5-5-5L2 17" : "M22 17l-8.5-8.5-5 5L2 7"} />
+      <path d={up ? "M16 7h6v6" : "M16 17h6v-6"} />
     </svg>
   )
 }

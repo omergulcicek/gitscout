@@ -56,7 +56,7 @@ export function DuelNotFound({ left, right }: DuelNotFoundProps) {
         />
       </div>
       <div className="flex min-w-0 flex-col gap-4">
-        <p className="font-mono text-xs font-semibold tracking-widest text-muted-foreground">404</p>
+        <p className="font-card text-xs font-semibold tracking-widest text-muted-foreground">404</p>
         <h1 className="text-3xl font-semibold tracking-tight text-balance break-words sm:text-4xl">
           {both
             ? m.duel_not_found_both()
@@ -64,12 +64,12 @@ export function DuelNotFound({ left, right }: DuelNotFoundProps) {
               ? m.duel_not_found_one({ login: first })
               : m.duel_not_found_title()}
         </h1>
-        <p className="max-w-lg font-mono text-balance text-muted-foreground">
+        <p className="max-w-lg text-balance text-muted-foreground">
           {first ? m.duel_not_found_create_lead() : m.duel_not_found_description()}
         </p>
         <div className="mt-2 flex flex-wrap gap-3">
           {first ? (
-            <Button onClick={() => void create()} disabled={addPlayer.isPending}>
+            <Button variant="gitscout" onClick={() => void create()} disabled={addPlayer.isPending}>
               {addPlayer.isPending ? (
                 <>
                   <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />
@@ -83,7 +83,7 @@ export function DuelNotFound({ left, right }: DuelNotFoundProps) {
             </Button>
           ) : null}
           <Button
-            variant={first ? "outline" : "default"}
+            variant={first ? "gitscout-outline" : "gitscout"}
             nativeButton={false}
             render={<Link to="/{-$lang}/vs" params={{ lang }} />}
           >

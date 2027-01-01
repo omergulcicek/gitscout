@@ -11,7 +11,7 @@ describe("AboutBadgeExamples", () => {
     expect(screen.getByText("README.md")).toBeInTheDocument()
 
     expect(screen.getByText("Mini")).toBeInTheDocument()
-    expect(screen.getByText("Overall rating and card tier")).toBeInTheDocument()
+    expect(screen.getByText("Overall rating in your card's color")).toBeInTheDocument()
     expect(screen.getByText("Medium")).toBeInTheDocument()
     expect(screen.getByText("Adds your six stats")).toBeInTheDocument()
     expect(screen.getByText("Full card")).toBeInTheDocument()

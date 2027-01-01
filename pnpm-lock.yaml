@@ -32,9 +32,15 @@ importers:
       '@fontsource-variable/jetbrains-mono':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource-variable/oxanium':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/jetbrains-mono':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource/oxanium':
+        specifier: 5.3.1
+        version: 5.3.1
       '@hookform/resolvers':
         specifier: ^6.0.2
         version: 6.0.2(@sinclair/typebox@0.31.30)(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(valibot@1.5.0(@typescript/typescript6@6.0.2))(zod@4.6.7)
@@ -95,6 +101,9 @@ importers:
       nitro:
         specifier: 3.0.261103-rc
         version: 3.0.261103-rc
+      portre:
+        specifier: ^1.0.2
+        version: 1.0.2(react@19.3.1)
       postgres:
         specifier: 3.4.9
         version: 3.4.9
@@ -725,8 +734,14 @@ packages:
   '@fontsource-variable/jetbrains-mono@5.3.0':
     resolution: {integrity: sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw==}
 
+  '@fontsource-variable/oxanium@5.3.1':
+    resolution: {integrity: sha512-SyJ4EXDtrR7OMATBOm+mge+P7LfMsm5+99b7kL3KITOmtBtUUJ9x3ResUoDnpdHcvjSdsTPvIYRPzTuF5zMKsQ==}
+
   '@fontsource/jetbrains-mono@5.3.0':
     resolution: {integrity: sha512-fqDfB5I9f1p1TV486aUgB9t8zP84P0O1FtQR5Ol9vjwPy+S+EIGlVYm1cvj2W5shcZMTg2nZFdVMoH5wFu8a1A==}
+
+  '@fontsource/oxanium@5.3.1':
+    resolution: {integrity: sha512-7//0RvfzRHXf5CS0nQ0R3Ccov1PYr3EhUyOIYBDmxlpXkFjdpnBJH+oh82TKmu3AUaGT+QUUxvJ/jJAUXvHqqg==}
 
   '@hookform/resolvers@6.0.2':
     resolution: {integrity: sha512-e2dqUOlaGuirKVOd/iZWk/Yg5zeaGw7t0hSc3LzxL3o7eZGwZkTyEbBL8H52m0wRKEsNLWoMGOiXGHbPHTXlEQ==}
@@ -3635,6 +3650,17 @@ packages:
     resolution: {integrity: sha512-nDywThFk1i4BQK4twPQ6TA4RT8bDY96yeuCVBWL3ePARCiEKDRSrNGbFIgUJpLp+XeIR65v8ra7WuJOFUBtkMA==}
     engines: {node: '>=8'}
 
+  portre@1.0.2:
+    resolution: {integrity: sha512-f6si6EmKwK4/i3fSZb9l/lA3KlajHRcX4YDgG8/mA0hU8jbi+uv2g1mP7muQp+ZubVXXSo1SzynmNT9w/03LRA==}
+    peerDependencies:
+      react: '>=18'
+      vue: '>=3.5'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      vue:
+        optional: true
+
   postcss-selector-parser@7.2.1:
     resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
     engines: {node: '>=4'}
@@ -5045,7 +5071,11 @@ snapshots:
 
   '@fontsource-variable/jetbrains-mono@5.3.0': {}
 
+  '@fontsource-variable/oxanium@5.3.1': {}
+
   '@fontsource/jetbrains-mono@5.3.0': {}
+
+  '@fontsource/oxanium@5.3.1': {}
 
   '@hookform/resolvers@6.0.2(@sinclair/typebox@0.31.30)(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(valibot@1.5.0(@typescript/typescript6@6.0.2))(zod@4.6.7)':
     dependencies:
@@ -7601,6 +7631,10 @@ snapshots:
   pkg-up@3.1.0:
     dependencies:
       find-up: 3.0.0
+
+  portre@1.0.2(react@19.3.1):
+    optionalDependencies:
+      react: 19.3.1
 
   postcss-selector-parser@7.2.1:
     dependencies:

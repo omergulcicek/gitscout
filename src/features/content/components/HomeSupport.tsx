@@ -43,7 +43,7 @@ export function HomeSupport() {
 
       {first ? (
         <div className="flex flex-col gap-3 sm:items-end">
-          <span className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <span className="text-xs tracking-wide text-muted-foreground uppercase">
             {THANKS_SUPPORTERS.length === 1
               ? m.home_support_first()
               : m.home_support_supporters({ count: THANKS_SUPPORTERS.length })}

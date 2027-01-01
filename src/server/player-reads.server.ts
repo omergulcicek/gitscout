@@ -6,6 +6,7 @@ import type { SeasonReport } from "@/types/season.types"
 import { usernameSchema } from "@/schemas/player.schema"
 
 import { toListPlayer, withLiveEntry } from "@/helpers/list-player"
+import { playerCountry } from "@/helpers/player-country"
 import { computeSeason, SEASON_YEAR, seasonStanding } from "@/helpers/season/season"
 import { frozenSeasonFacts, isFreezeWindow, isSeasonClosed } from "@/helpers/season/season-freeze"
 import type { SeasonRival } from "@/helpers/season/season-highlight"
@@ -109,7 +110,10 @@ export const loadSeasonReport = createServerOnlyFn(
           ...(frozen ? { rarity: frozen.card.rarity, ovrExact: frozen.card.ovrExact } : {})
         },
         all,
-        mixes
+        mixes,
+        data.locale === "tr" && playerCountry(self ?? toListPlayer(player)) === "TR"
+          ? "TR"
+          : undefined
       ),
       // From the same cached list as the rest: no extra query.
       languageRank: seasonLanguageRank(self ?? toListPlayer(player), all, fieldRank.country),

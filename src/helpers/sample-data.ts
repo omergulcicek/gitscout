@@ -87,6 +87,7 @@ export function sampleLeagueRow(code: string) {
   // Joined long ago, so everyone competes for last month's title too.
   const joinedAt = new Date(0)
   return {
+    boardKey: SAMPLE_LEAGUE.code,
     name: SAMPLE_LEAGUE.name,
     ownerLogin: SAMPLE_LEAGUE.ownerLogin,
     members: SAMPLE_PLAYERS.map(({ githubId, login }) => ({ githubId, login, joinedAt }))
@@ -111,6 +112,12 @@ export function sampleLeagueChampions(code: string) {
       : []
   })
 }
+
+/** The months a sample player won in the sample league, newest first. */
+export const sampleLeagueTitleMonths = (login: string): string[] =>
+  sampleLeagueChampions(SAMPLE_LEAGUE.code)
+    .filter((title) => title.login === login.toLowerCase())
+    .map((title) => title.month)
 
 /**
  * The sample players' daily contributions for last month and this one, so their league points read as

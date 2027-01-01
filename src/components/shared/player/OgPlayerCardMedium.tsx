@@ -3,12 +3,15 @@ import { BADGE_CARD_SIZES, BADGE_SIGNATURE } from "@/constants/badge.constants"
 import { RARITY_COLORS } from "@/constants/og-rarity.constants"
 import { STAT_ORDER } from "@/constants/scoring.constants"
 
+import { CURRENT_CARD_DESIGN } from "@/helpers/card/card-design"
+import type { CardDesign } from "@/helpers/card/card-design"
 import { drawableName, fitCardName } from "@/helpers/card/card-name"
 import { creatorSpecFor } from "@/helpers/card/creator-card"
 import { statShort, titleText } from "@/helpers/player-text"
 
 import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
 import { VERIFIED_ON_CARD, VerifiedMark } from "@/components/shared/icons/VerifiedMark"
+import { OgSkylineCardMedium } from "@/components/shared/player/OgSkylineCardMedium"
 import type { Locale } from "@/paraglide/runtime.js"
 
 /** Thickness of the outer frame. */
@@ -30,14 +33,25 @@ type OgPlayerCardMediumProps = {
   locale?: Locale
   /** Country flag image beside the position; omitted when the country is unknown. */
   flag?: string
+  /** The design of a card without a Hall of Fame face; today's if omitted. */
+  design?: CardDesign
 }
 
 /**
  * Satori version of the site's `PlayerCardMedium` layout: avatar and score on top, name and title in the middle,
  * six stats in a 3×2 grid. Written separately because Satori supports only flex layout and inline styles.
  */
-export function OgPlayerCardMedium({ player, avatar, locale, flag }: OgPlayerCardMediumProps) {
+export function OgPlayerCardMedium({
+  player,
+  avatar,
+  locale,
+  flag,
+  design = CURRENT_CARD_DESIGN
+}: OgPlayerCardMediumProps) {
   const creator = creatorSpecFor(player.login)
+  if (design === "2027") {
+    return <OgSkylineCardMedium player={player} avatar={avatar} locale={locale} flag={flag} />
+  }
   const colors = creator ? creator.theme : RARITY_COLORS[player.rarity]
   const verifiedColor = creator ? VERIFIED_ON_CARD.icon : VERIFIED_ON_CARD[player.rarity]
   const name = fitCardName(drawableName(player.name, player.login), "medium")

@@ -88,6 +88,20 @@ describe("account server functions", () => {
     )
   })
 
+  it("saves only a portrait that portre.io has, and clears it", async () => {
+    await expect(updateProfileDetails({ data: { portreId: "nobody-here" } })).rejects.toThrow(
+      "account:portre-unknown"
+    )
+    expect(updateAccountProfileDetails).not.toHaveBeenCalled()
+
+    await updateProfileDetails({ data: { portreId: "a0121142707755000230" } })
+    expect(updateAccountProfileDetails).toHaveBeenLastCalledWith(1, {
+      portreId: "a0121142707755000230"
+    })
+    await updateProfileDetails({ data: { portreId: null } })
+    expect(updateAccountProfileDetails).toHaveBeenLastCalledWith(1, { portreId: null })
+  })
+
   it("refuses a birth date under GitHub's minimum age", async () => {
     const tooYoung = new Date().getUTCFullYear() - 5
     await expect(updateBirthDate({ data: { birthDate: `${tooYoung}-01-01` } })).rejects.toThrow()

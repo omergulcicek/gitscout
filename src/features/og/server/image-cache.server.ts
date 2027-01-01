@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 import type { ListPlayer } from "@/types/player.types"
 
 import { OG_DESIGN_VERSION } from "@/helpers/card/og-version"
+import { skylineOf } from "@/helpers/card/skyline"
 import { playerCountry } from "@/helpers/player-country"
 
 import type { Locale } from "@/paraglide/runtime.js"
@@ -56,10 +57,26 @@ export function drawnCard(player: ListPlayer) {
     rarity,
     title: [title.stat, title.rarity, title.variant],
     stats,
+    skyline: skylineOf(player),
     verified: player.verified === true,
     country: playerCountry(player) ?? null,
     fetchedAt
   }
+}
+
+const drawing = new Map<string, Promise<unknown>>()
+
+/** Requests for the same picture that arrive while it is being drawn wait for that one drawing. */
+export function drawOnce<T extends DrawnImage | null>(
+  key: string,
+  draw: () => Promise<T>
+): Promise<T> {
+  const pending = drawing.get(key)
+  // A key names one picture, so whoever is drawing it returns this same type.
+  if (pending) return pending as Promise<T>
+  const drawn = draw().finally(() => drawing.delete(key))
+  drawing.set(key, drawn)
+  return drawn
 }
 
 /**
@@ -80,8 +97,11 @@ export async function cachedImage(
   const stored = await readSharedBytes(key)
   if (stored) return { png: stored, hit: true, complete: true }
 
-  const { png, complete } = await draw()
-  if (complete) await writeSharedBytes(key, png, WEEK_SECONDS)
+  const { png, complete } = await drawOnce(key, async () => {
+    const drawn = await draw()
+    if (drawn.complete) await writeSharedBytes(key, drawn.png, WEEK_SECONDS)
+    return drawn
+  })
   return { png, hit: false, complete }
 }
 

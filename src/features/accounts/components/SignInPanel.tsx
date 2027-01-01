@@ -22,6 +22,7 @@ import { useVerifiedProof } from "@/hooks/use-verified-proof"
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
+import { PageBackdrop } from "@/components/shared/PageBackdrop"
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { VerifiedBenefitList } from "@/features/accounts/components/VerifiedBenefitList"
@@ -65,7 +66,7 @@ function CardLabel({ children, on = false }: { children: React.ReactNode; on?: b
   return (
     <span
       className={cn(
-        "flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-medium",
+        "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium",
         on ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
       )}
     >
@@ -192,61 +193,70 @@ export function SignInPanel({
   const showCancelled = returnError === "cancelled" && !start.isError
 
   return (
-    <div className="grid items-center gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,24rem)_1fr]">
-      {/* The heading spans both columns so it stays on one line above the text and the cards. */}
-      <Heading className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:col-span-2">
-        {title}
-      </Heading>
+    <>
+      {/* Here rather than on the pages: all three that show the panel look alike, and none of them clips it. */}
+      <PageBackdrop />
+      <div className="grid items-center gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,24rem)_1fr]">
+        {/* The heading spans both columns so it stays on one line above the text and the cards. */}
+        <Heading className="font-display text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:col-span-2">
+          {title}
+        </Heading>
 
-      <div className="flex flex-col gap-8 self-start">
-        <div className="flex flex-col gap-4">
-          <p className="font-mono text-balance text-muted-foreground">{lead}</p>
+        <div className="flex flex-col gap-8 self-start">
+          <div className="flex flex-col gap-4">
+            <p className="text-balance text-muted-foreground">{lead}</p>
 
-          {showError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {errorText(start.error, m.login_failed)}
-            </p>
-          ) : null}
+            {showError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {errorText(start.error, m.login_failed)}
+              </p>
+            ) : null}
 
-          {showCancelled ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              {m.login_cancelled()}
-            </p>
-          ) : null}
+            {showCancelled ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                {m.login_cancelled()}
+              </p>
+            ) : null}
 
-          {viewer ? (
-            <Link
-              to="/{-$lang}/u/$username"
-              params={{ lang, username: viewer.login }}
-              className={buttonVariants({ size: "lg", className: "w-full sm:w-fit" })}
-            >
-              {m.login_go_to_profile()}
-            </Link>
-          ) : (
-            <Button
-              size="lg"
-              className="w-full sm:w-fit"
-              disabled={start.isPending || start.isSuccess}
-              onClick={() => start.mutate()}
-            >
-              <GithubMark />
-              {m.login_continue_github()}
-            </Button>
-          )}
+            {viewer ? (
+              <Link
+                to="/{-$lang}/u/$username"
+                params={{ lang, username: viewer.login }}
+                className={buttonVariants({
+                  variant: "gitscout",
+                  size: "lg",
+                  className: "w-full sm:w-fit"
+                })}
+              >
+                {m.login_go_to_profile()}
+              </Link>
+            ) : (
+              <Button
+                variant="gitscout"
+                size="lg"
+                className="w-full sm:w-fit"
+                disabled={start.isPending || start.isSuccess}
+                onClick={() => start.mutate()}
+              >
+                <GithubMark />
+                {m.login_continue_github()}
+              </Button>
+            )}
 
-          <VerifiedProof />
+            <VerifiedProof />
+          </div>
+
+          <VerifiedBenefitList />
+
+          {/* Balanced so no line ends with a lone word. */}
+          <p className="flex items-start gap-2.5 border-t pt-5 text-xs text-muted-foreground">
+            <Lock aria-hidden className="mt-px size-3.5 shrink-0" />
+            <span className="text-balance">{m.login_privacy()}</span>
+          </p>
         </div>
 
-        <VerifiedBenefitList />
-
-        {/* Balanced so no line ends with a lone word. */}
-        <p className="flex items-start gap-2.5 border-t pt-5 text-xs text-muted-foreground">
-          <Lock aria-hidden className="mt-px size-3.5 shrink-0" />
-          <span className="text-balance">{m.login_privacy()}</span>
-        </p>
+        {sample ? <BeforeAfterCards player={sample} /> : null}
       </div>
-
-      {sample ? <BeforeAfterCards player={sample} /> : null}
-    </div>
+    </>
   )
 }

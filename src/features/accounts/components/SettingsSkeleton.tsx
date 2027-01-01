@@ -34,7 +34,7 @@ export function SettingsSkeleton() {
         <div className="surface flex flex-col">
           <div className="flex flex-col gap-3 p-4">
             <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-1.5 w-full rounded-full" />
+            <Skeleton className="h-2 w-full rounded-none" />
           </div>
           <StepSkeleton />
           <StepSkeleton />

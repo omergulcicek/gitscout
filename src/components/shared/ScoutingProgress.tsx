@@ -60,9 +60,7 @@ function ScoutingCard({ step, profile }: ScoutingProgressProps) {
             />
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-medium">{profile.name ?? profile.login}</span>
-              <span className="truncate font-mono text-xs text-muted-foreground">
-                @{profile.login}
-              </span>
+              <span className="truncate text-xs text-muted-foreground">@{profile.login}</span>
             </span>
           </>
         ) : (
@@ -74,7 +72,7 @@ function ScoutingCard({ step, profile }: ScoutingProgressProps) {
             </span>
           </>
         )}
-        <span aria-hidden className="ms-auto font-mono text-xs text-muted-foreground tabular-nums">
+        <span aria-hidden className="ms-auto text-xs text-muted-foreground tabular-nums">
           {step + 1}/{SCOUTING_STEP_COUNT}
         </span>
       </div>

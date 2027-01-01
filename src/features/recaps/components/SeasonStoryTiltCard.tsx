@@ -42,7 +42,7 @@ export function SeasonStoryTiltCard({
       )}
     >
       {label ? (
-        <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+        <span className="font-classic text-[11px] font-semibold tracking-widest text-white/60 uppercase">
           {label}
         </span>
       ) : null}

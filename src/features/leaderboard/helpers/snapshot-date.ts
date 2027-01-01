@@ -20,3 +20,15 @@ export function snapshotDate(iso: string, locale: Locale, weekday = false): stri
 export function periodEndDate(iso: string): string {
   return new Date(Date.parse(iso) - 24 * 60 * 60 * 1000).toISOString()
 }
+
+/**
+ * A date's month, such as "January". One from another year than `current` names it: "December (2026)", so the same
+ * month of two years never reads alike.
+ */
+export function monthName(iso: string, current: string, locale: Locale): string {
+  const month = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
+    new Date(iso)
+  )
+  const year = new Date(iso).getUTCFullYear()
+  return year === new Date(current).getUTCFullYear() ? month : `${month} (${year})`
+}

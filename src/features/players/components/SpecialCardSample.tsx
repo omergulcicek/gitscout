@@ -77,15 +77,15 @@ export function SampleCardWithActions({
     <div className="flex flex-col items-center gap-4">
       <div
         data-rarity={occasion === "birthday" ? "icon" : player.rarity}
-        className="relative xl:h-114 xl:w-76"
+        className="relative md:h-84 md:w-56 lg:h-108 lg:w-72 xl:h-114 xl:w-76"
       >
         <div
           aria-hidden
           className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10"
         />
-        {/* Wide screens fit three cards in the page. The scale sits outside the card: downloads capture the
+        {/* From tablets up, three cards fit in a row. The scale sits outside the card: downloads capture the
             card node itself, so the image keeps its full size. */}
-        <div className="xl:w-80 xl:origin-top-left xl:scale-95">
+        <div className="md:w-80 md:origin-top-left md:scale-70 lg:scale-90 xl:scale-95">
           <div className="card-lift relative">
             <CardTilt>
               <SampleCard player={player} occasion={occasion} cardRef={cardRef} />
@@ -96,7 +96,7 @@ export function SampleCardWithActions({
       <div className="flex gap-2">
         <Button
           size="sm"
-          variant="outline"
+          variant="gitscout-outline"
           onClick={handleDownload}
           disabled={isDownloading}
           aria-label={`${isSaveReady ? m.save_image_ready() : m.download()}: ${title}`}
@@ -110,7 +110,7 @@ export function SampleCardWithActions({
         </Button>
         <Button
           size="sm"
-          variant="outline"
+          variant="gitscout-outline"
           onClick={handleCopy}
           disabled={isCopying}
           aria-label={`${m.copy_card()}: ${title}`}

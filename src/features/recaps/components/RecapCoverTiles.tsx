@@ -1,10 +1,12 @@
 import type { CSSProperties, ReactNode } from "react"
 
 import { Globe, TrendingDown, TrendingUp } from "lucide-react"
+import { cn } from "cn"
 
 import type { Rarity } from "@/types/player.types"
 import type { SeasonReport } from "@/types/season.types"
 import { COUNTRY_FLAG_URLS } from "@/constants/country-flag.constants"
+import { SKYLINE_COLORS } from "@/constants/skyline-card.constants"
 
 import { countryName } from "@/helpers/player-country"
 import { growthPercent, number } from "@/helpers/player-text"
@@ -57,7 +59,7 @@ export function RecapCoverTiles({
   const place = fact("place")
   const growth = season.previous ? seasonGrowth(season) : null
 
-  // Shorter labels than the story's: they sit on the card's nameplate band, above the number.
+  // Shorter labels than the story's: they sit on one line of the plate, above the number.
   const candidates: (StatCardData | false | undefined | null)[] = [
     contributions && {
       key: "contributions",
@@ -135,7 +137,7 @@ const VALUE_MAX_REM = 2.25
 
 /**
  * Type size from the space the face leaves for it (a size container query), so any value fills the card without
- * running past it: a mono figure is about 0.58em wide at this tracking, a unit beside the number is set smaller
+ * running past it: a figure is about 0.58em wide at this tracking, a unit beside the number is set smaller
  * so its letters count for less, and the height caps short values on a landscape card.
  */
 function valueStyle(main: string, unit: string): CSSProperties {
@@ -146,48 +148,49 @@ function valueStyle(main: string, unit: string): CSSProperties {
 }
 
 /**
- * One number as a landscape card from the person's own deck: the same metal frame, face, dot texture and finish
- * as their player card, the label along the top, and the number set like the card's rating below.
+ * One number on a plate cut from the person's own 2027 card: the rarity's flat colour, the light edge on top, the
+ * fold below and the stepped corners, with the label over the number as on the card's rating plate.
  */
 function StatCard({ card, rarity }: { card: StatCardData; rarity: Rarity }) {
   const [, figure, trailing] = card.unit ? [] : (NUMBER_AND_UNIT.exec(card.value) ?? [])
   const main = figure ?? card.value
   const unit = card.unit ?? trailing
+  const { ground, edge, fold, muted, accent } = SKYLINE_COLORS[rarity]
+  // The dark Icon card is outlined all the way round; the others only catch the light on top.
+  const outlined = rarity === "icon"
 
   return (
     <div
       data-rarity={rarity}
+      style={{
+        background: outlined ? edge : `linear-gradient(${edge} 50%, ${fold} 50%)`,
+        color: accent
+      }}
       // Flatter on a phone, so the whole first block (down to the star link) fits the first screen.
-      className="scout-card relative flex aspect-2/1 w-full flex-col overflow-hidden rounded-[16px] p-1 sm:aspect-3/2"
+      className={cn(
+        "pixel-corners flex aspect-2/1 w-full font-card [--step:6px] sm:aspect-3/2",
+        outlined ? "p-0.5" : "pt-[3px] pb-1"
+      )}
     >
       <div
-        aria-hidden
-        className="scout-card-foil pointer-events-none absolute inset-0 rounded-[16px]"
-      />
-      <div className="scout-card-inner relative flex min-h-0 flex-1 flex-col rounded-[12px] px-3 pt-3 pb-2.5">
-        <div
-          aria-hidden
-          className="scout-card-texture pointer-events-none absolute inset-0 rounded-[12px]"
-        />
-        <div
-          aria-hidden
-          className="scout-card-finish pointer-events-none absolute inset-0 rounded-[12px]"
-        />
-
-        <div className="relative flex items-center gap-2">
-          <p className="min-w-0 truncate text-[10px] font-semibold tracking-wider uppercase">
-            {card.label}
-          </p>
-        </div>
+        style={{ backgroundColor: ground }}
+        className="pixel-corners flex min-h-0 min-w-0 flex-1 flex-col px-3 pt-2 pb-1 [--step:6px] sm:px-3.5 sm:pt-3 sm:pb-2"
+      >
+        <p
+          style={{ color: muted }}
+          className="truncate text-[11px] font-semibold tracking-wide uppercase"
+        >
+          {card.label}
+        </p>
 
         <p
           style={{ containerType: "size" }}
-          className="relative flex min-h-0 flex-1 items-center justify-center"
+          className="flex min-h-0 flex-1 items-center justify-center"
         >
           <span
             // A badge takes about as much room as two small letters, so it is counted as such.
             style={valueStyle(main, card.badge ? `${unit ?? ""}    ` : (unit ?? ""))}
-            className="scout-card-accent inline-flex items-baseline leading-none font-bold tracking-tighter whitespace-nowrap tabular-nums"
+            className="inline-flex items-baseline leading-none font-bold tracking-tight whitespace-nowrap tabular-nums"
           >
             {main}
             {/* The suffix scales with the number and sits on its baseline, a step back from it. */}
@@ -199,12 +202,6 @@ function StatCard({ card, rarity }: { card: StatCardData; rarity: Rarity }) {
             ) : null}
           </span>
         </p>
-
-        {/* Light that follows the pointer, as on the showcase cards. */}
-        <div
-          aria-hidden
-          className="scout-card-glare pointer-events-none absolute inset-0 rounded-[12px]"
-        />
       </div>
     </div>
   )

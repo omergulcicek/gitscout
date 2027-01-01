@@ -28,18 +28,18 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
       <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {m.error_title()}
       </h1>
-      <p className="max-w-md font-mono text-balance text-muted-foreground">
-        {m.error_description()}
-      </p>
+      <p className="max-w-md text-balance text-muted-foreground">{m.error_description()}</p>
       <div className="flex gap-3">
-        <Button onClick={() => router.invalidate()}>{m.error_retry()}</Button>
+        <Button variant="gitscout" onClick={() => router.invalidate()}>
+          {m.error_retry()}
+        </Button>
         {canGoBack ? (
-          <Button variant="outline" onClick={() => router.history.back()}>
+          <Button variant="gitscout-outline" onClick={() => router.history.back()}>
             {m.error_go_back()}
           </Button>
         ) : (
           <Button
-            variant="outline"
+            variant="gitscout-outline"
             nativeButton={false}
             render={<Link to="/{-$lang}" params={{ lang: getLangParam() }} />}
           >

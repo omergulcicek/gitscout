@@ -34,8 +34,10 @@ describe("HomeSpecialCards", () => {
 
     expect(screen.queryByRole("heading", { name: "GitHub Star card" })).toBeNull()
 
-    const cards = screen.getAllByRole("figure")
-    expect(cards).toHaveLength(4)
+    // Each card is in the page twice, medium for phones and full from `sm` up; only the full one names its occasion.
+    const figures = screen.getAllByRole("figure")
+    expect(figures).toHaveLength(8)
+    const cards = figures.filter((figure) => figure.hasAttribute("data-occasion"))
     expect(cards.map((card) => card.getAttribute("data-occasion"))).toEqual([
       "halloween",
       "new-year",

@@ -2,14 +2,22 @@ import type { ListPlayer } from "@/types/player.types"
 import type { CountryCode } from "@/constants/player-country.constants"
 
 import { playerCountry } from "@/helpers/player-country"
-import { cleanMix, languageFit, shapeMatch } from "@/helpers/season/season-mentors"
-import type { LanguageMix } from "@/helpers/season/season-mentors"
+import {
+  cleanMix,
+  languageFit,
+  languageShares,
+  LOCAL_FLOOR,
+  shapeMatch
+} from "@/helpers/season/season-mentors"
+import type { LanguageMix, SharedLanguage } from "@/helpers/season/season-mentors"
 
 /** One similar developer on a profile, and how alike they are. */
 export type SimilarMatch = {
   player: ListPlayer
   /** Languages both write, the most shared first; at most three. */
   shared: string[]
+  /** The same languages with both sides' shares. */
+  languages: SharedLanguage[]
   /** How alike, 0 to 1; null when the profile has no language data to compare. */
   match: number | null
 }
@@ -26,8 +34,6 @@ const MAX_APART = 8
 const LANGUAGE_BASE = 0.7
 const CLOSENESS_WEIGHT = 0.15
 const SHAPE_WEIGHT = 0.15
-/** Under this a local developer gives way to a better match from anywhere. */
-const LOCAL_FLOOR = 0.6
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 
@@ -52,7 +58,12 @@ function rankMatches(
 
   const mine = cleanMix(mixes[player.login] ?? [], player.position)
   if (mine.size === 0) {
-    return nearest.map(({ candidate }) => ({ player: candidate, shared: [], match: null }))
+    return nearest.map(({ candidate }) => ({
+      player: candidate,
+      shared: [],
+      languages: [],
+      match: null
+    }))
   }
 
   // Someone always answers: with nobody that close, the nearest few are matched instead.
@@ -67,13 +78,15 @@ function rankMatches(
           CLOSENESS_WEIGHT * (1 - clamp01(apart / MAX_APART)) +
           SHAPE_WEIGHT * shapeMatch(player, candidate)
         const score = (fit?.overlap ?? 0) * scale
-        return { candidate, score, shared: fit?.shared.slice(0, MAX_CHIPS) ?? [] }
+        const shared = fit?.shared.slice(0, MAX_CHIPS) ?? []
+        return { candidate, score, shared, languages: languageShares(shared, mine, theirs) }
       })
       // Stable, so equal matches stay closest in rating first.
       .sort((a, b) => b.score - a.score)
-      .map(({ candidate, score, shared }) => ({
+      .map(({ candidate, score, shared, languages }) => ({
         player: candidate,
         shared,
+        languages,
         match: Math.round(clamp01(score) * 100) / 100
       }))
   )

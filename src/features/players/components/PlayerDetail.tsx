@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react"
 import { cn } from "cn"
 
 import type { CardOccasion } from "@/types/card-preview.types"
+import type { PlayerDetail as PlayerDetailData } from "@/types/player.types"
 import type { ProfileSetupProps } from "@/types/profile-setup.types"
 import { CREATOR_CARD_BY_ID } from "@/constants/creator-cards.constants"
 import type { CountryCode } from "@/constants/player-country.constants"
@@ -16,18 +17,21 @@ import { creatorCardFor } from "@/helpers/card/creator-card"
 import { isHalloween, isNewYear, isRepublicDay } from "@/helpers/card/special-days"
 import { profileCompanies } from "@/helpers/company/company-name"
 import { isGithubStar } from "@/helpers/github-star"
+import { monthStart } from "@/helpers/league-month"
 import { getLangParam } from "@/helpers/localized-url"
 import { playerCountry } from "@/helpers/player-country"
 import { rarityLabel } from "@/helpers/player-text"
 import { sameLogin } from "@/helpers/same-login"
 import { computeRarity } from "@/helpers/scoring/score-player"
 
+import { useDevPreview } from "@/hooks/use-dev-preview"
 import { usePlayerCompanyLeague } from "@/hooks/use-league"
 import { usePlayer } from "@/hooks/use-player"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { CardTilt } from "@/components/shared/player/CardTilt"
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
+import { RevealConfetti } from "@/components/shared/player/RevealConfetti"
 import { SocialLinks } from "@/components/shared/SocialLinks"
 import { buttonVariants } from "@/components/ui/button"
 import { AiTools } from "@/features/players/components/AiTools"
@@ -39,6 +43,7 @@ import { CountryLink } from "@/features/players/components/CountryLink"
 import { DreamTeamSection } from "@/features/players/components/DreamTeamSection"
 import { GithubStarBadge } from "@/features/players/components/GithubStarBadge"
 import { HallOfFameBadge } from "@/features/players/components/HallOfFameBadge"
+import { LeagueTitleBadge } from "@/features/players/components/LeagueTitleBadge"
 import { LevelUpDialog } from "@/features/players/components/LevelUpDialog"
 import { LevelUpReplayButton } from "@/features/players/components/LevelUpReplayButton"
 import { NextRarityProgress } from "@/features/players/components/NextRarityProgress"
@@ -52,7 +57,6 @@ import { ReadmeBadgeSection } from "@/features/players/components/ReadmeBadgeSec
 import { RecapPreviewPanel } from "@/features/players/components/RecapPreviewPanel"
 import { RefreshNote } from "@/features/players/components/RefreshNote"
 import { RemoveCardLink } from "@/features/players/components/RemoveCardLink"
-import { RevealConfetti } from "@/features/players/components/RevealConfetti"
 import { RevealReplayButton } from "@/features/players/components/RevealReplayButton"
 import { ScoreIncludes } from "@/features/players/components/ScoreIncludes"
 import { ScoutReport } from "@/features/players/components/ScoutReport"
@@ -69,6 +73,7 @@ import { useCardLookup } from "@/features/players/hooks/use-card-lookup"
 import { useCardReveal } from "@/features/players/hooks/use-card-reveal"
 import { useEasedCount } from "@/features/players/hooks/use-eased-count"
 import { useLevelUp } from "@/features/players/hooks/use-level-up"
+import { useOwnerProgress } from "@/features/players/hooks/use-owner-progress"
 import { useProfileSetupOffer } from "@/features/players/hooks/use-profile-setup-offer"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -89,9 +94,16 @@ type PlayerDetailProps = {
   ProfileSetup: ComponentType<ProfileSetupProps>
   /** The tip about private contributions, drawn by the account feature. */
   renderPrivateTip: (login: string) => ReactNode
+  /** The owner's league title moment, drawn by the league feature; shown once nothing else is celebrating. */
+  renderLeagueWin: (player: PlayerDetailData) => ReactNode
 }
 
-export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: PlayerDetailProps) {
+export function PlayerDetail({
+  username,
+  ProfileSetup,
+  renderPrivateTip,
+  renderLeagueWin
+}: PlayerDetailProps) {
   const { data: savedPlayer } = usePlayer(username)
   // The country picked in the setup shows on the card before it's saved; `null` means the GitHub location.
   const [setupCountry, setSetupCountry] = useState<CountryCode | null | undefined>(undefined)
@@ -103,6 +115,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
   // and over rarity. If several days coincide, the personal one wins: birthday, Women's
   // Day, then the country-specific day. No toggle is offered: that day only the special card shows.
   const now = new Date()
+  const turkishFirst = getLocale() === "tr" && playerCountry(player) === "TR"
   const cardFace = player.cardFace ?? null
   const specialDay = player.birthdayToday
     ? "birthday"
@@ -128,7 +141,10 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
   // members share. Stars who saved no face get the Star card instead of the plain rarity card.
   const creatorCard = creatorCardFor(player.login)
   const starCard = isGithubStar(player.login) ? "github-star" : undefined
-  const shownOccasion = creatorCard ?? specialDay ?? setupFace ?? cardFace ?? starCard
+  // The 2026 card is the real card in an older design, not a special face; choosing it also turns the Star card off.
+  const savedFace = cardFace === "card-2026" ? undefined : (cardFace ?? starCard)
+  const shownOccasion = creatorCard ?? specialDay ?? setupFace ?? savedFace
+  const design = cardFace === "card-2026" ? "2026" : undefined
   const birthday = shownOccasion === "birthday"
   const cardPlayer = birthday
     ? { ...player, ovr: BIRTHDAY_OVR, ovrExact: BIRTHDAY_OVR, rarity: "icon" as const }
@@ -150,6 +166,10 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
   }, [ownVisit])
   // Only the signed-in owner: anyone else opening the page first would otherwise see their moment.
   const levelUpState = useLevelUp(player.login, player.ovr, ownVisit && !birthday)
+  const progress = useOwnerProgress(ownVisit)
+  const statsPreview = useDevPreview("stats")
+  const titlePreview = useDevPreview("title")
+  const leagueTitles = titlePreview ? [monthStart(now, -1)] : player.leagueTitles
   // A reveal owns the card while it plays: a level-up under it would count, celebrate and open its dialog early.
   const levelUp = revealing
     ? { ...levelUpState, levelUp: null, ovr: player.ovr, done: false }
@@ -284,6 +304,9 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
                     player={shownCard}
                     ref={cardRef}
                     occasion={levelingUp ? undefined : shownOccasion}
+                    design={design}
+                    photo="first"
+                    portrait="reacts"
                   />
                 </CardTilt>
               </div>
@@ -291,7 +314,10 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
           </div>
           {/* Right under the card: its owner decides while the reveal is still on screen. */}
           {revealDone ? (
-            <OwnerNudge player={player} />
+            <OwnerNudge
+              player={player}
+              download={{ onDownload: download, isDownloading, isSaveReady }}
+            />
           ) : lookedUp && !player.verified ? (
             <OwnerNudge player={player} placement="card_lookup" />
           ) : null}
@@ -300,17 +326,23 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
               player={player}
               levelUp={levelUp.levelUp}
               ready={levelUpDone}
+              design={design}
               onDismiss={levelUp.dismiss}
             />
           ) : null}
+          {/* The level-up comes first: it is known only once the owner's progress is in. */}
+          {titlePreview || (ownVisit && !progress.isPending && !levelUp.levelUp)
+            ? renderLeagueWin(player)
+            : null}
           <PlayerRank ranking={player.ranking} position={player.position} />
           {player.weeklyRise ? <WeeklyRiseBadge rise={player.weeklyRise} /> : null}
           {/* Uses the real score: a birthday card shows 100, and during the reveal it would give it away. */}
           {showScoreNotes ? <NextRarityProgress ovr={player.ovr} /> : null}
-          {isGithubStar(player.login) || creatorCard ? (
+          {isGithubStar(player.login) || creatorCard || leagueTitles.length > 0 ? (
             <div className="flex flex-wrap justify-center gap-2">
               {isGithubStar(player.login) ? <GithubStarBadge /> : null}
               {creatorCard ? <HallOfFameBadge /> : null}
+              <LeagueTitleBadge months={leagueTitles} />
             </div>
           ) : null}
           <CardActions
@@ -320,6 +352,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             isSaveReady={isSaveReady}
             readmeBadgeId={README_BADGE_ID}
             isOwner={isOwner}
+            viewerPending={!hydrated || viewerQuery.isPending}
             viewerLogin={viewer?.login}
           />
           <ScoreIncludes player={player} />
@@ -330,8 +363,8 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             <SeasonLinks login={player.login} seasons={player.seasons} />
           </div>
           {/* Loads after the page, so it sits last: nothing above it moves when it arrives. */}
-          {isOwner && !revealing ? (
-            <OwnerProgress rank={player.ranking.overall} total={player.ranking.total} />
+          {(isOwner && !revealing) || statsPreview ? (
+            <OwnerProgress player={player} preview={statsPreview} />
           ) : null}
         </aside>
 
@@ -361,16 +394,11 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
 
           <RecapPreviewPanel login={player.login} />
 
-          <section aria-labelledby="stats-heading">
-            <h2 id="stats-heading" className="sr-only">
-              {m.stats_heading()}
-            </h2>
-            {/* Radar and repos side by side at equal height. */}
-            <div className="grid gap-6 lg:grid-cols-2">
-              <StatRadar stats={radarStats} />
-              <TopRepos login={player.login} repos={player.topRepos} />
-            </div>
-          </section>
+          {/* Radar and repos side by side at equal height. */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            <StatRadar stats={radarStats} />
+            <TopRepos login={player.login} repos={player.topRepos} />
+          </div>
 
           {/* Right under the stats, where visits still reach: the old spot at the foot of the page got few clicks. */}
           <ProfilePrompts player={player} readmeBadgeId={README_BADGE_ID} />
@@ -389,17 +417,15 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
       </div>
 
       <div className="mt-4 flex flex-col gap-6">
+        {/* The owner's own picks close the part about them; the suggestions after it lead elsewhere. */}
+        <DreamTeamSection owner={player} players={player.dreamTeam} />
         {/* A Turkish page suggests players in Türkiye first for a card from Türkiye. */}
         <SimilarPlayers
           login={player.login}
-          players={
-            getLocale() === "tr" && playerCountry(player) === "TR"
-              ? player.similarTr
-              : player.similar
-          }
+          own={player}
+          players={turkishFirst ? player.similarTr : player.similar}
         />
-        <ProfileMentors stats={player.stats} mentors={player.mentors} />
-        <DreamTeamSection owner={player} players={player.dreamTeam} />
+        <ProfileMentors own={player} mentors={turkishFirst ? player.mentorsTr : player.mentors} />
         <ReadmeBadgeSection
           id={README_BADGE_ID}
           player={player}

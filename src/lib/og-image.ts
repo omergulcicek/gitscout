@@ -8,10 +8,16 @@ import latinExt400 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-e
 import latinExt600 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-ext-600-normal.woff?inline"
 import latinExt700 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-ext-700-normal.woff?inline"
 import latinExt800 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-ext-800-normal.woff?inline"
+import card400 from "@fontsource/oxanium/files/oxanium-latin-400-normal.woff?inline"
+import card600 from "@fontsource/oxanium/files/oxanium-latin-600-normal.woff?inline"
+import card700 from "@fontsource/oxanium/files/oxanium-latin-700-normal.woff?inline"
+import card800 from "@fontsource/oxanium/files/oxanium-latin-800-normal.woff?inline"
+import cardExt400 from "@fontsource/oxanium/files/oxanium-latin-ext-400-normal.woff?inline"
+import cardExt600 from "@fontsource/oxanium/files/oxanium-latin-ext-600-normal.woff?inline"
+import cardExt700 from "@fontsource/oxanium/files/oxanium-latin-ext-700-normal.woff?inline"
+import cardExt800 from "@fontsource/oxanium/files/oxanium-latin-ext-800-normal.woff?inline"
 import { Resvg } from "@resvg/resvg-js"
 import satori from "satori"
-
-import bricolage700 from "@/assets/fonts/bricolage-grotesque-bold.ttf?inline"
 
 /** Standard size of social media previews. */
 export const OG_SIZE = { width: 1200, height: 630 }
@@ -25,12 +31,6 @@ const decode = (dataUrl: string) => Buffer.from(dataUrl.slice(dataUrl.indexOf(",
  */
 export const OG_FONT_FAMILY = "JetBrains Mono, JetBrains Mono Ext"
 
-/**
- * The recap's display face, as on the season story. Fontsource ships it only as variable woff2, which Satori
- * can't read, so a static Bold (OFL, licence next to the file) is kept in the repo.
- */
-export const OG_DISPLAY_FONT_FAMILY = "Bricolage Grotesque, JetBrains Mono Ext"
-
 const FONTS = [
   { name: "JetBrains Mono", data: latin400, weight: 400 },
   // 600 for the address on the cards, so it matches the site card's semibold.
@@ -41,7 +41,14 @@ const FONTS = [
   { name: "JetBrains Mono Ext", data: latinExt600, weight: 600 },
   { name: "JetBrains Mono Ext", data: latinExt700, weight: 700 },
   { name: "JetBrains Mono Ext", data: latinExt800, weight: 800 },
-  { name: "Bricolage Grotesque", data: bricolage700, weight: 700 }
+  { name: "Oxanium", data: card400, weight: 400 },
+  { name: "Oxanium", data: card600, weight: 600 },
+  { name: "Oxanium", data: card700, weight: 700 },
+  { name: "Oxanium", data: card800, weight: 800 },
+  { name: "Oxanium Ext", data: cardExt400, weight: 400 },
+  { name: "Oxanium Ext", data: cardExt600, weight: 600 },
+  { name: "Oxanium Ext", data: cardExt700, weight: 700 },
+  { name: "Oxanium Ext", data: cardExt800, weight: 800 }
 ] as const
 
 let fonts: { name: string; data: Buffer; weight: 400 | 600 | 700 | 800; style: "normal" }[] | null =

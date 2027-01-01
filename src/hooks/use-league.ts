@@ -12,6 +12,7 @@ import { createLeague, deleteLeague, joinLeague, leaveLeague } from "@/api/leagu
 import {
   leagueQueryOptions,
   myLeaguesQueryOptions,
+  myLeagueWinQueryOptions,
   playerCompanyLeagueQueryOptions
 } from "@/api/league.queries"
 import { leagueKeys } from "@/api/query-keys"
@@ -29,6 +30,10 @@ export function useMyLeagues() {
   const hinted = useHintedSignedIn()
   return useQuery({ ...myLeaguesQueryOptions(), enabled: Boolean(viewer) || hinted === true })
 }
+
+/** The signed-in person's title for last month; nothing is fetched while `enabled` is false. */
+export const useMyLeagueWin = (enabled: boolean) =>
+  useQuery({ ...myLeagueWinQueryOptions(), enabled })
 
 /**
  * Every change touches both the league and the person's own list. By default the mutation waits for the

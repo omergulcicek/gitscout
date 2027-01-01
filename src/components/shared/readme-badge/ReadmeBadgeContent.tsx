@@ -106,7 +106,7 @@ export function ReadmeBadgeContent({ player, stickyActions = false }: ReadmeBadg
             )}
           >
             <div className="flex flex-col gap-1.5">
-              <Button onClick={() => copy("prompt")}>
+              <Button variant="gitscout" onClick={() => copy("prompt")}>
                 <Bot aria-hidden />
                 {m.readme_copy_prompt()}
               </Button>
@@ -115,12 +115,12 @@ export function ReadmeBadgeContent({ player, stickyActions = false }: ReadmeBadg
               </p>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Button variant="secondary" onClick={() => copy("markdown")}>
+              <Button variant="gitscout-outline" onClick={() => copy("markdown")}>
                 <Code aria-hidden />
                 {copyLabel}
               </Button>
-              <p className="text-xs text-balance text-muted-foreground">
-                {m.readme_action_code_note()}
+              <p className="text-xs text-balance wrap-anywhere text-muted-foreground">
+                {m.readme_action_code_note({ username: login })}
               </p>
             </div>
           </div>

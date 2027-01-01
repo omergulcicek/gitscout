@@ -485,12 +485,12 @@ export function ProfileSetup({
             to="/{-$lang}/league"
             params={{ lang: getLangParam() }}
             onClick={close}
-            className={buttonVariants({ size: "sm" })}
+            className={buttonVariants({ variant: "gitscout", size: "sm" })}
           >
             <Trophy aria-hidden />
             {m.setup_done_league()}
           </Link>
-          <Button type="button" size="sm" variant="outline" onClick={close}>
+          <Button type="button" size="sm" variant="gitscout-outline" onClick={close}>
             {m.setup_done_close()}
           </Button>
         </div>
@@ -525,7 +525,7 @@ export function ProfileSetup({
           <Button type="button" size="sm" variant="ghost" onClick={skip} disabled={saving}>
             {m.setup_skip()}
           </Button>
-          <Button type="button" size="sm" disabled={saving} onClick={submit}>
+          <Button variant="gitscout" type="button" size="sm" disabled={saving} onClick={submit}>
             {saving ? m.settings_saving() : m.setup_continue()}
           </Button>
         </div>

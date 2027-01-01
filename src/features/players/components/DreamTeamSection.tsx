@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react"
 
-import { Link } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
@@ -8,16 +7,18 @@ import { toast } from "sonner"
 import type { ListPlayer } from "@/types/player.types"
 import { CREATOR_CARD_BY_ID } from "@/constants/creator-cards.constants"
 import { DREAM_TEAM_SIZE } from "@/constants/profile.constants"
+import { SKYLINE_COLORS } from "@/constants/skyline-card.constants"
 
 import { trackEvent } from "@/lib/analytics"
 import { reportError } from "@/lib/report-error"
 import { toFallbackCreatorPlayer } from "@/helpers/card/creator-card"
-import { getLangParam } from "@/helpers/localized-url"
+import { titleText } from "@/helpers/player-text"
 import { sameLogin } from "@/helpers/same-login"
 
 import { usePlayersByLogin } from "@/hooks/use-players-by-login"
 
-import { PlayerCardMedium } from "@/components/shared/player/PlayerCardMedium"
+import { MiniPlayerCard } from "@/components/shared/player/MiniPlayerCard"
+import { SkylineCardMini } from "@/components/shared/player/SkylineCardMini"
 import { PlayerCombobox } from "@/components/shared/PlayerCombobox"
 import { useDreamTeam } from "@/features/players/hooks/use-dream-team-pick"
 import * as m from "@/paraglide/messages.js"
@@ -29,11 +30,34 @@ type DreamTeamSectionProps = {
   players: ListPlayer[]
 }
 
-// Every slot shares the medium card's place in the row: one width on phones, one grid column on wide screens.
-const SLOT_CLASS = "w-40 shrink-0 snap-start lg:w-auto"
+// One column per slot: a fixed width on phones, where the row scrolls; an equal share on wide screens. The auto
+// margins center a short squad on phones without pushing a long one out of reach.
+const SLOT_CLASS =
+  "flex w-36 shrink-0 snap-start flex-col items-center gap-3 max-lg:first:ms-auto max-lg:last:me-auto lg:max-w-46 lg:shrink lg:basis-0 lg:grow"
+
+const CARD_CLASS = "w-28 lg:w-34"
 
 /**
- * The profile owner's dream team as medium cards, each opening that player's profile; hidden from visitors with no
+ * Where each pick stands, in the owner's order: the first ones highest and in the middle, the rest in pairs beside
+ * them. Wide screens seat them by `seat`; phones scroll them first to last. An even squad has no middle place, so
+ * its first two share the top, or the whole row would lean to one side.
+ */
+const ODD_PLACES = [
+  { seat: "lg:order-3", height: 108 },
+  { seat: "lg:order-2", height: 84 },
+  { seat: "lg:order-4", height: 84 },
+  { seat: "lg:order-1", height: 60 },
+  { seat: "lg:order-5", height: 60 }
+] as const
+const EVEN_PLACES = [
+  { seat: "lg:order-2", height: 108 },
+  { seat: "lg:order-3", height: 108 },
+  { seat: "lg:order-1", height: 84 },
+  { seat: "lg:order-4", height: 84 }
+] as const
+
+/**
+ * The profile owner's dream team as mini cards on steps, the first pick highest, each opening that player's profile; hidden from visitors with no
  * picks. A verified owner sees their squad as it is saved now and an empty card for each open slot, which adds a
  * player on the spot; reordering and removing stay in settings.
  */
@@ -67,6 +91,8 @@ export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
   )
   const openSlots = editable ? DREAM_TEAM_SIZE - logins.length : 0
 
+  const places = (logins.length + openSlots) % 2 === 0 ? EVEN_PLACES : ODD_PLACES
+
   const add = (player: ListPlayer) => {
     focusAfterPick.current = true
     setPicked((current) => [...current, player])
@@ -92,50 +118,80 @@ export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
         </div>
       </div>
 
-      {/* Phones: one row that scrolls sideways and snaps per card, like "Recently added"; the next card
-          peeks in so the swipe is obvious. Scrolling sideways clips the row top and bottom too, so it gets
-          room above for a card lifting on hover (6px), taken back from the gap. Wide screens: all five side
-          by side, nothing clipped. */}
-      <ol
-        ref={listRef}
-        className="relative -mx-4 -mt-2 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-2 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:mt-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pt-0 lg:pb-0"
-      >
-        {logins.map((login) => {
-          const player = known.get(login.toLowerCase())
-          return (
-            <li key={login} className={SLOT_CLASS}>
-              {player ? (
-                <Link
-                  to="/{-$lang}/u/$username"
-                  params={{ lang: getLangParam(), username: player.login }}
-                  aria-label={m.duel_open_card({ name: player.name })}
-                  onClick={() =>
-                    trackEvent({ name: "cta_clicked", placement: "profile_dream_team_card" })
-                  }
-                  className="card-lift block h-full rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-                >
-                  {/* Cards differ in height with their titles; each one fills the row, so the row's cards and its empty
-                      slots all end on one line. */}
-                  <PlayerCardMedium player={player} className="h-full" />
-                </Link>
-              ) : (
-                <div role="img" aria-label={login} className="grid h-full">
-                  <div aria-hidden className="invisible col-start-1 row-start-1">
-                    <PlayerCardMedium player={GHOST_PLAYER} />
-                  </div>
-                  <div className="col-start-1 row-start-1 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />
+      {/* Phones: the row scrolls sideways inside the box and snaps per card. Scrolling clips it top and bottom too,
+          so the room a card needs to lift on hover is part of the row. */}
+      <div className="surface overflow-hidden">
+        <ol
+          ref={listRef}
+          className="relative flex snap-x snap-mandatory scroll-px-4 items-end gap-1 overflow-x-auto px-4 pt-6 lg:justify-center lg:px-6 lg:pt-8"
+        >
+          {logins.map((login, index) => {
+            const player = known.get(login.toLowerCase())
+            return (
+              <li key={login} className={cn(SLOT_CLASS, places[index]?.seat)}>
+                <div className={CARD_CLASS}>
+                  {player ? (
+                    <MiniPlayerCard
+                      player={player}
+                      onOpen={() =>
+                        trackEvent({ name: "cta_clicked", placement: "profile_dream_team_card" })
+                      }
+                    />
+                  ) : (
+                    <div role="img" aria-label={login} className="grid">
+                      <GhostCard />
+                      <div className="col-start-1 row-start-1 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />
+                    </div>
+                  )}
                 </div>
-              )}
+                <TeamStep height={places[index]?.height} player={player} />
+              </li>
+            )
+          })}
+          {Array.from({ length: openSlots }, (_, index) => (
+            <li
+              key={`open-${logins.length + index}`}
+              className={cn(SLOT_CLASS, places[logins.length + index]?.seat)}
+            >
+              <div className={CARD_CLASS}>
+                <OpenSlot exclude={[owner.login, ...logins]} active={index === 0} onPick={add} />
+              </div>
+              <TeamStep height={places[logins.length + index]?.height} />
             </li>
-          )
-        })}
-        {Array.from({ length: openSlots }, (_, index) => (
-          <li key={`open-${logins.length + index}`} className={SLOT_CLASS}>
-            <OpenSlot exclude={[owner.login, ...logins]} active={index === 0} onPick={add} />
-          </li>
-        ))}
-      </ol>
+          ))}
+        </ol>
+      </div>
     </section>
+  )
+}
+
+type TeamStepProps = {
+  height: number | undefined
+  /** Whoever stands on it; an open slot's step stays blank. */
+  player?: ListPlayer
+}
+
+/** What a card stands on, with the player's position and title. */
+function TeamStep({ height, player }: TeamStepProps) {
+  return (
+    <div
+      style={{
+        height,
+        borderColor: player ? SKYLINE_COLORS[player.rarity].edge : undefined
+      }}
+      className="flex w-full flex-col items-center gap-0.5 border-t-4 bg-muted px-2 pt-2 text-center"
+    >
+      {player ? (
+        <>
+          <span lang="en" className="text-sm font-semibold">
+            {player.position}
+          </span>
+          <span className="w-full truncate text-xs text-muted-foreground">
+            {titleText(player.title)}
+          </span>
+        </>
+      ) : null}
+    </div>
   )
 }
 
@@ -146,7 +202,16 @@ const GHOST_PLAYER: ListPlayer = {
 }
 
 const EMPTY_CARD_CLASS =
-  "col-start-1 row-start-1 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border text-sm font-medium text-muted-foreground"
+  "col-start-1 row-start-1 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-1 text-center text-xs text-balance font-medium text-muted-foreground"
+
+/** An invisible card, so whatever shares its grid cell is as tall as a real one. */
+function GhostCard() {
+  return (
+    <div aria-hidden className="invisible col-start-1 row-start-1">
+      <SkylineCardMini player={GHOST_PLAYER} showFlag />
+    </div>
+  )
+}
 
 type OpenSlotProps = {
   /** Who can't be picked: the owner and the squad already in place. */
@@ -162,10 +227,8 @@ type OpenSlotProps = {
  */
 function OpenSlot({ exclude, active, onPick }: OpenSlotProps) {
   return (
-    <div className="grid h-full">
-      <div aria-hidden className="invisible col-start-1 row-start-1">
-        <PlayerCardMedium player={GHOST_PLAYER} />
-      </div>
+    <div className="grid">
+      <GhostCard />
       {active ? (
         <PlayerCombobox
           id="dream-team-slot-search"
@@ -184,7 +247,7 @@ function OpenSlot({ exclude, active, onPick }: OpenSlotProps) {
               aria-label={m.dream_team_open_slot()}
               className={cn(
                 EMPTY_CARD_CLASS,
-                "transition-colors outline-none hover:border-heart/60 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:border-heart/60 data-popup-open:text-foreground"
+                "transition-colors outline-none hover:border-[#edc04a] hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:border-[#edc04a] data-popup-open:text-foreground"
               )}
             >
               <span className="flex size-10 items-center justify-center rounded-full bg-muted">

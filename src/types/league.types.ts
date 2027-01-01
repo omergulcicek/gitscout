@@ -16,6 +16,8 @@ export type LeagueMember = {
 /** A league as anyone with its link sees it; nothing here depends on who is looking. */
 export type League = {
   code: string
+  /** The league's key in the public ranking; its crest is drawn from it. */
+  boardKey: string
   name: string
   ownerLogin: string
   /** The oldest member after the founder, who takes over if they leave; null when they are alone. */
@@ -42,10 +44,17 @@ export type MyLeague = {
   members: number
   /** The first members to join, oldest first; at most `LEAGUE_FACES`. */
   faces: LeagueFace[]
-  /** The viewer's place and points this month, as last fetched; `null` until their points are in. */
-  standing: { place: number; points: number } | null
+  /** The viewer's place and points this month and their points last month, as last fetched; `null` until they are in. */
+  standing: { place: number; points: number; lastPoints: number } | null
   /** Days left in the month, today included. */
   daysLeft: number
+}
+
+/** A month the signed-in person won in one of their friend leagues; only they are told the points. */
+export type LeagueWin = {
+  /** First day of the month, YYYY-MM-DD. */
+  month: string
+  points: number
 }
 
 /** One row of the public league ranking. */

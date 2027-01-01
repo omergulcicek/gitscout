@@ -3,6 +3,7 @@ import { lazy } from "react"
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
+import type { ListPlayer } from "@/types/player.types"
 import { siteConfig } from "@/config/site.config"
 
 import { ogVersion } from "@/helpers/card/og-version"
@@ -12,6 +13,7 @@ import { profileJsonLd } from "@/helpers/seo-json-ld"
 import { AddPlayerForm } from "@/components/shared/AddPlayerForm"
 import { LostCard } from "@/components/shared/LostCard"
 import { PrivateContributionsTip } from "@/features/accounts/components/PrivateContributionsTip"
+import { LeagueWinMoment } from "@/features/leagues/components/LeagueWinMoment"
 import { PlayerDetail } from "@/features/players/components/PlayerDetail"
 import { PlayerDetailSkeleton } from "@/features/players/components/PlayerDetailSkeleton"
 import { playerQueryOptions } from "@/api/players.queries"
@@ -26,6 +28,10 @@ const ProfileSetup = lazy(() =>
 
 const renderPrivateTip = (login: string) => (
   <PrivateContributionsTip login={login} placement="profile" />
+)
+
+const renderLeagueWin = (player: ListPlayer) => (
+  <LeagueWinMoment player={player} enabled onProfile />
 )
 
 export const Route = createFileRoute("/{-$lang}/u/$username")({
@@ -77,6 +83,7 @@ function PlayerPage() {
       username={username}
       ProfileSetup={ProfileSetup}
       renderPrivateTip={renderPrivateTip}
+      renderLeagueWin={renderLeagueWin}
     />
   )
 }
@@ -94,11 +101,11 @@ function PlayerNotFound() {
         <LostCard name={`@${username}`} subtitle={m.lost_card_player_subtitle()} />
       </div>
       <div className="flex min-w-0 flex-col gap-4">
-        <p className="font-mono text-xs font-semibold tracking-widest text-muted-foreground">404</p>
+        <p className="font-card text-xs font-semibold tracking-widest text-muted-foreground">404</p>
         <h1 className="text-3xl font-semibold tracking-tight text-balance break-words sm:text-4xl">
           {m.player_not_found_title({ username })}
         </h1>
-        <p className="max-w-lg font-mono text-pretty text-muted-foreground">
+        <p className="max-w-lg text-pretty text-muted-foreground">
           {m.player_not_found_description()}
         </p>
         <div className="mt-2 w-full max-w-xl">

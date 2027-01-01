@@ -114,7 +114,7 @@ export function GithubProfileMock({
             />
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold">{player.name}</span>
-              <span className="truncate font-mono text-xs text-muted-foreground">{login}</span>
+              <span className="truncate text-xs text-muted-foreground">{login}</span>
               <span className="mt-1 truncate text-xs">{roleLine(player.position)}</span>
             </div>
             <span className="h-6 rounded-md border bg-muted/50" />

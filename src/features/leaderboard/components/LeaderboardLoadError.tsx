@@ -20,10 +20,10 @@ export function LeaderboardLoadError({ onRetry, isRetrying }: LeaderboardLoadErr
       <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {m.error_title()}
       </h1>
-      <p role="alert" className="max-w-md font-mono text-balance text-muted-foreground">
+      <p role="alert" className="max-w-md text-balance text-muted-foreground">
         {m.leaderboard_load_error()}
       </p>
-      <Button onClick={onRetry} disabled={isRetrying}>
+      <Button variant="gitscout" onClick={onRetry} disabled={isRetrying}>
         {m.error_retry()}
       </Button>
     </main>

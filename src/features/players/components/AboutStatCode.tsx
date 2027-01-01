@@ -1,18 +1,18 @@
 import type { StatKey } from "@/types/player.types"
+import { SKYLINE_COLORS } from "@/constants/skyline-card.constants"
 
 import { statShort } from "@/helpers/player-text"
 
-/** The stat's three-letter code on a small gold card, like the stats on a player card. */
+/** The stat's three-letter code on a flat plate in the gold card's colour, like the leaderboard's top ranks. */
 export function AboutStatCode({ statKey }: { statKey: StatKey }) {
+  const { ground, ink } = SKYLINE_COLORS.gold
   return (
     <span
       aria-hidden
-      data-rarity="gold"
-      className="scout-card inline-flex shrink-0 rounded-md p-0.5"
+      style={{ backgroundColor: ground, color: ink }}
+      className="inline-flex h-7 min-w-11 shrink-0 items-center justify-center rounded-md px-1.5 font-card text-sm font-bold"
     >
-      <span className="scout-card-inner flex h-7 min-w-10 items-center justify-center rounded-[5px] px-1.5 font-mono text-xs font-bold text-(--card-ink)!">
-        {statShort(statKey)}
-      </span>
+      {statShort(statKey)}
     </span>
   )
 }

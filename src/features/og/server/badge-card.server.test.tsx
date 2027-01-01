@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer } from "@/types/player.types"
 import { BADGE_CARD_SIZES } from "@/constants/badge.constants"
+import { SKYLINE_CANVAS } from "@/constants/skyline-card.constants"
 
 import { renderOgPng } from "@/lib/og-image"
 
@@ -101,7 +102,7 @@ describe("playerBadgeCardResponse", () => {
       { size: "full", locale: "tr" }
     )
 
-    expect(requestedSize).toBe("280")
+    expect(requestedSize).toBe("460")
     expect(response.status).toBe(200)
     expect(response.headers.get("Content-Type")).toBe("image/png")
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=3600")
@@ -110,8 +111,8 @@ describe("playerBadgeCardResponse", () => {
     )
     expect(response.headers.get("Vercel-Cache-Tag")).toBe("player-octocat")
     expect(renderOgPng).toHaveBeenCalledWith(expect.anything(), {
-      ...BADGE_CARD_SIZES.full,
-      scale: 2
+      ...SKYLINE_CANVAS,
+      scale: (BADGE_CARD_SIZES.full.width * 2) / SKYLINE_CANVAS.width
     })
   })
 

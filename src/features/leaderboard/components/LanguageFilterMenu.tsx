@@ -37,7 +37,7 @@ export function LanguageFilterMenu({ facets }: LanguageFilterMenuProps) {
         aria-label={
           selected ? `${m.filter_language_label()}: ${selected}` : m.filter_language_label()
         }
-        className={buttonVariants({ variant: "outline", size: "sm" })}
+        className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}
       >
         {selected ? <LanguageIcon name={selected} /> : <Code aria-hidden />}
         {selected ?? m.filter_language()}
@@ -75,8 +75,6 @@ export function LanguageFilterMenu({ facets }: LanguageFilterMenuProps) {
 
 function Count({ value }: { value: number }) {
   return (
-    <span className="ms-auto ps-3 font-mono text-xs text-muted-foreground tabular-nums">
-      {number(value)}
-    </span>
+    <span className="ms-auto ps-3 text-xs text-muted-foreground tabular-nums">{number(value)}</span>
   )
 }

@@ -30,7 +30,7 @@ const formatDecimals = (value: number, digits: number) =>
     maximumFractionDigits: digits
   }).format(value)
 
-const numberCell = "px-2 py-1.5 text-end font-mono text-xs tabular-nums sm:text-sm"
+const numberCell = "px-2 py-1.5 text-end text-xs tabular-nums sm:text-sm"
 
 /**
  * A rating worked out: raw stats, times their weights, summed, then curved. It opens on a real card that
@@ -171,7 +171,7 @@ function ExampleTable({ example }: { example: WorkedExample }) {
             </th>
             <td className="py-2 ps-2 pe-2">
               <span className="flex items-center justify-end gap-2">
-                <span className="font-mono text-sm text-muted-foreground tabular-nums">
+                <span className="text-sm text-muted-foreground tabular-nums">
                   {m.about_example_rating_exact({ exact: formatDecimals(example.exact, 2) })}
                 </span>
                 <RarityChip ovr={example.ovr} rarity={example.rarity} />

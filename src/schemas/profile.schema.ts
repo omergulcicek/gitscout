@@ -6,6 +6,9 @@ import { CITY_LENGTH, DREAM_TEAM_SIZE } from "@/constants/profile.constants"
 import { TEAMS } from "@/constants/team.constants"
 import { usernameSchema } from "@/schemas/player.schema"
 
+import { portreExists } from "@/lib/portre"
+import { PORTRE_ID_PATTERN, readPortreId } from "@/helpers/portre-id"
+
 import * as m from "@/paraglide/messages.js"
 
 const CITY_PATTERN = /^\p{L}[\p{L}\p{M} '’-]*$/u
@@ -31,6 +34,12 @@ const dreamTeamSchema = z
   .max(DREAM_TEAM_SIZE)
   .refine((logins) => new Set(logins).size === logins.length)
 
+/** Empty text means "the photo". Read from a pasted link too; checking that it exists makes the form's parse async. */
+const portreIdSchema = z
+  .string()
+  .transform(readPortreId)
+  .refine(async (id) => id === "" || (await portreExists(id)), { error: () => m.portre_invalid() })
+
 /** The profile form on the settings page. An empty birth date counts as "unchanged". */
 export const profileFormSchema = z.object({
   country: z.enum(COUNTRIES).nullable(),
@@ -39,7 +48,8 @@ export const profileFormSchema = z.object({
   gender: z.enum(GENDERS).nullable(),
   dreamTeam: dreamTeamSchema,
   favoriteTeam: z.enum(TEAMS).nullable(),
-  cardFace: z.enum(CARD_FACES).nullable()
+  cardFace: z.enum(CARD_FACES).nullable(),
+  portreId: portreIdSchema
 })
 
 export type ProfileFormInput = z.input<typeof profileFormSchema>
@@ -55,7 +65,9 @@ export const profileDetailsSchema = z
     gender: z.enum(GENDERS).nullable(),
     dreamTeam: dreamTeamSchema,
     favoriteTeam: z.enum(TEAMS).nullable(),
-    cardFace: z.enum(CARD_FACES).nullable()
+    cardFace: z.enum(CARD_FACES).nullable(),
+    // Only its shape: the server function checks that it exists.
+    portreId: z.string().regex(PORTRE_ID_PATTERN).nullable()
   })
   .partial()
 

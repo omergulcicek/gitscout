@@ -6,7 +6,7 @@ import {
   getLeagueBoard,
   getPlayerCompanyLeague
 } from "@/api/company-league.functions"
-import { getLeague, getMyLeagues } from "@/api/league.functions"
+import { getLeague, getMyLeagues, getMyLeagueWin } from "@/api/league.functions"
 import { leagueKeys } from "@/api/query-keys"
 
 const MINUTE_MS = 60_000
@@ -24,6 +24,14 @@ export const myLeaguesQueryOptions = () =>
     queryKey: leagueKeys.mine(),
     queryFn: ({ signal }) => getMyLeagues({ signal }),
     staleTime: MINUTE_MS
+  })
+
+/** The signed-in person's own title; written once a month, so one read per visit is plenty. */
+export const myLeagueWinQueryOptions = () =>
+  queryOptions({
+    queryKey: leagueKeys.win(),
+    queryFn: ({ signal }) => getMyLeagueWin({ signal }),
+    staleTime: 60 * MINUTE_MS
   })
 
 /** The public ranking; the same for everyone, so the page's server render carries it. */

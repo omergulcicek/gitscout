@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import type { FormEvent, ReactNode } from "react"
+import type { FormEvent } from "react"
 
 import { useNavigate } from "@tanstack/react-router"
 import { CornerDownLeft, LoaderCircle } from "lucide-react"
@@ -47,8 +47,6 @@ type AddPlayerFormProps = {
   destination?: "card" | "recap"
   /** The button's text; the card page's wording by default. */
   submitLabel?: string
-  /** A second button beside the submit one, such as leaving the search; only the default variant shows it. */
-  secondaryAction?: ReactNode
   /** Focuses the field on mount, for a search the person just opened on purpose. */
   autoFocus?: boolean
 }
@@ -60,7 +58,6 @@ export function AddPlayerForm({
   variant = "default",
   destination = "card",
   submitLabel = m.add_submit(),
-  secondaryAction,
   autoFocus = false
 }: AddPlayerFormProps) {
   const navigate = useNavigate()
@@ -144,10 +141,7 @@ export function AddPlayerForm({
                 )}
               >
                 {/* The prefix is hidden on narrow screens to save room; the placeholder says what to type. */}
-                <span
-                  aria-hidden
-                  className="hidden font-mono text-base text-muted-foreground sm:inline"
-                >
+                <span aria-hidden className="hidden text-base text-muted-foreground sm:inline">
                   github.com/
                 </span>
                 <Input
@@ -158,16 +152,17 @@ export function AddPlayerForm({
                   autoComplete="off"
                   autoCapitalize="none"
                   spellCheck={false}
-                  className="h-full rounded-none border-0 bg-transparent px-0 font-mono text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
+                  className="h-full rounded-none border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
                   aria-invalid={fieldState.invalid}
                   aria-describedby={fieldState.invalid ? `${field.name}-error` : undefined}
                 />
                 <Button
                   type="submit"
+                  variant="gitscout"
                   size="lg"
                   disabled={isSubmitting}
                   aria-busy={isSubmitting}
-                  className="ms-2 h-11 shrink-0 rounded-lg px-4 md:h-10"
+                  className="ms-2 h-11 shrink-0 px-4 md:h-10"
                 >
                   {isSubmitting ? (
                     <>
@@ -182,7 +177,7 @@ export function AddPlayerForm({
                       {submitLabel}
                       <kbd
                         aria-hidden
-                        className="hidden size-5 place-items-center rounded-sm bg-primary-foreground/10 sm:grid"
+                        className="hidden size-5 place-items-center rounded-sm bg-black/10 sm:grid"
                       >
                         <CornerDownLeft className="size-3" />
                       </kbd>
@@ -244,6 +239,7 @@ export function AddPlayerForm({
         />
         <Button
           type="submit"
+          variant="gitscout"
           size="lg"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
@@ -259,7 +255,6 @@ export function AddPlayerForm({
             submitLabel
           )}
         </Button>
-        {secondaryAction}
       </div>
       {progressList}
       <p role="alert" className="text-sm text-destructive empty:hidden">

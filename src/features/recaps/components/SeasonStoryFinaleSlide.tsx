@@ -6,6 +6,7 @@ import type { SeasonReport } from "@/types/season.types"
 import { PLAYER_CARD_SIZE } from "@/constants/card-size.constants"
 import { COUNTRY_FLAG_URLS } from "@/constants/country-flag.constants"
 
+import { cardDesignOfYear } from "@/helpers/card/card-design"
 import { rarityLabel } from "@/helpers/player-text"
 import type { SeasonStorySlide as Slide, SummaryFact } from "@/helpers/season/season-story"
 import { recapTitleLines, summaryLabel, summaryValue } from "@/helpers/season/season-summary-text"
@@ -69,7 +70,7 @@ export function SeasonStoryFinaleSlide({
     <Screen wide flipped free>
       <Part kind="lead">
         <div style={step(0)} className="flex flex-col items-start gap-1">
-          <p className="font-mono text-sm font-semibold text-(--mark)">
+          <p className="font-classic text-sm font-semibold text-(--mark)">
             {rarityLabel(card.rarity)} · {card.ovr}
           </p>
           {own ? (
@@ -94,7 +95,14 @@ export function SeasonStoryFinaleSlide({
           index={1}
           scale={cardScale}
           // The year's summary shows the card by its rarity: a Hall of Fame face could stop being true later.
-          card={<PlayerCard player={card} occasion={occasion ?? undefined} plain />}
+          card={
+            <PlayerCard
+              player={card}
+              occasion={occasion ?? undefined}
+              design={cardDesignOfYear(season.year)}
+              plain
+            />
+          }
         />
       </Part>
       <Part kind="tail">
@@ -107,13 +115,13 @@ export function SeasonStoryFinaleSlide({
             {slide.facts.map((fact) => (
               <Fragment key={fact.kind}>
                 <div className="flex min-w-0 flex-col items-start gap-0.5">
-                  <dt className="truncate font-mono text-xs text-(--ink-soft)">
+                  <dt className="truncate font-classic text-xs text-(--ink-soft)">
                     {summaryLabel(fact)}
                   </dt>
                   <dd className="season-share-headline flex min-w-0 items-center gap-2 text-[clamp(1.125rem,5.5cqw,1.5rem)]">
                     {fact.kind === "repos" ? (
                       // Most worked on first; the order is the ranking, so no share is shown.
-                      <ol className="flex min-w-0 flex-col font-mono text-[0.6em] leading-snug font-semibold">
+                      <ol className="flex min-w-0 flex-col font-classic text-[0.6em] leading-snug font-semibold">
                         {fact.names.map((name) => (
                           <li key={name} className="truncate">
                             {name}

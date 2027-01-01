@@ -1,16 +1,5 @@
 import { Link, useHydrated } from "@tanstack/react-router"
-import {
-  ArrowRight,
-  Building2,
-  Cake,
-  FileText,
-  Mail,
-  Swords,
-  TrendingUp,
-  Trophy,
-  Users
-} from "lucide-react"
-import { cn } from "cn"
+import { ArrowRight } from "lucide-react"
 
 import type { PlayerDetail } from "@/types/player.types"
 
@@ -22,7 +11,7 @@ import { useEmailPrefs } from "@/hooks/use-email-prefs"
 import { usePlayerCompanyLeague } from "@/hooks/use-league"
 import { useViewer } from "@/hooks/use-viewer"
 
-import { PROMPT_ACTION_CLASS, PromptCard } from "@/components/shared/PromptCard"
+import { FEATURE_CARD_LINK_CLASS, FeatureCard } from "@/components/shared/FeatureCard"
 import { Skeleton } from "@/components/ui/skeleton"
 import { showReadmeBadge } from "@/features/players/components/ReadmeBadgeSection"
 import * as m from "@/paraglide/messages.js"
@@ -33,8 +22,8 @@ type ProfilePromptsProps = {
   readmeBadgeId: string
 }
 
-/** Three across where the column is wide; one per row in the narrow column beside the card on tablets. */
-const ROW_CLASS = "grid gap-3 sm:grid-cols-3 md:max-lg:grid-cols-1"
+/** Three across, as small tiles on phones; one per row in the narrow column beside the card on tablets. */
+const ROW_CLASS = "grid grid-cols-3 gap-2 sm:gap-4 md:max-lg:grid-cols-1"
 
 /**
  * A row of three small cards above the scouting report, so the site's other features show near the card
@@ -52,9 +41,9 @@ export function ProfilePrompts({ player, readmeBadgeId }: ProfilePromptsProps) {
   if (!hydrated || viewerQuery.isPending) {
     return (
       <div className={ROW_CLASS} aria-hidden>
-        <Skeleton className="h-39.5 rounded-xl" />
-        <Skeleton className="h-39.5 rounded-xl" />
-        <Skeleton className="h-39.5 rounded-xl" />
+        <Skeleton className="h-32 rounded-xl sm:h-38 lg:h-39.5" />
+        <Skeleton className="h-32 rounded-xl sm:h-38 lg:h-39.5" />
+        <Skeleton className="h-32 rounded-xl sm:h-38 lg:h-39.5" />
       </div>
     )
   }
@@ -63,34 +52,27 @@ export function ProfilePrompts({ player, readmeBadgeId }: ProfilePromptsProps) {
   if (viewer && sameLogin(viewer.login, player.login)) {
     return (
       <div className={ROW_CLASS}>
-        <PromptCard
-          compact
-          tone="duel"
-          icon={Swords}
-          title={m.nav_duel()}
-          text={m.prompt_duel_owner_lead()}
-        >
+        <FeatureCard compact art="duel" title={m.nav_duel()} text={m.prompt_duel_owner_lead()}>
           <Link
             to="/{-$lang}/vs"
             params={{ lang }}
             search={{ left: player.login }}
             onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_duel" })}
-            className={PROMPT_ACTION_CLASS}
+            className={FEATURE_CARD_LINK_CLASS}
           >
             {m.home_duel_find_rival()}
             <ArrowRight aria-hidden />
           </Link>
-        </PromptCard>
+        </FeatureCard>
         <LeagueCard login={player.login} />
         {/* A verified owner picks in the team's own section further down, empty cards and all; this card is
             for an owner who still has to verify. Otherwise the slot holds their next open step. */}
         {player.dreamTeam.length > 0 || viewer.eligible ? (
           <NextStepCard hasBirthDate={viewer.birthDate !== null} badgeId={readmeBadgeId} />
         ) : (
-          <PromptCard
+          <FeatureCard
             compact
-            tone="dream-team"
-            icon={Users}
+            art="dreamTeam"
             title={m.dream_team_title()}
             text={m.dream_team_empty_own()}
           >
@@ -98,40 +80,30 @@ export function ProfilePrompts({ player, readmeBadgeId }: ProfilePromptsProps) {
               to="/{-$lang}/settings"
               params={{ lang }}
               onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_dream_team" })}
-              className={PROMPT_ACTION_CLASS}
+              className={FEATURE_CARD_LINK_CLASS}
             >
               {m.dream_team_setup()}
               <ArrowRight aria-hidden />
             </Link>
-          </PromptCard>
+          </FeatureCard>
         )}
       </div>
     )
   }
 
-  // The first name alone keeps the link on one line in the narrow three-card row ("Ender ile kapış"); an
-  // unusually long one is cut with an ellipsis rather than wrapping.
-  const firstName = player.name.trim().split(/\s+/)[0] || player.login
-
   return (
     <div className={ROW_CLASS}>
-      <PromptCard
-        compact
-        tone="duel"
-        icon={Swords}
-        title={m.nav_duel()}
-        text={m.prompt_duel_visitor_lead()}
-      >
+      <FeatureCard compact art="duel" title={m.nav_duel()} text={m.prompt_duel_visitor_lead()}>
         {/* Signed in, the duel opens straight away against the viewer's own card. */}
         {viewer ? (
           <Link
             to="/{-$lang}/vs/$left/$right"
             params={{ lang, left: viewer.login, right: player.login }}
             onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_duel" })}
-            className={cn(PROMPT_ACTION_CLASS, "max-w-full")}
+            className={FEATURE_CARD_LINK_CLASS}
           >
-            <span className="min-w-0 truncate">{m.similar_duel({ name: firstName })}</span>
-            <ArrowRight aria-hidden className="shrink-0" />
+            {m.prompt_duel_visitor_cta()}
+            <ArrowRight aria-hidden />
           </Link>
         ) : (
           <Link
@@ -139,13 +111,13 @@ export function ProfilePrompts({ player, readmeBadgeId }: ProfilePromptsProps) {
             params={{ lang }}
             search={{ left: player.login }}
             onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_duel" })}
-            className={cn(PROMPT_ACTION_CLASS, "max-w-full")}
+            className={FEATURE_CARD_LINK_CLASS}
           >
-            <span className="min-w-0 truncate">{m.similar_duel({ name: firstName })}</span>
-            <ArrowRight aria-hidden className="shrink-0" />
+            {m.prompt_duel_visitor_cta()}
+            <ArrowRight aria-hidden />
           </Link>
         )}
-      </PromptCard>
+      </FeatureCard>
       <LeaguesCard />
       <RisersCard />
     </div>
@@ -155,23 +127,17 @@ export function ProfilePrompts({ player, readmeBadgeId }: ProfilePromptsProps) {
 /** This month's biggest climbers: something new to look at that the rest of the profile doesn't show. */
 function RisersCard() {
   return (
-    <PromptCard
-      compact
-      tone="risers"
-      icon={TrendingUp}
-      title={m.risers_title()}
-      text={m.duel_more_risers_lead()}
-    >
+    <FeatureCard compact art="risers" title={m.risers_title()} text={m.duel_more_risers_lead()}>
       <Link
         to="/{-$lang}/risers"
         params={{ lang: getLangParam() }}
         onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_risers" })}
-        className={PROMPT_ACTION_CLASS}
+        className={FEATURE_CARD_LINK_CLASS}
       >
-        {m.duel_more_risers_cta()}
+        {m.prompt_risers_cta()}
         <ArrowRight aria-hidden />
       </Link>
-    </PromptCard>
+    </FeatureCard>
   )
 }
 
@@ -184,10 +150,9 @@ function LeagueCard({ login }: { login: string }) {
   const lang = getLangParam()
   if (company) {
     return (
-      <PromptCard
+      <FeatureCard
         compact
-        tone="league"
-        icon={Building2}
+        art="league"
         title={m.company_prompt_title({ name: company.name })}
         text={
           company.rank === null
@@ -206,12 +171,12 @@ function LeagueCard({ login }: { login: string }) {
           to="/{-$lang}/league/c/$slug"
           params={{ lang, slug: company.slug }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_company_league" })}
-          className={PROMPT_ACTION_CLASS}
+          className={FEATURE_CARD_LINK_CLASS}
         >
           {m.company_prompt_cta()}
           <ArrowRight aria-hidden />
         </Link>
-      </PromptCard>
+      </FeatureCard>
     )
   }
   return <LeaguesCard />
@@ -221,23 +186,17 @@ function LeagueCard({ login }: { login: string }) {
 function LeaguesCard() {
   const lang = getLangParam()
   return (
-    <PromptCard
-      compact
-      tone="league"
-      icon={Trophy}
-      title={m.league_title()}
-      text={m.prompt_league_lead()}
-    >
+    <FeatureCard compact art="league" title={m.league_title()} text={m.prompt_league_lead()}>
       <Link
         to="/{-$lang}/league"
         params={{ lang }}
         onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_league" })}
-        className={PROMPT_ACTION_CLASS}
+        className={FEATURE_CARD_LINK_CLASS}
       >
-        {m.dream_team_league_cta()}
+        {m.prompt_league_cta()}
         <ArrowRight aria-hidden />
       </Link>
-    </PromptCard>
+    </FeatureCard>
   )
 }
 
@@ -249,33 +208,26 @@ function NextStepCard({ hasBirthDate, badgeId }: { hasBirthDate: boolean; badgeI
 
   if (!hasBirthDate) {
     return (
-      <PromptCard
-        compact
-        tone="birthday"
-        icon={Cake}
-        title={m.birthday_card()}
-        text={m.prompt_birthday_lead()}
-      >
+      <FeatureCard compact art="birthday" title={m.birthday_card()} text={m.prompt_birthday_lead()}>
         <Link
           to="/{-$lang}/settings"
           params={{ lang }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_birthday" })}
-          className={PROMPT_ACTION_CLASS}
+          className={FEATURE_CARD_LINK_CLASS}
         >
           {m.prompt_birthday_cta()}
           <ArrowRight aria-hidden />
         </Link>
-      </PromptCard>
+      </FeatureCard>
     )
   }
   // Stretches to the row like the cards beside it, so the placeholder keeps their height.
-  if (!loaded) return <Skeleton className="min-h-39.5 rounded-xl" />
+  if (!loaded) return <Skeleton className="min-h-32 rounded-xl sm:min-h-38 lg:min-h-39.5" />
   if (!prefs.weekly) {
     return (
-      <PromptCard
+      <FeatureCard
         compact
-        tone="email"
-        icon={Mail}
+        art="email"
         title={m.settings_email_title()}
         text={m.prompt_email_lead()}
       >
@@ -284,12 +236,12 @@ function NextStepCard({ hasBirthDate, badgeId }: { hasBirthDate: boolean; badgeI
           params={{ lang }}
           hash="email-prefs"
           onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_email" })}
-          className={PROMPT_ACTION_CLASS}
+          className={FEATURE_CARD_LINK_CLASS}
         >
           {m.prompt_email_cta()}
           <ArrowRight aria-hidden />
         </Link>
-      </PromptCard>
+      </FeatureCard>
     )
   }
   return <ReadmeCard badgeId={badgeId} />
@@ -301,13 +253,7 @@ function NextStepCard({ hasBirthDate, badgeId }: { hasBirthDate: boolean; badgeI
  */
 function ReadmeCard({ badgeId }: { badgeId: string }) {
   return (
-    <PromptCard
-      compact
-      tone="readme"
-      icon={FileText}
-      title={m.readme_badge()}
-      text={m.prompt_readme_lead()}
-    >
+    <FeatureCard compact art="readme" title={m.readme_badge()} text={m.prompt_readme_lead()}>
       <a
         href={`#${badgeId}`}
         onClick={(event) => {
@@ -316,11 +262,11 @@ function ReadmeCard({ badgeId }: { badgeId: string }) {
           event.preventDefault()
           showReadmeBadge(badgeId)
         }}
-        className={PROMPT_ACTION_CLASS}
+        className={FEATURE_CARD_LINK_CLASS}
       >
         {m.readme_badge_own_link()}
         <ArrowRight aria-hidden />
       </a>
-    </PromptCard>
+    </FeatureCard>
   )
 }

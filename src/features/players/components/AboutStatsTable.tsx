@@ -41,8 +41,7 @@ function partValue(value: number, part: PartLimit, approximate: boolean): string
   return approximate ? m.about_parts_approx({ value: withUnit }) : withUnit
 }
 
-const valueCell =
-  "px-1.5 py-1.5 text-end font-mono text-xs text-pretty tabular-nums sm:px-2 sm:text-sm"
+const valueCell = "px-1.5 py-1.5 text-end text-xs text-pretty tabular-nums sm:px-2 sm:text-sm"
 
 /**
  * The six stats with their weights and, under each, the parts that make up its raw score: the most points a

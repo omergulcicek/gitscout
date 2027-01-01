@@ -6,6 +6,7 @@ import { SEASON_YEAR } from "@/helpers/season/season"
 import { catchUpStart } from "@/helpers/season/snapshot-decision"
 
 import { CRON_SCHEDULES } from "@/features/jobs/constants/cron.constants"
+import { closeLeagueMonth } from "@/features/jobs/server/close-league-month.server"
 import {
   isAuthorizedCron,
   refreshStalePlayers
@@ -65,6 +66,8 @@ export const Route = createFileRoute("/api/cron/refresh")({
         const yearEnd = await captureYearEndCards()
         // Freezing the closed season decides itself when to run: only in January, after the year's refresh.
         const seasons = await freezeClosedSeasons(SEASON_YEAR)
+        // Friend league titles need every member's card read after the month, so they follow in a run after the refresh.
+        const leagues = await closeLeagueMonth()
         // The steps above spend part of the refresh's budget, so the whole run stays as long as before.
         const refresh = await refreshStalePlayers(
           Date.now,
@@ -73,11 +76,23 @@ export const Route = createFileRoute("/api/cron/refresh")({
           await staleBefore()
         )
         // Pages kept until their card changes: a refreshed card or a frozen season brings them back once.
-        await purgePlayerPages([...refresh.refreshed, ...seasons.frozen], "refresh")
+        await purgePlayerPages(
+          [...refresh.refreshed, ...seasons.frozen, ...leagues.winners],
+          "refresh"
+        )
         // A failed database step answers 500 so it shows in Vercel's cron log; the refresh above still ran.
-        const failed = [rescore, snapshot, yearEnd].some((step) => step.status === "failed")
+        const failed = [rescore, snapshot, yearEnd, leagues].some(
+          (step) => step.status === "failed"
+        )
         return Response.json(
-          { ...refresh, rescore, snapshot, yearEnd, seasons },
+          {
+            ...refresh,
+            rescore,
+            snapshot,
+            yearEnd,
+            seasons,
+            leagues: { status: leagues.status, winners: leagues.winners.length }
+          },
           {
             status: failed ? 500 : 200,
             headers: { "Cache-Control": "no-store" }

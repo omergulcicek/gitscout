@@ -9,6 +9,12 @@ import type { Position, Rarity, StatKey } from "@/types/player.types"
 export const SCORE_VERSION = 8
 
 /**
+ * The oldest version that gives the same ratings as `SCORE_VERSION`, so snapshots taken since still compare: 8 only
+ * changed titles. Set it to the new version when a change moves ratings.
+ */
+export const RATINGS_SAME_SINCE = 7
+
+/**
  * At most this many new players are added per hour: protects the GitHub token limit and the database.
  * About 9 GraphQL points per card; the hourly quota of 5000 points fits ~550 cards, the rest is headroom for
  * invalid searches, big profiles and the refresh job.

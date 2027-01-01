@@ -8,6 +8,7 @@ import { getLangParam } from "@/helpers/localized-url"
 import { number } from "@/helpers/player-text"
 
 import { TopIcon } from "@/components/shared/icons/TopIcon"
+import { PageBackdrop } from "@/components/shared/PageBackdrop"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { buttonVariants } from "@/components/ui/button"
 import { TopEntryCard } from "@/features/leaderboard/components/TopEntryCard"
@@ -28,8 +29,9 @@ export function TopHubPage() {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
+      <PageBackdrop />
       <PageHeader title={m.top_title()}>
-        <p className="max-w-2xl font-mono text-balance text-muted-foreground">{m.top_lead()}</p>
+        <p className="max-w-2xl text-balance text-muted-foreground">{m.top_lead()}</p>
       </PageHeader>
 
       {/* Two long lists: a link to each side, so neither is a scroll away and either can be shared. */}
@@ -64,9 +66,9 @@ type JumpLinkProps = { id: string; title: string; count: number }
 
 function JumpLink({ id, title, count }: JumpLinkProps) {
   return (
-    <a href={`#${id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+    <a href={`#${id}`} className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}>
       {title}
-      <span className="font-mono text-xs text-muted-foreground tabular-nums">{number(count)}</span>
+      <span className="text-xs text-muted-foreground tabular-nums">{number(count)}</span>
     </a>
   )
 }
@@ -96,7 +98,7 @@ function TopSection({
   return (
     <section id={id} className="flex scroll-mt-6 flex-col gap-6" aria-labelledby={headingId}>
       <div className="flex flex-col gap-1">
-        <h2 id={headingId} className="text-2xl font-semibold">
+        <h2 id={headingId} className="text-2xl font-semibold text-balance">
           {title}
         </h2>
         <p className="max-w-2xl text-sm text-balance text-muted-foreground">{lead}</p>
@@ -104,7 +106,7 @@ function TopSection({
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((entry) => (
           <li key={entry.slug}>
-            <TopEntryCard entry={entry} showRarity />
+            <TopEntryCard entry={entry} />
           </li>
         ))}
       </ul>
@@ -112,10 +114,10 @@ function TopSection({
       {upcoming.length > 0 ? (
         <section className="mt-2 flex flex-col gap-4" aria-labelledby={upcomingId}>
           <div className="flex flex-col gap-1">
-            <h3 id={upcomingId} className="text-lg font-semibold">
+            <h3 id={upcomingId} className="text-lg font-semibold text-balance">
               {upcomingTitle}
             </h3>
-            <p className="max-w-2xl text-sm text-pretty text-muted-foreground">{upcomingLead}</p>
+            <p className="max-w-2xl text-sm text-balance text-muted-foreground">{upcomingLead}</p>
           </div>
           {/* The whole card opens the page, where the invite button lives. */}
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">

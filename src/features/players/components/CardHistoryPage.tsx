@@ -7,6 +7,7 @@ import { cn } from "cn"
 import type { PlayerDetail } from "@/types/player.types"
 import type { YearCard } from "@/types/year-card.types"
 
+import { cardDesignOfYear } from "@/helpers/card/card-design"
 import { historyYears, yearCardPending } from "@/helpers/year-end"
 
 import { useViewer } from "@/hooks/use-viewer"
@@ -95,7 +96,7 @@ function LiveCard({ player }: { player: PlayerDetail }) {
   return (
     <>
       <PlayerCard player={card} />
-      <p className="flex items-center gap-2 font-mono text-sm">
+      <p className="flex items-center gap-2 text-sm">
         <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
         <span className="font-semibold">{m.history_live()}</span>
         <span className="text-muted-foreground">
@@ -109,8 +110,9 @@ function LiveCard({ player }: { player: PlayerDetail }) {
 function KeptCard({ card }: { card: YearCard }) {
   return (
     <>
-      <PlayerCard player={card.card} />
-      <p className="flex items-baseline gap-2 font-mono text-sm">
+      {/* Kept as it stood: in the design cards had that year, whatever they look like today. */}
+      <PlayerCard player={card.card} design={cardDesignOfYear(card.year)} />
+      <p className="flex items-baseline gap-2 text-sm">
         <span className="font-semibold">{card.year}</span>
         <span className="text-muted-foreground">{m.history_rank({ rank: card.rank })}</span>
       </p>
@@ -128,7 +130,7 @@ function EmptySlot({ year }: { year: number }) {
         )}
       >
         <History aria-hidden className="size-8 text-muted-foreground" />
-        <p className="font-mono text-5xl font-semibold tracking-tight text-muted-foreground/70">
+        <p className="font-card text-5xl font-semibold tracking-tight text-muted-foreground/70">
           {year}
         </p>
         <p className="text-sm text-balance text-muted-foreground">

@@ -12,7 +12,6 @@ import { errorText } from "@/helpers/error-text"
 import { useMyLeagues } from "@/hooks/use-league"
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
-import { GithubMark } from "@/components/shared/GithubMark"
 import { PageBackdrop } from "@/components/shared/PageBackdrop"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { Button } from "@/components/ui/button"
@@ -32,7 +31,6 @@ export function LeaguesPage() {
   // it has hydrated it renders as the server did, with the viewer and their leagues unknown, so the markup matches.
   const hydrated = useHydrated()
   const viewer = hydrated ? viewerQuery.data : undefined
-  const isSignedOut = hydrated && !viewerQuery.isPending && !viewer
   const leaguesQuery = useMyLeagues()
   const leagues = hydrated ? (leaguesQuery.data ?? []) : []
   const mine = new Map(leagues.map((league) => [league.boardKey, league]))
@@ -65,25 +63,22 @@ export function LeaguesPage() {
     >
       <PageBackdrop />
       <PageHeader title={m.league_board_title()}>
-        <p className="max-w-prose font-mono text-balance text-muted-foreground">
-          {m.league_board_lead()}
-        </p>
+        <p className="max-w-prose text-balance text-muted-foreground">{m.league_board_lead()}</p>
       </PageHeader>
-      {isSignedOut ? <SignIn /> : null}
       <LeagueBoardTable
         board={board}
         mine={mine}
         forming={forming}
         draft={isDrafting ? <LeagueDraftRow onClose={() => setIsDrafting(false)} /> : null}
         actions={
-          viewer ? (
-            <LeagueActions
-              isError={leaguesQuery.isError}
-              canCreate={canCreate}
-              isDrafting={isDrafting}
-              onCreate={() => setIsDrafting(true)}
-            />
-          ) : null
+          <LeagueActions
+            isError={leaguesQuery.isError}
+            isSignedIn={Boolean(viewer)}
+            isStarting={signIn.isPending || signIn.isSuccess}
+            canCreate={canCreate}
+            isDrafting={isDrafting}
+            onCreate={startLeague}
+          />
         }
         onStartLeague={canCreate ? startLeague : undefined}
       />
@@ -91,36 +86,28 @@ export function LeaguesPage() {
   )
 }
 
-function SignIn() {
-  const signIn = useStartGithubLogin("league", "league")
-  return (
-    <div className="surface flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-      <p className="text-sm text-balance text-muted-foreground">{m.league_sign_in()}</p>
-      <Button
-        size="sm"
-        disabled={signIn.isPending || signIn.isSuccess}
-        onClick={() =>
-          signIn.mutate(undefined, {
-            onError: (error) => toast.error(errorText(error, m.login_failed))
-          })
-        }
-      >
-        <GithubMark />
-        {m.login_continue_github()}
-      </Button>
-    </div>
-  )
-}
-
 type LeagueActionsProps = {
   isError: boolean
+  isSignedIn: boolean
+  /** On the way to GitHub to sign in. */
+  isStarting: boolean
   canCreate: boolean
   isDrafting: boolean
   onCreate: () => void
 }
 
-/** Under the ranking for a signed-in person: the way to a new league, or why there isn't one. */
-function LeagueActions({ isError, canCreate, isDrafting, onCreate }: LeagueActionsProps) {
+/**
+ * The way to a new league, or why there isn't one. The button is the same for everyone, so nothing moves once the
+ * page knows who is looking; someone signed out reads that it starts with signing in.
+ */
+function LeagueActions({
+  isError,
+  isSignedIn,
+  isStarting,
+  canCreate,
+  isDrafting,
+  onCreate
+}: LeagueActionsProps) {
   if (isError) {
     return (
       <p role="alert" className="text-sm text-destructive">
@@ -128,23 +115,32 @@ function LeagueActions({ isError, canCreate, isDrafting, onCreate }: LeagueActio
       </p>
     )
   }
-  if (!canCreate)
+  if (!canCreate) {
     return <p className="text-sm text-muted-foreground">{m.error_league_too_many()}</p>
-  if (isDrafting) {
-    return (
-      <p className="text-xs text-balance text-muted-foreground">
-        {m.league_limits({
-          members: LEAGUE_LIMITS.members,
-          leagues: LEAGUE_LIMITS.perAccount,
-          min: FRIEND_LEAGUE_PUBLIC_MIN
-        })}
-      </p>
-    )
   }
+  const note = isDrafting
+    ? m.league_limits({
+        members: LEAGUE_LIMITS.members,
+        leagues: LEAGUE_LIMITS.perAccount,
+        min: FRIEND_LEAGUE_PUBLIC_MIN
+      })
+    : isSignedIn
+      ? m.league_lead()
+      : m.league_sign_in()
   return (
-    <Button variant="outline" size="sm" className="self-start" onClick={onCreate}>
-      <Plus aria-hidden />
-      {m.league_create_title()}
-    </Button>
+    <div className="mt-auto flex flex-col items-start gap-3">
+      <p id="league-create-note" className="text-sm text-balance text-muted-foreground">
+        {note}
+      </p>
+      <Button
+        variant="gitscout"
+        disabled={isStarting || isDrafting}
+        aria-describedby="league-create-note"
+        onClick={onCreate}
+      >
+        <Plus aria-hidden />
+        {m.league_create_title()}
+      </Button>
+    </div>
   )
 }

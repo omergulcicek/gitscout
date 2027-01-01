@@ -30,7 +30,11 @@ export function HomeLeague() {
           to="/{-$lang}/league"
           params={{ lang: getLangParam() }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "home_league" })}
-          className={buttonVariants({ variant: "outline", size: "sm", className: "shrink-0" })}
+          className={buttonVariants({
+            variant: "gitscout-outline",
+            size: "sm",
+            className: "shrink-0"
+          })}
         >
           {m.home_league_cta()}
           <ArrowRight aria-hidden />

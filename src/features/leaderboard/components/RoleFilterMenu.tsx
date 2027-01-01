@@ -32,7 +32,7 @@ export function RoleFilterMenu({ facets }: RoleFilterMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={selected ? `${m.filter_position()}: ${selected}` : m.filter_position()}
-        className={buttonVariants({ variant: "outline", size: "sm" })}
+        className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}
       >
         {selected ? (
           <span aria-hidden data-role={selected} className="role-fill size-2 rounded-full" />

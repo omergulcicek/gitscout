@@ -47,7 +47,7 @@ export function CompanyInviteBox({ league }: { league: CompanyLeague }) {
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="max-w-2xl text-sm text-balance text-muted-foreground">
+      <p className="text-sm text-balance text-muted-foreground">
         {m.company_invite_lead({
           min: COMPANY_LEAGUE_MIN,
           active: LEAGUE_ACTIVE_MIN,
@@ -56,7 +56,7 @@ export function CompanyInviteBox({ league }: { league: CompanyLeague }) {
           org
         })}
       </p>
-      <Button variant="outline" size="sm" onClick={invite}>
+      <Button variant="gitscout-outline" size="sm" onClick={invite}>
         <UserPlus aria-hidden />
         {m.company_invite()}
       </Button>

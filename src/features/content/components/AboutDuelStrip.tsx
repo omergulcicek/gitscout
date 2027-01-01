@@ -31,11 +31,15 @@ export function AboutDuelStrip() {
     >
       <div className="flex flex-col gap-2 sm:flex-1">
         <p className="font-semibold text-balance">{m.about_strip_duel_title()}</p>
-        <p className="text-sm text-pretty text-muted-foreground">{m.about_strip_duel_body()}</p>
+        <p className="text-sm text-balance text-muted-foreground">{m.about_strip_duel_body()}</p>
         <Link
           to="/{-$lang}/vs/$left/$right"
           params={{ lang: getLangParam(), left: left.login, right: right.login }}
-          className={buttonVariants({ size: "sm", className: "mt-1 self-start" })}
+          className={buttonVariants({
+            variant: "gitscout",
+            size: "sm",
+            className: "mt-1 self-start"
+          })}
         >
           <Swords aria-hidden />
           {m.about_strip_duel_cta({ left: left.name, right: right.name })}
@@ -45,7 +49,7 @@ export function AboutDuelStrip() {
         <div className="w-24">
           <MiniPlayerCard player={left} />
         </div>
-        <span aria-hidden className="font-mono text-sm font-bold text-muted-foreground uppercase">
+        <span aria-hidden className="font-card text-sm font-bold text-muted-foreground uppercase">
           {m.duel_vs()}
         </span>
         <div className="w-24">

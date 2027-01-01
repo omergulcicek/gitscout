@@ -15,7 +15,7 @@ import {
 import type { CardOccasion } from "@/types/card-preview.types"
 import { CREATOR_CARD_BY_ID } from "@/constants/creator-cards.constants"
 import type { CreatorId } from "@/constants/creator-cards.constants"
-import { TEAM_NAMES } from "@/constants/team.constants"
+import { TEAM_NAMES, TEAM_SLOGANS } from "@/constants/team.constants"
 import type { Team } from "@/constants/team.constants"
 
 import { creatorHonorWish } from "@/helpers/card/creator-card"
@@ -29,10 +29,10 @@ import * as m from "@/paraglide/messages.js"
  * and the card name (`card`). Messages are kept as functions and written in the current language when read.
  */
 /** On a team card the label is the club name and the card name is "<Club> card". */
-const teamCard = (team: Team, wish: () => string) => ({
+const teamCard = (team: Team) => ({
   icon: ShieldHalf,
   chip: () => TEAM_NAMES[team],
-  wish,
+  wish: () => TEAM_SLOGANS[team],
   card: () => m.team_card({ team: TEAM_NAMES[team] })
 })
 
@@ -108,36 +108,36 @@ export const CARD_OCCASIONS = {
     wish: m.lego_wish,
     card: m.lego_card
   },
-  galatasaray: teamCard("galatasaray", m.team_wish_galatasaray),
-  fenerbahce: teamCard("fenerbahce", m.team_wish_fenerbahce),
-  besiktas: teamCard("besiktas", m.team_wish_besiktas),
-  trabzonspor: teamCard("trabzonspor", m.team_wish_trabzonspor),
-  arsenal: teamCard("arsenal", m.team_wish_arsenal),
-  chelsea: teamCard("chelsea", m.team_wish_chelsea),
-  liverpool: teamCard("liverpool", m.team_wish_liverpool),
-  "manchester-city": teamCard("manchester-city", m.team_wish_manchester_city),
-  "manchester-united": teamCard("manchester-united", m.team_wish_manchester_united),
-  tottenham: teamCard("tottenham", m.team_wish_tottenham),
-  "real-madrid": teamCard("real-madrid", m.team_wish_real_madrid),
-  barcelona: teamCard("barcelona", m.team_wish_barcelona),
-  "atletico-madrid": teamCard("atletico-madrid", m.team_wish_atletico_madrid),
-  "bayern-munchen": teamCard("bayern-munchen", m.team_wish_bayern_munchen),
-  "borussia-dortmund": teamCard("borussia-dortmund", m.team_wish_borussia_dortmund),
-  inter: teamCard("inter", m.team_wish_inter),
-  juventus: teamCard("juventus", m.team_wish_juventus),
-  milan: teamCard("milan", m.team_wish_milan),
-  napoli: teamCard("napoli", m.team_wish_napoli),
-  "paris-saint-germain": teamCard("paris-saint-germain", m.team_wish_paris_saint_germain),
-  bursaspor: teamCard("bursaspor", m.team_wish_bursaspor),
-  goztepe: teamCard("goztepe", m.team_wish_goztepe),
-  "athletic-club": teamCard("athletic-club", m.team_wish_athletic_club),
-  sevilla: teamCard("sevilla", m.team_wish_sevilla),
-  valencia: teamCard("valencia", m.team_wish_valencia),
-  "bayer-leverkusen": teamCard("bayer-leverkusen", m.team_wish_bayer_leverkusen),
-  roma: teamCard("roma", m.team_wish_roma),
-  lazio: teamCard("lazio", m.team_wish_lazio),
-  marseille: teamCard("marseille", m.team_wish_marseille),
-  lyon: teamCard("lyon", m.team_wish_lyon),
+  galatasaray: teamCard("galatasaray"),
+  fenerbahce: teamCard("fenerbahce"),
+  besiktas: teamCard("besiktas"),
+  trabzonspor: teamCard("trabzonspor"),
+  arsenal: teamCard("arsenal"),
+  chelsea: teamCard("chelsea"),
+  liverpool: teamCard("liverpool"),
+  "manchester-city": teamCard("manchester-city"),
+  "manchester-united": teamCard("manchester-united"),
+  tottenham: teamCard("tottenham"),
+  "real-madrid": teamCard("real-madrid"),
+  barcelona: teamCard("barcelona"),
+  "atletico-madrid": teamCard("atletico-madrid"),
+  "bayern-munchen": teamCard("bayern-munchen"),
+  "borussia-dortmund": teamCard("borussia-dortmund"),
+  inter: teamCard("inter"),
+  juventus: teamCard("juventus"),
+  milan: teamCard("milan"),
+  napoli: teamCard("napoli"),
+  "paris-saint-germain": teamCard("paris-saint-germain"),
+  bursaspor: teamCard("bursaspor"),
+  goztepe: teamCard("goztepe"),
+  "athletic-club": teamCard("athletic-club"),
+  sevilla: teamCard("sevilla"),
+  valencia: teamCard("valencia"),
+  "bayer-leverkusen": teamCard("bayer-leverkusen"),
+  roma: teamCard("roma"),
+  lazio: teamCard("lazio"),
+  marseille: teamCard("marseille"),
+  lyon: teamCard("lyon"),
   josevalim: creatorCard("josevalim"),
   torvalds: creatorCard("torvalds"),
   yyx990803: creatorCard("yyx990803"),

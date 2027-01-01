@@ -1,4 +1,3 @@
-import { Mail } from "lucide-react"
 import { toast } from "sonner"
 
 import type { EmailPrefsInput } from "@/schemas/email-prefs.schema"
@@ -25,8 +24,7 @@ export function EmailPrefsSection() {
       className="surface flex scroll-mt-6 flex-col gap-3 p-4"
     >
       <div className="flex flex-col gap-1">
-        <h2 id="email-prefs-heading" className="flex items-center gap-2 text-base font-semibold">
-          <Mail aria-hidden className="size-4" />
+        <h2 id="email-prefs-heading" className="text-base font-semibold text-balance">
           {m.settings_email_title()}
         </h2>
         <p className="text-sm text-balance text-muted-foreground">{m.settings_email_body()}</p>

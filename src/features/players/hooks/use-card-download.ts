@@ -1,11 +1,26 @@
 import { useRef, useState } from "react"
 
+import { PLAYER_CARD_SIZE } from "@/constants/card-size.constants"
+import { SKYLINE_BLEED } from "@/constants/skyline-card.constants"
+
 import { freezeForCapture } from "@/helpers/card/freeze-for-capture"
 import { copyOrDownloadPng, saveImage, shareImage } from "@/helpers/card/save-image"
 import type { SaveImageResult } from "@/helpers/card/save-image"
 import { isWebKit } from "@/helpers/is-webkit"
 
 const PIXEL_RATIO = 2
+
+/** The skyline card reaches past its box, so its picture is taken with that much room on every side. */
+const SKYLINE_FRAME = {
+  width: PLAYER_CARD_SIZE.width + SKYLINE_BLEED * 2,
+  height: PLAYER_CARD_SIZE.height + SKYLINE_BLEED * 2,
+  style: {
+    width: `${PLAYER_CARD_SIZE.width}px`,
+    height: `${PLAYER_CARD_SIZE.height}px`,
+    margin: `${SKYLINE_BLEED}px`,
+    zoom: "1"
+  }
+}
 
 /**
  * The card already prints its address in the nameplate band, so the capture is the card as shown.
@@ -15,7 +30,11 @@ function renderShareCanvas(node: HTMLElement): Promise<HTMLCanvasElement> {
   // Freeze only once the module is here, so the card's animations don't stall while it downloads.
   return import("html-to-image").then(({ toCanvas }) => {
     const restore = freezeForCapture(node)
-    const options = { pixelRatio: PIXEL_RATIO, cacheBust: true }
+    const options = {
+      pixelRatio: PIXEL_RATIO,
+      cacheBust: true,
+      ...(node.dataset.design === "2027" ? SKYLINE_FRAME : undefined)
+    }
     // WebKit's first draw leaves the avatar blank; the second one has it.
     const warmUp = isWebKit() ? toCanvas(node, options) : Promise.resolve()
     return warmUp.then(() => toCanvas(node, options)).finally(restore)

@@ -32,8 +32,8 @@ export function BuyMeACoffeeButton({
       rel="noreferrer"
       onClick={() => trackEvent({ name: "outbound_clicked", target: "sponsor", placement })}
       className={cn(
-        buttonVariants({ size }),
-        "bg-[#ffdd00] text-[#0d0c22] shadow-xs hover:bg-[#ffdd00]/90",
+        buttonVariants({ variant: "gitscout", size }),
+        "text-[#0d0c22] [--pixel-edge:#fff3a6] [--pixel-fill:#ffdd00] [--pixel-fold:#a38d00]",
         className
       )}
     >

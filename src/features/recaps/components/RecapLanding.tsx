@@ -22,8 +22,9 @@ import { AddPlayerForm } from "@/components/shared/AddPlayerForm"
 import { ExamplePlayers } from "@/components/shared/ExamplePlayers"
 import { FlagImage } from "@/components/shared/FlagImage"
 import { GithubStarLink } from "@/components/shared/GithubStarLink"
-import { HeroDotField } from "@/components/shared/HeroDotField"
 import { OwnCardBar } from "@/components/shared/OwnCardBar"
+import { PixelSky } from "@/components/shared/PixelSky"
+import { PixelSkyline } from "@/components/shared/PixelSkyline"
 import { Button, buttonVariants } from "@/components/ui/button"
 import type { SeasonEntry } from "@/features/recaps/api/season-entry.functions"
 import { RecapPeek } from "@/features/recaps/components/RecapPeek"
@@ -60,16 +61,17 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
     >
       <SeasonSnow count={SNOW_FLAKES} />
       <div className="home-hero recap-hero relative isolate grid items-center gap-10 lg:grid-cols-[1fr_auto]">
-        {/* The home hero's glow and dots; every card here wears its New Year face, so the tint stays wintry. */}
+        {/* The home hero's sky, where the falling snow stands in for the stars; every card here wears its New Year face, so the tint stays wintry. */}
         <div aria-hidden className="home-hero-bg">
-          <HeroDotField />
+          <PixelSky stars={false} />
         </div>
+        <PixelSkyline mascot="wide" className="home-hero-skyline text-foreground/30" />
         {/* Pinned to the top on wide screens, so the title and the box sit where the home page's do, under its pill. */}
         <section className="flex max-w-2xl flex-col gap-5 pt-2 sm:pt-4 lg:self-start lg:pt-20">
-          <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
+          <h1 className="site-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {own ? m.recap_landing_title_own({ year: SEASON_YEAR }) : m.recap_landing_title()}
           </h1>
-          <p className="max-w-xl font-mono text-balance text-muted-foreground sm:text-lg">
+          <p className="max-w-xl text-balance text-muted-foreground sm:text-lg">
             {m.recap_landing_lead()}
           </p>
 
@@ -121,7 +123,11 @@ function WatchOwnRecap({ login }: { login: string }) {
       params={{ lang, username: login }}
       search={{}}
       state={{ recapFrom: storySource }}
-      className={buttonVariants({ size: "lg", className: "h-11 shrink-0 rounded-lg px-4 md:h-10" })}
+      className={buttonVariants({
+        variant: "gitscout",
+        size: "lg",
+        className: "h-11 shrink-0 px-4 md:h-10"
+      })}
     >
       <Play aria-hidden className="fill-current" />
       <span className="max-sm:sr-only">{m.recap_landing_watch_own()}</span>

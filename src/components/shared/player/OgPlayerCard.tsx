@@ -3,6 +3,8 @@ import { BADGE_CARD_SIZES, BADGE_SIGNATURE } from "@/constants/badge.constants"
 import { RARITY_COLORS } from "@/constants/og-rarity.constants"
 import { STAT_ORDER } from "@/constants/scoring.constants"
 
+import { CURRENT_CARD_DESIGN } from "@/helpers/card/card-design"
+import type { CardDesign } from "@/helpers/card/card-design"
 import { drawableName, fitCardName } from "@/helpers/card/card-name"
 import { creatorHonorWish, creatorSpecFor } from "@/helpers/card/creator-card"
 import { statShort, titleText } from "@/helpers/player-text"
@@ -10,6 +12,7 @@ import { statShort, titleText } from "@/helpers/player-text"
 import { CreatorIcon } from "@/components/shared/icons/CreatorIcon"
 import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
 import { VERIFIED_ON_CARD, VerifiedMark } from "@/components/shared/icons/VerifiedMark"
+import { OgSkylineCard } from "@/components/shared/player/OgSkylineCard"
 import type { Locale } from "@/paraglide/runtime.js"
 
 /**
@@ -33,6 +36,8 @@ type OgPlayerCardProps = {
    * that honour changes (the year recap).
    */
   plain?: boolean
+  /** The design a card without a Hall of Fame face wears; a past year's picture passes its own. */
+  design?: CardDesign
 }
 
 /** Satori adds padding to the size (content-box), so the frame is taken off to land on the site's 320×480. */
@@ -44,9 +49,22 @@ export function OgPlayerCard({
   signature,
   locale,
   flag,
-  plain
+  plain,
+  design = CURRENT_CARD_DESIGN
 }: OgPlayerCardProps) {
   const creator = plain ? undefined : creatorSpecFor(player.login)
+  if (design === "2027") {
+    return (
+      <OgSkylineCard
+        player={player}
+        avatar={avatar}
+        signature={signature}
+        locale={locale}
+        flag={flag}
+        plain={plain}
+      />
+    )
+  }
   const colors = creator ? creator.theme : RARITY_COLORS[player.rarity]
   const verifiedColor = creator ? VERIFIED_ON_CARD.icon : VERIFIED_ON_CARD[player.rarity]
   const name = fitCardName(drawableName(player.name, player.login), "full")
@@ -70,7 +88,8 @@ export function OgPlayerCard({
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          overflow: "hidden",
+          // Only the watermark needs clipping: in a scaled card Satori loses the title inside two nested clips.
+          overflow: creator ? "hidden" : "visible",
           borderRadius: 19,
           padding: "20px 20px 16px",
           color: colors.ink,

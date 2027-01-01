@@ -71,7 +71,7 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
             >
               <span
                 className={cn(
-                  "font-mono text-sm leading-none",
+                  "font-classic text-sm leading-none",
                   day === slide.best ? "font-bold" : "text-(--ink-soft)"
                 )}
               >

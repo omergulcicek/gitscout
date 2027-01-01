@@ -41,7 +41,7 @@ export function SeasonStoryCareerSlide({ slide, report, own, wide }: SeasonStory
           <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
             {number(slide.total)}
           </span>
-          <span className="font-mono text-[11px] font-semibold text-white/60">
+          <span className="font-classic text-[11px] font-semibold text-white/60">
             {m.season_story_career_total_unit({ nth: slide.nth })}
           </span>
         </TiltCard>
@@ -73,7 +73,7 @@ export function SeasonStoryCareerSlide({ slide, report, own, wide }: SeasonStory
                 <span
                   aria-hidden
                   className={cn(
-                    "text-center font-mono text-xs tabular-nums",
+                    "text-center font-classic text-xs tabular-nums",
                     current ? "font-bold" : "text-(--ink-soft)"
                   )}
                 >

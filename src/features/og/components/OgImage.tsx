@@ -1,81 +1,61 @@
 import type { ListPlayer } from "@/types/player.types"
-import { RARITY_COLORS } from "@/constants/og-rarity.constants"
 
-import { OG_FONT_FAMILY } from "@/lib/og-image"
 import { drawableName, fitCardName } from "@/helpers/card/card-name"
-import { rarityLabel } from "@/helpers/player-text"
+import { rarityLabel, statLabel } from "@/helpers/player-text"
 
-import { OgPlayerCard } from "@/components/shared/player/OgPlayerCard"
-import { OgLink } from "@/features/og/components/OgLink"
+import { OgSceneCard } from "@/features/og/components/OgSceneCard"
+import { OgStatTable, OgStatValue } from "@/features/og/components/OgStatTable"
+import { OgTemplate } from "@/features/og/components/OgTemplate"
+import { OG_GOLD, OG_RULE } from "@/features/og/constants/og.constants"
 import * as m from "@/paraglide/messages.js"
 
-/**
- * Link preview (1200×630). Rendered with Satori: only flex layout and inline styles are supported.
- * Frequently changing data such as rank is left out on purpose, so a stale image in a shared post is not wrong.
- */
+const BAR_WIDTH = 230
 
 type OgImageProps = { player: ListPlayer; avatar: string | null }
 
+/**
+ * A player's link preview: the card and its six stats written out, since the card's own numbers are too small to
+ * read in a feed. Frequently changing data such as rank is left out on purpose, so a stale image in a shared
+ * post is not wrong.
+ */
 export function OgImage({ player, avatar }: OgImageProps) {
-  const colors = RARITY_COLORS[player.rarity]
   const name = fitCardName(drawableName(player.name, player.login), "full")
+  const rating = String(player.ovr)
 
   return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        gap: 64,
-        padding: "0 72px",
-        backgroundColor: "#0b0b0c",
-        backgroundImage: `radial-gradient(circle at 300px 315px, ${colors.frame[1]}55, transparent 380px)`,
-        color: "#fafafa",
-        fontFamily: OG_FONT_FAMILY
-      }}
+    <OgTemplate
+      title={`${name} ${rating}`}
+      accent={rating}
+      lead={`@${player.login} · ${m.og_meta({ rarity: rarityLabel(player.rarity), position: player.position })}`}
+      gap={64}
     >
-      <OgPlayerCard player={player} avatar={avatar} />
-
-      <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 22 }}>
-        <div
-          style={{
-            display: "flex",
-            fontSize: 22,
-            fontWeight: 800,
-            letterSpacing: 4,
-            color: "#d8d8d8"
-          }}
-        >
-          GITSCOUT
-        </div>
-        {/* The name is the headline: in a small feed preview the card's own text is too small to read. */}
-        <div
-          style={{
-            display: "flex",
-            fontSize: nameSize(name),
-            fontWeight: 800,
-            lineHeight: 1.1,
-            letterSpacing: -0.5,
-            maxWidth: 620
-          }}
-        >
-          {name}
-        </div>
-        <div style={{ display: "flex", fontSize: 24, color: "#a3a3a3" }}>
-          {m.og_meta({ rarity: rarityLabel(player.rarity), position: player.position })}
-        </div>
-        <div style={{ display: "flex", marginTop: 18 }}>
-          <OgLink />
-        </div>
-      </div>
-    </div>
+      <OgSceneCard player={player} avatar={avatar} />
+      <OgStatTable width={520}>
+        {(key) => (
+          <>
+            <div style={{ display: "flex", width: 190 }}>{statLabel(key)}</div>
+            <div
+              style={{
+                display: "flex",
+                width: BAR_WIDTH,
+                height: 8,
+                borderRadius: 4,
+                backgroundColor: OG_RULE
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  width: (BAR_WIDTH * Math.min(player.stats[key].value, 100)) / 100,
+                  borderRadius: 4,
+                  backgroundColor: OG_GOLD
+                }}
+              />
+            </div>
+            <OgStatValue value={player.stats[key].value} lit />
+          </>
+        )}
+      </OgStatTable>
+    </OgTemplate>
   )
-}
-
-/** Long names step down so they stay on one or two lines next to the card. */
-function nameSize(name: string): number {
-  if (name.length <= 14) return 64
-  if (name.length <= 22) return 52
-  return 42
 }

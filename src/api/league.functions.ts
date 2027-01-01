@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 
-import type { League, MyLeague } from "@/types/league.types"
+import type { League, LeagueWin, MyLeague } from "@/types/league.types"
 import { createLeagueSchema, leagueCodeSchema } from "@/schemas/league.schema"
 
 import { daysLeft, monthStart } from "@/helpers/league-month"
@@ -11,6 +11,7 @@ import { daysLeft, monthStart } from "@/helpers/league-month"
 import { refreshFriendLeagues } from "@/server/friend-leagues.server"
 import {
   getLeaguesOf,
+  getLeagueWin,
   insertLeague,
   insertLeagueMember,
   removeLeague,
@@ -41,6 +42,15 @@ export const getMyLeagues = createServerFn({ method: "GET" }).handler(
     const month = monthStart(now)
     const leagues = await getLeaguesOf(viewer.githubId, month)
     return leagues.map((league) => ({ ...league, daysLeft: daysLeft(month, now) }))
+  }
+)
+
+/** The signed-in person's own title for last month, for the moment they are told about it. */
+export const getMyLeagueWin = createServerFn({ method: "GET" }).handler(
+  async (): Promise<LeagueWin | null> => {
+    setResponseHeader("Cache-Control", "private, no-store")
+    const viewer = await getCurrentViewer()
+    return viewer ? getLeagueWin(viewer.githubId, monthStart(new Date(), -1)) : null
   }
 )
 

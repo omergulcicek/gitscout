@@ -5,6 +5,7 @@ import { COUNTRY_FLAG_URLS } from "@/constants/country-flag.constants"
 import type { RecapTheme } from "@/constants/recap-theme.constants"
 import { darkInk, DEFAULT_RECAP_THEME } from "@/constants/recap-theme.constants"
 
+import { cardDesignOfYear } from "@/helpers/card/card-design"
 import { countryName } from "@/helpers/player-country"
 import { number } from "@/helpers/player-text"
 import type { SeasonStorySlide, SummaryFact } from "@/helpers/season/season-story"
@@ -110,7 +111,7 @@ export function RecapCardStill({
         {/* Where the others have the photo and name: the card already shows those, so this row says what the
             picture is, the player's year of code on GitHub. */}
         <div className="flex h-24 flex-col items-center justify-center text-center">
-          <p className="truncate font-mono text-base font-semibold text-(--eyebrow)">
+          <p className="truncate font-classic text-base font-semibold text-(--eyebrow)">
             @{card.login} · GitHub
           </p>
           <p
@@ -139,7 +140,7 @@ export function RecapCardStill({
             )}
             <div className="relative">
               {/* The year's picture shows the card by its rarity: a Hall of Fame face could stop being true. */}
-              <PlayerCard player={card} plain />
+              <PlayerCard player={card} design={cardDesignOfYear(year)} plain />
             </div>
           </div>
 
@@ -155,7 +156,7 @@ export function RecapCardStill({
                 <p className="flex items-center gap-2 text-[26px] leading-tight font-bold whitespace-nowrap tabular-nums">
                   {item.value}
                 </p>
-                <p className="truncate font-mono text-[11px] font-semibold tracking-wider text-(--ink-soft) uppercase">
+                <p className="truncate font-classic text-[11px] font-semibold tracking-wider text-(--ink-soft) uppercase">
                   {item.label}
                 </p>
               </div>

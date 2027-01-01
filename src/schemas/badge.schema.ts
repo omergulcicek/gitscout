@@ -13,10 +13,10 @@ export const badgeCardSizeSchema = badgeSizeSchema.exclude(["mini"])
 export type BadgeCardSize = z.infer<typeof badgeCardSizeSchema>
 
 /**
- * What the badge draws, chosen with `?type=`: the card (default, so existing README addresses keep working), the
- * player as a code snippet, or the pixel art or LEGO card. Only the card and the code badge accept `?size=`.
+ * What the badge draws, chosen with `?type=`: the card (default, so existing README addresses keep working) or the
+ * player as a code snippet.
  */
-export const badgeTypeSchema = z.enum(["card", "code", "pixel", "lego"])
+export const badgeTypeSchema = z.enum(["card", "code"])
 
 export type BadgeType = z.infer<typeof badgeTypeSchema>
 
@@ -28,8 +28,8 @@ export const codeBadgeSizeSchema = z.enum(["medium", "full"])
 
 export type CodeBadgeSize = z.infer<typeof codeBadgeSizeSchema>
 
-/** The options in the README picker: the three card sizes, the code badge and the pixel art and LEGO cards. */
-export const badgeStyleSchema = z.enum([...badgeSizeSchema.options, "code", "pixel", "lego"])
+/** The options in the README picker: the three card sizes and the code badge. */
+export const badgeStyleSchema = z.enum([...badgeSizeSchema.options, "code"])
 
 export type BadgeStyle = z.infer<typeof badgeStyleSchema>
 

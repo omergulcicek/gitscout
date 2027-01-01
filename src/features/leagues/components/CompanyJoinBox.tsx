@@ -5,37 +5,39 @@ import { toast } from "sonner"
 import type { CompanyLeague } from "@/types/league.types"
 
 import { errorText } from "@/helpers/error-text"
-import { sameLogin } from "@/helpers/same-login"
 
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { CompanyRace } from "@/features/leagues/components/CompanyRace"
+import { companyPlace } from "@/features/leagues/helpers/company-place"
 import * as m from "@/paraglide/messages.js"
 
 /**
  * Where the viewer stands in a company's league, worked out from the public list: the GitHub company field is
- * the only way in. A verified member gets the monthly race; a visitor gets what signing in adds.
+ * the only way in. A visitor gets what signing in adds; a verified member has the monthly race instead of a note.
  */
 export function CompanyJoinBox({ league }: { league: CompanyLeague }) {
   const { data: viewer, isPending } = useViewer()
 
-  if (isPending) return <Skeleton className="h-20 w-full max-w-2xl rounded-xl" />
+  if (isPending) return <Skeleton className="h-28 w-full" />
   if (!viewer) return <SignIn league={league} />
-  if (league.members.some((member) => sameLogin(member.login, viewer.login))) {
-    if (viewer.eligible) return <CompanyRace slug={league.slug} />
-    return <Note text={m.company_join_github({ name: league.name })} />
+  switch (companyPlace(league, viewer)) {
+    case "racing":
+      return null
+    case "listed":
+      return <Note text={m.company_join_github({ name: league.name })} />
+    case "outside":
+      return <Note text={m.company_join_outside({ org: league.org ?? league.name })} />
   }
-  return <Note text={m.company_join_outside({ org: league.org ?? league.name })} />
 }
 
 /** A plain paragraph with its one action under it; a card here would compete with the table. */
 function Note({ text, children }: { text: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="max-w-2xl text-sm text-balance text-muted-foreground">{text}</p>
+      <p className="text-sm text-balance text-muted-foreground">{text}</p>
       {children}
     </div>
   )
@@ -49,7 +51,7 @@ function SignIn({ league }: { league: CompanyLeague }) {
       text={league.verified === 0 ? m.company_join_signed_out_first() : m.company_join_signed_out()}
     >
       <Button
-        size="sm"
+        variant="gitscout"
         disabled={signIn.isPending || signIn.isSuccess}
         onClick={() =>
           signIn.mutate(undefined, {

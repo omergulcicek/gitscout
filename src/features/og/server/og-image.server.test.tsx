@@ -236,6 +236,31 @@ describe("OG image responses", () => {
     expect(ok.headers.get("X-Image-Size")).toBe("1200x630")
   })
 
+  it("answers with the ready-made duel picture once the hour's draws are used up", async () => {
+    vi.resetModules()
+    const fresh = await import("@/features/og/server/og-image.server")
+    const fetchedAt = "2026-11-29T00:00:00Z"
+    vi.mocked(getScoredPlayer).mockImplementation((login) =>
+      Promise.resolve(makeScoredPlayer(login, fetchedAt))
+    )
+    const duel = (right: string) =>
+      fresh.duelOgResponse(
+        "Ada",
+        right,
+        new URL(`https://gitscout.io/og/vs/Ada/${right}?v=${ogVersion(Date.parse(fetchedAt))}`)
+      )
+
+    for (let index = 0; index < 60; index++) {
+      expect((await duel(`p${index}`)).status).toBe(200)
+    }
+    const drawn = vi.mocked(renderOgPng).mock.calls.length
+    const refused = await duel("last")
+    expect(refused.status).toBe(302)
+    expect(refused.headers.get("Location")).toBe("/og-pages/vs.jpg")
+    expect(refused.headers.get("Cache-Control")).toContain("s-maxage=300")
+    expect(renderOgPng).toHaveBeenCalledTimes(drawn)
+  })
+
   it("handles 404, version redirect, and 200 PNG in openDuelOgResponse", async () => {
     vi.mocked(getScoredPlayer).mockResolvedValue(null)
     expect((await openDuelOgResponse("a", new URL("https://gitscout.io/og/vs/a"))).status).toBe(404)
@@ -295,6 +320,7 @@ describe("OG image responses", () => {
     const version = ogVersion(dayStamp())
     vi.mocked(findLeague).mockResolvedValue({
       code: "abcdefghjk",
+      boardKey: "3f9a0c2b7e1d",
       name: "Friends",
       ownerLogin: "Octocat",
       successor: null,
@@ -408,12 +434,12 @@ describe("stored OG images", () => {
     expect(renderOgPng).toHaveBeenCalledTimes(2)
   })
 
-  it("keeps a top preview with a few missing faces, but not with many", async () => {
+  it("keeps a top preview only when every card has its photo", async () => {
     vi.mocked(findTop).mockResolvedValue(topWith(20))
-    serveAvatars(6)
+    serveAvatars(1)
     await topOgResponse("turkey", topUrl)
     expect(store.size).toBe(0)
-    serveAvatars(5)
+    serveAvatars(0)
     await topOgResponse("turkey", topUrl)
     expect(store.size).toBe(1)
   })

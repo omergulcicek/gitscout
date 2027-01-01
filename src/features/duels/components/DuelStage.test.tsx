@@ -50,7 +50,7 @@ describe("DuelStage", () => {
     vi.clearAllMocks()
     vi.mocked(getPlayer).mockResolvedValue({
       ...LEFT,
-      similar: [{ player: RIVAL, shared: [], match: null }],
+      similar: [{ player: RIVAL, shared: [], languages: [], match: null }],
       similarTr: [],
       similarCreators: []
     } as unknown as PlayerDetail)

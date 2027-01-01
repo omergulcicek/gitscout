@@ -4,6 +4,7 @@ import { z } from "zod"
 import { COUNTRIES } from "@/constants/player-country.constants"
 import { profileDetailsSchema } from "@/schemas/profile.schema"
 
+import { portreExists } from "@/lib/portre"
 import { ageOn } from "@/helpers/birthday"
 import { isGithubStar } from "@/helpers/github-star"
 
@@ -67,7 +68,7 @@ export const updateBirthDate = createServerFn({ method: "POST" })
   })
 
 /**
- * Saves the signed-in, verified person's city, gender, dream team and favorite team; only the fields sent change.
+ * Saves the signed-in, verified person's city, gender, dream team, favorite team, card face and portrait; only the fields sent change.
  * The person is read from the session cookie. They can't add themselves to their squad; a player not in the list can't be picked.
  */
 export const updateProfileDetails = createServerFn({ method: "POST" })
@@ -81,6 +82,8 @@ export const updateProfileDetails = createServerFn({ method: "POST" })
       throw new Error("account:card-face-not-allowed")
     const team = data.favoriteTeam !== undefined ? data.favoriteTeam : viewer.favoriteTeam
     if (data.cardFace === "team" && !team) throw new Error("account:card-face-not-allowed")
+    if (data.portreId && !(await portreExists(data.portreId)))
+      throw new Error("account:portre-unknown")
     const result = await updateAccountProfileDetails(viewer.githubId, data)
     if (result === "not-eligible") throw new Error("account:not-eligible")
     if (result === "unknown-player") throw new Error("account:dream-team-unknown-player")

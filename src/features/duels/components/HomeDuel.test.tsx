@@ -5,8 +5,8 @@ import {
   createRouter,
   RouterProvider
 } from "@tanstack/react-router"
-import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { render, screen, waitFor } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer, ScoredPlayer, StatKey } from "@/types/player.types"
 
@@ -120,6 +120,15 @@ async function renderHomeDuel(players: ListPlayer[], pair?: ListPlayer[]) {
 }
 
 describe("HomeDuel", () => {
+  // Reduced motion shows the finished duel at once.
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it("renders nothing when fewer than two players and no complete pair are available", async () => {
     await renderHomeDuel([ADA], [GRACE])
     expect(screen.queryByRole("heading", { name: "Duel" })).not.toBeInTheDocument()
@@ -132,7 +141,9 @@ describe("HomeDuel", () => {
       name: "Sample duel: Ada Lovelace vs Linus Torvalds"
     })
     expect(sampleLink).toHaveAttribute("href", "/vs/ada/linus")
-    expect(sampleLink).toHaveTextContent("3–3")
+    await waitFor(() => expect(sampleLink).toHaveTextContent("3–3"))
+    expect(sampleLink).toHaveTextContent("Winner: Ada Lovelace")
+    expect(sampleLink).toHaveTextContent("Decided by card rating · 94 – 92")
 
     expect(screen.getByRole("link", { name: "Find a rival" })).toHaveAttribute("href", "/vs")
   })
@@ -144,6 +155,6 @@ describe("HomeDuel", () => {
       name: "Sample duel: Grace Hopper vs Alan Turing"
     })
     expect(sampleLink).toHaveAttribute("href", "/vs/grace/alan")
-    expect(sampleLink).toHaveTextContent("3–3")
+    await waitFor(() => expect(sampleLink).toHaveTextContent("3–3"))
   })
 })

@@ -31,11 +31,11 @@ export function SectionNotFound({
         <LostCard name={cardName} subtitle={cardSubtitle} />
       </div>
       <div className="flex min-w-0 flex-col gap-4">
-        <p className="font-mono text-xs font-semibold tracking-widest text-muted-foreground">404</p>
+        <p className="font-card text-xs font-semibold tracking-widest text-muted-foreground">404</p>
         <h1 className="text-3xl font-semibold tracking-tight text-balance break-words sm:text-4xl">
           {title}
         </h1>
-        <p className="max-w-lg font-mono text-balance text-muted-foreground">{description}</p>
+        <p className="max-w-lg text-balance text-muted-foreground">{description}</p>
         <div className="mt-2 flex flex-wrap gap-3">{children}</div>
       </div>
     </main>

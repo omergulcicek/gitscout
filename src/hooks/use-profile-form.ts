@@ -20,6 +20,7 @@ type SavedProfile = {
   dreamTeam: string[]
   favoriteTeam?: Team | null
   cardFace?: CardFace | null
+  portreId?: string | null
 }
 
 /** Profile form opened with saved details. An empty birth date and an empty city mean "not entered". */
@@ -33,7 +34,8 @@ export function useProfileForm(saved: SavedProfile) {
       gender: saved.gender,
       dreamTeam: saved.dreamTeam,
       favoriteTeam: saved.favoriteTeam ?? null,
-      cardFace: saved.cardFace ?? null
+      cardFace: saved.cardFace ?? null,
+      portreId: saved.portreId ?? ""
     }
   })
 }

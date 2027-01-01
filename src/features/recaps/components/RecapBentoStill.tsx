@@ -156,7 +156,7 @@ export function RecapBentoStill({
             >
               {card.name}
             </p>
-            <p className="truncate font-mono text-base text-white/85">
+            <p className="truncate font-classic text-base text-white/85">
               @{card.login} · {m.recap_card_title({ year })}
             </p>
           </div>
@@ -216,7 +216,7 @@ export function RecapBentoStill({
                 text={growthText}
                 size={growthText.length > 6 ? "text-[24px]" : "text-[30px]"}
               />
-              <span className="mt-1 font-mono text-xs font-semibold tabular-nums opacity-70">
+              <span className="mt-1 font-classic text-xs font-semibold tabular-nums opacity-70">
                 {year - 1}: {number(season.previous)}
               </span>
             </Tile>
@@ -324,7 +324,7 @@ export function RecapBentoStill({
               <Value text={NONE} size="text-[26px]" />
             ) : (
               // Most worked on first; the order is the ranking, so no share is shown.
-              <ol className="flex flex-col gap-1 font-mono text-sm font-bold">
+              <ol className="flex flex-col gap-1 font-classic text-sm font-bold">
                 {repos.map((name, index) => (
                   <li key={name} className="flex min-w-0 items-baseline gap-2">
                     <span className="scout-card-accent tabular-nums">{index + 1}</span>
@@ -385,7 +385,7 @@ function Value({
     <span className="flex items-baseline gap-1">
       <span
         className={cn(
-          "scout-card-accent font-mono leading-none font-bold tracking-tighter tabular-nums",
+          "scout-card-accent font-classic leading-none font-bold tracking-tighter tabular-nums",
           size
         )}
       >
@@ -447,7 +447,7 @@ function Tile({
         />
         <p
           className={cn(
-            "scout-card-muted relative font-mono font-semibold tracking-widest uppercase",
+            "scout-card-muted relative font-classic font-semibold tracking-widest uppercase",
             bigLabel ? "text-sm" : "text-[11px]"
           )}
         >

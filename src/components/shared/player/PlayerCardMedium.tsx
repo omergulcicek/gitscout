@@ -1,30 +1,58 @@
 import { cn } from "cn"
 
+import type { CardOccasion } from "@/types/card-preview.types"
 import type { ListPlayer } from "@/types/player.types"
 import { STAT_ORDER } from "@/constants/scoring.constants"
 
 import { avatarSrc } from "@/helpers/avatar-src"
+import { CURRENT_CARD_DESIGN } from "@/helpers/card/card-design"
+import type { CardDesign } from "@/helpers/card/card-design"
 import { fitCardName } from "@/helpers/card/card-name"
 import { creatorCardFor, creatorCardVars } from "@/helpers/card/creator-card"
 import { statShort, titleText } from "@/helpers/player-text"
 
 import { CreatorIcon } from "@/components/shared/icons/CreatorIcon"
 import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
+import { SkylineCardMedium } from "@/components/shared/player/SkylineCardMedium"
 import * as m from "@/paraglide/messages.js"
 
 type PlayerCardMediumProps = {
   player: ListPlayer
   className?: string
+  /** The design of a card without a Hall of Fame face; today's if omitted. */
+  design?: CardDesign
   /** Keeps the stat row's space but leaves it blank, for an old card whose stats weren't stored. */
   statsHidden?: boolean
+  /** `later`: one of many, whose photo is fetched as it nears the screen. */
+  photo?: "later"
+  /** A special day's card, in today's design only. */
+  occasion?: CardOccasion
 }
 
 /**
  * Compact version of the full card: score, avatar, name and six stats. Wide enough (~165px) for two cards
  * side by side in a narrow space; the medium README badge draws the same layout.
  */
-export function PlayerCardMedium({ player, className, statsHidden }: PlayerCardMediumProps) {
+export function PlayerCardMedium({
+  player,
+  className,
+  design = CURRENT_CARD_DESIGN,
+  statsHidden,
+  photo,
+  occasion
+}: PlayerCardMediumProps) {
   const creator = creatorCardFor(player.login)
+  if (design === "2027") {
+    return (
+      <SkylineCardMedium
+        player={player}
+        className={className}
+        statsHidden={statsHidden}
+        photo={photo}
+        occasion={occasion}
+      />
+    )
+  }
   return (
     <figure
       data-rarity={player.rarity}
@@ -56,7 +84,7 @@ export function PlayerCardMedium({ player, className, statsHidden }: PlayerCardM
             className="scout-card-avatar size-12 shrink-0 rounded-full bg-muted object-cover min-[360px]:size-14"
           />
           <div className="flex flex-col items-end">
-            <span className="scout-card-accent font-mono text-3xl leading-none font-bold tracking-tighter tabular-nums min-[360px]:text-4xl">
+            <span className="scout-card-accent font-classic text-3xl leading-none font-bold tracking-tighter tabular-nums min-[360px]:text-4xl">
               {player.ovr}
             </span>
             <span
@@ -106,7 +134,9 @@ export function PlayerCardMedium({ player, className, statsHidden }: PlayerCardM
                 <dt className="scout-card-muted text-[10px] font-semibold tracking-wider">
                   {statShort(key)}
                 </dt>
-                <dd className="font-mono text-base leading-none font-bold tabular-nums">{value}</dd>
+                <dd className="font-classic text-base leading-none font-bold tabular-nums">
+                  {value}
+                </dd>
               </div>
             )
           })}

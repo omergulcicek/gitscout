@@ -26,17 +26,21 @@ export function AboutCardStrip() {
     >
       <div className="flex flex-col gap-2 sm:w-52 sm:shrink-0">
         <p className="font-semibold text-balance">{m.about_strip_cards_title()}</p>
-        <p className="text-sm text-pretty text-muted-foreground">{m.about_strip_cards_body()}</p>
+        <p className="text-sm text-balance text-muted-foreground">{m.about_strip_cards_body()}</p>
         <Link
           to="/{-$lang}"
           params={{ lang: getLangParam() }}
-          className={buttonVariants({ size: "sm", className: "mt-1 self-start" })}
+          className={buttonVariants({
+            variant: "gitscout",
+            size: "sm",
+            className: "mt-1 self-start"
+          })}
         >
           {m.about_strip_cards_cta()}
           <ArrowRight aria-hidden />
         </Link>
       </div>
-      <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:flex-1 sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0">
+      <ul className="-mx-4 -mt-1.5 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-1.5 pb-1 sm:mx-0 sm:grid sm:flex-1 sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0">
         {players.map((player) => (
           <li key={player.login} className="w-24 shrink-0 snap-start sm:w-auto">
             <MiniPlayerCard player={player} />

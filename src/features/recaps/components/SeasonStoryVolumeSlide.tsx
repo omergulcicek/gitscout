@@ -112,7 +112,7 @@ function Growth({
       className="season-story-after-chart season-story-growth flex items-center gap-5 self-start rounded-2xl px-4 py-3"
     >
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+        <span className="font-classic text-[11px] font-semibold tracking-widest text-white/60 uppercase">
           {m.season_story_volume_growth_label({ year: year - 1 })}
         </span>
         <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
@@ -120,7 +120,7 @@ function Growth({
           {growthPercent(pct)}
         </span>
       </div>
-      <ul className="flex w-[30cqw] max-w-36 flex-col gap-1.5 font-mono text-[11px] font-semibold">
+      <ul className="flex w-[30cqw] max-w-36 flex-col gap-1.5 font-classic text-[11px] font-semibold">
         {years.map((entry, index) => (
           <li key={entry.year} className="flex items-center gap-2">
             <span className={entry.now ? "text-white" : "text-white/55"}>{entry.year}</span>

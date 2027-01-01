@@ -5,8 +5,18 @@ import type { FrozenSeason } from "@/types/season.types"
 import { getFrozenSeason, getSeasonFacts } from "@/server/season-store.server"
 
 vi.mock("@/server/season-store.server", () => ({
+  frozenSeasonSchema: {},
   getFrozenSeason: vi.fn(),
-  getSeasonFacts: vi.fn()
+  getSeasonFacts: vi.fn(),
+  seasonFactsSchema: {}
+}))
+const shared = vi.hoisted(() => new Map<string, unknown>())
+vi.mock("@/server/shared-cache.server", () => ({
+  readShared: (key: string) => Promise.resolve(shared.get(key) ?? null),
+  writeShared: (key: string, value: unknown) => {
+    shared.set(key, value)
+    return Promise.resolve()
+  }
 }))
 vi.mock("@/env.server", () => ({ serverEnv: {}, usesSampleData: false }))
 
@@ -18,6 +28,7 @@ describe("season cache", () => {
   beforeEach(() => {
     vi.resetModules()
     vi.clearAllMocks()
+    shared.clear()
     // Before the import: the caches read the clock they were created with.
     vi.useFakeTimers({ toFake: ["Date"] })
     vi.setSystemTime(new Date("2026-12-04T12:00:00Z"))
@@ -36,6 +47,13 @@ describe("season cache", () => {
 
     expect(await cachedSeasonFacts("ada", "t1")).toBe(facts)
     expect(await cachedSeasonFacts("ada", "t1")).toBe(facts)
+    expect(getSeasonFacts).toHaveBeenCalledTimes(1)
+  })
+
+  it("takes a calendar another server has read from the shared copy", async () => {
+    await (await load()).cachedSeasonFacts("ada", "t1")
+    vi.resetModules()
+    expect(await (await load()).cachedSeasonFacts("Ada", "t1")).toBe(facts)
     expect(getSeasonFacts).toHaveBeenCalledTimes(1)
   })
 
@@ -97,6 +115,8 @@ describe("season cache", () => {
     await cachedFrozenSeason("ADA", 2026)
     expect(getFrozenSeason).toHaveBeenCalledTimes(1)
 
+    // Past the hour this server asks the shared copy first, which has its own age limit.
+    shared.clear()
     vi.setSystemTime(Date.now() + 2 * MINUTE)
     await cachedFrozenSeason("ada", 2026)
     expect(getFrozenSeason).toHaveBeenCalledTimes(2)

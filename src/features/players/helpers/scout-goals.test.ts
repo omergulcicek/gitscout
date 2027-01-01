@@ -110,33 +110,12 @@ describe("tierPaths", () => {
       if (!result) continue
       expect(result.to).toBe(nextRarity(ovr)?.min)
       for (const path of result.paths) {
-        const key =
-          path.lever === "prs" || path.lever === "reviews"
-            ? "rep"
-            : path.lever === "stars"
-              ? "imp"
-              : "com"
-        const part =
-          path.lever === "prs"
-            ? "rep_prs"
-            : path.lever === "reviews"
-              ? "rep_reviews"
-              : path.lever === "stars"
-                ? "imp_stars"
-                : "com_followers"
-        const s = stats[key].summary
+        const part = path.lever === "prs" ? "rep_prs" : "rep_reviews"
+        const { summary } = stats.rep
         const count =
-          s.key === "rep"
-            ? path.lever === "prs"
-              ? s.prs
-              : s.reviews
-            : s.key === "imp"
-              ? s.stars
-              : s.key === "com"
-                ? s.followers
-                : 0
-        const replayed = withPartCount(stats[key], part, count + path.about)
-        expect(computeOvr({ ...stats, [key]: replayed })).toBeGreaterThanOrEqual(result.to)
+          summary.key !== "rep" ? 0 : path.lever === "prs" ? summary.prs : summary.reviews
+        const replayed = withPartCount(stats.rep, part, count + path.about)
+        expect(computeOvr({ ...stats, rep: replayed })).toBeGreaterThanOrEqual(result.to)
         expect(path.about).toBeLessThanOrEqual(LIMITS[path.lever]?.(count) ?? 0)
         checked += 1
       }
@@ -155,9 +134,7 @@ const LIMITS: Record<string, (count: number) => number> = {
   prs: () => 50,
   reviews: () => 100,
   contributions: (count) => Math.max(300, Math.round(count * 0.3)),
-  days: () => 60,
-  stars: (count) => Math.max(50, Math.round(count * 0.1)),
-  followers: (count) => Math.max(50, Math.round(count * 0.1))
+  days: () => 60
 }
 
 function countFor(stats: Record<StatKey, Stat>, lever: string): number {
@@ -180,7 +157,8 @@ describe("statGoals", () => {
       const overall = goalsOverall(stats, ovr, goals)
       if (overall) expect(overall.to).toBeGreaterThan(ovr)
       for (const goal of goals) {
-        expect(goal.stat).not.toBe("exp")
+        // Impact and community come from other people, seniority from time.
+        expect(["act", "rep", "con"]).toContain(goal.stat)
         expect(goal.to - goal.from).toBeGreaterThanOrEqual(2)
         expect(goal.to).toBeLessThanOrEqual(
           goal.from < 70 ? Math.max(70, goal.from + 10) : goal.from + 6

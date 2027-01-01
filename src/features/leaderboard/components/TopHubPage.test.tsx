@@ -20,7 +20,8 @@ const leader = (login: string, name: string, ovr: number): ListPlayer =>
     avatarUrl: `https://avatars.githubusercontent.com/${login}`,
     ovr,
     ovrExact: ovr,
-    rarity: "icon"
+    rarity: "icon",
+    year: {}
   }) as ListPlayer
 
 function renderTopHub() {

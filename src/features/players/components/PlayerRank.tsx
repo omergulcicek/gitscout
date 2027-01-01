@@ -110,7 +110,7 @@ function RankCell({ label, rank, total, linkLabel, search, placement }: RankCell
       <span className="flex max-w-full min-w-0 items-center gap-1 text-[0.625rem] leading-none tracking-wider whitespace-nowrap text-muted-foreground uppercase">
         {label}
       </span>
-      <span className="font-mono text-base leading-none font-semibold whitespace-nowrap tabular-nums">
+      <span className="font-card text-lg leading-none font-bold whitespace-nowrap tabular-nums">
         #{rank}
       </span>
       <span className="text-[0.6875rem] leading-none whitespace-nowrap text-muted-foreground tabular-nums">

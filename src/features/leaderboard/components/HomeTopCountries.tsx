@@ -66,7 +66,7 @@ export function HomeTopCountries({ countries, languages }: HomeTopCountriesProps
           to="/{-$lang}/top"
           params={{ lang: getLangParam() }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "home_countries" })}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}
         >
           {m.home_countries_all()}
           <ArrowRight aria-hidden />

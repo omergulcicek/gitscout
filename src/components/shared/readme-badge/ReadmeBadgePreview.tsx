@@ -1,10 +1,8 @@
-import { useState } from "react"
 import type { ReactNode } from "react"
 
 import { cn } from "cn"
 
 import type { ListPlayer } from "@/types/player.types"
-import { STYLE_BADGE_SIZE } from "@/constants/badge.constants"
 import type { BadgeLocale, BadgeStyle } from "@/schemas/badge.schema"
 
 import { codeBadgeSvg } from "@/helpers/card/code-badge-svg"
@@ -52,11 +50,6 @@ function Badge({
       />
     )
   }
-  if (style === "pixel" || style === "lego") {
-    const src = `/badge/${login}.svg?type=${style}${locale === "en" ? "" : `&lang=${locale}`}`
-    // A new element per address, so the previous look never stays on screen while this one is drawn.
-    return <ServerBadge key={src} src={src} alt={alt} />
-  }
   if (style === "code") {
     // The same SVG the server sends, so the preview can't drift from the README.
     return (
@@ -68,40 +61,6 @@ function Badge({
     )
   }
   return <BadgeCardPreview player={player} size={style} locale={locale} width={CARD_WIDTH[style]} />
-}
-
-/**
- * The pixel and LEGO cards, drawn by the server from the photo as the README will show them (same-origin, so it
- * works locally too). That takes a moment, so a placeholder of the card's size says so until the image arrives.
- */
-function ServerBadge({ src, alt }: { src: string; alt: string }) {
-  const [ready, setReady] = useState(false)
-  return (
-    <div className="relative" style={{ width: CARD_WIDTH.full }}>
-      {ready ? null : (
-        <div
-          role="status"
-          className="absolute inset-0 flex animate-pulse items-center justify-center rounded-lg bg-muted px-4 text-center text-xs text-balance text-muted-foreground motion-reduce:animate-none"
-        >
-          {m.readme_badge_drawing()}
-        </div>
-      )}
-      <img
-        // A cached image can finish before React listens, so the element is checked as soon as it exists.
-        ref={(image) => {
-          if (image?.complete && image.naturalWidth > 0) setReady(true)
-        }}
-        src={src}
-        alt={alt}
-        width={STYLE_BADGE_SIZE.width}
-        height={STYLE_BADGE_SIZE.height}
-        onLoad={() => setReady(true)}
-        // On a failure the alt text shows in the card's place instead of a placeholder that never ends.
-        onError={() => setReady(true)}
-        className={cn("h-auto w-full transition-opacity", ready ? "opacity-100" : "opacity-0")}
-      />
-    </div>
-  )
 }
 
 /** Grey lines standing in for the rest of the README's text. */

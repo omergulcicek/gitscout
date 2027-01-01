@@ -117,10 +117,10 @@ export function SeasonStoryRivalSlide({
                   {percent(Math.round(slide.match * 100))}
                 </span>
                 <span className="flex flex-col gap-0.5">
-                  <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+                  <span className="font-classic text-[11px] font-semibold tracking-widest text-white/60 uppercase">
                     {m.suggestion_match()}
                   </span>
-                  <span className="font-mono text-[11px] font-semibold text-white/60">
+                  <span className="font-classic text-[11px] font-semibold text-white/60">
                     {m.season_story_rival_match_text()}
                   </span>
                 </span>

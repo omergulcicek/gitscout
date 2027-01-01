@@ -1,12 +1,14 @@
+import { cn } from "cn"
+
 import { PageSkeleton } from "@/components/shared/PageSkeleton"
 import { Skeleton } from "@/components/ui/skeleton"
+import { LeaguePanelSkeleton } from "@/features/leagues/components/LeaguePanelSkeleton"
 
-const ROWS = 3
 const CARDS = 9
 
 /**
- * The league pages while they load: a title, a line under it, a few ranked rows and the grid of cards. A
- * company's page has no ranked rows, only its people as cards.
+ * The league pages while they load: a title, a line under it, the month with its podium and the grid of cards. A
+ * company's page has no podium, only its people as cards.
  */
 export function LeagueBoardSkeleton({ ranked = true }: { ranked?: boolean }) {
   return (
@@ -15,19 +17,8 @@ export function LeagueBoardSkeleton({ ranked = true }: { ranked?: boolean }) {
         <Skeleton className="h-10 w-48" />
         <Skeleton className="h-5 w-full max-w-xl" />
       </div>
-      {ranked ? (
-        <div className="surface flex flex-col divide-y overflow-hidden">
-          {Array.from({ length: ROWS }, (_, index) => (
-            <div key={index} className="flex items-center gap-3 px-4 py-3">
-              <Skeleton className="h-4 w-5" />
-              <Skeleton className="size-8 rounded-full" />
-              <Skeleton className="h-4 flex-1" />
-              <Skeleton className="h-4 w-10" />
-            </div>
-          ))}
-        </div>
-      ) : null}
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {ranked ? <LeaguePanelSkeleton /> : null}
+      <div className={cn("grid gap-2 lg:grid-cols-3", ranked ? "grid-cols-2" : "sm:grid-cols-2")}>
         {Array.from({ length: CARDS }, (_, index) => (
           <div key={index} className="surface flex items-center gap-3 px-3 py-3">
             <Skeleton className="size-8 rounded-full" />

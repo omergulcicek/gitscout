@@ -8,6 +8,7 @@ import { createKeyedCache } from "@/helpers/keyed-cache"
 import {
   champions,
   daysLeft,
+  monthClosesAt,
   monthDays,
   monthEnd,
   monthPoints,
@@ -28,8 +29,6 @@ import { findListPlayers } from "@/server/player-reads.server"
 
 export type Member = LeagueRow["members"][number]
 type Calendar = { date: string; count: number }[]
-
-const DAY_MS = 24 * 60 * 60_000
 
 /** Cards are refreshed once a day, so a league's calendars are read again at most this often. */
 const CALENDAR_CACHE_MS = 10 * 60_000
@@ -63,7 +62,7 @@ const recordChampions = createServerOnlyFn(
     winners: { githubId: number; points: number | null }[],
     now: Date
   ): Promise<boolean> => {
-    const finalAfter = new Date(monthEnd(month).getTime() + DAY_MS)
+    const finalAfter = monthClosesAt(month)
     if (now < finalAfter || winners.length === 0) return false
     try {
       const ids = competitors.map((member) => member.githubId)
@@ -131,6 +130,7 @@ export const findLeague = createServerOnlyFn(async (input: string): Promise<Leag
   const history = monthTitles(lastTitles, nameOf)
   return {
     code: code.data,
+    boardKey: row.boardKey,
     name: row.name,
     ownerLogin: row.ownerLogin ?? "",
     successor: successorOf(row, nameOf),

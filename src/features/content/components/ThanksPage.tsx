@@ -18,6 +18,7 @@ import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
+import { PageBackdrop } from "@/components/shared/PageBackdrop"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { thanksVerifiedQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
@@ -92,7 +93,7 @@ function PersonLink({
             />
           ) : null}
         </span>
-        <span className="truncate font-mono text-xs text-muted-foreground">@{person.login}</span>
+        <span className="truncate text-xs text-muted-foreground">@{person.login}</span>
       </span>
       {children}
     </Link>
@@ -113,10 +114,10 @@ function Section({
   return (
     <section className="flex max-w-3xl flex-col gap-3" aria-labelledby={id}>
       <div className="flex flex-col gap-1">
-        <h2 id={id} className="text-xl font-semibold">
+        <h2 id={id} className="text-xl font-semibold text-balance">
           {title}
         </h2>
-        <p className="text-sm text-pretty text-muted-foreground">{description}</p>
+        <p className="text-sm text-balance text-muted-foreground">{description}</p>
       </div>
       {children}
     </section>
@@ -127,155 +128,163 @@ function Section({
 export function ThanksPage() {
   const isVerified = useIsVerified()
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-6 pb-20 outline-none sm:px-6"
-    >
-      <PageHeader title={m.thanks_title()} className="max-w-3xl">
-        <p className="font-mono text-balance text-muted-foreground">{m.thanks_lead()}</p>
-      </PageHeader>
-
-      <Section
-        id="thanks-firsts"
-        title={m.thanks_firsts_title()}
-        description={m.thanks_firsts_description()}
+    <>
+      <PageBackdrop />
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-6 pb-20 outline-none sm:px-6"
       >
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {THANKS_MILESTONES.map((milestone) => (
-            <li key={milestone.id} className="surface flex flex-col gap-3 p-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-                  {MILESTONE_LABELS[milestone.id]()}
-                </span>
-                {milestone.date ? (
-                  <time
-                    dateTime={milestone.date}
-                    className="shrink-0 text-xs text-muted-foreground"
-                  >
-                    {formatDay(milestone.date)}
-                  </time>
-                ) : null}
-              </div>
-              <PersonLink person={milestone.person} verified={isVerified(milestone.person)} />
-            </li>
-          ))}
-        </ul>
-      </Section>
+        <PageHeader title={m.thanks_title()} className="max-w-3xl">
+          <p className="text-balance text-muted-foreground">{m.thanks_lead()}</p>
+        </PageHeader>
 
-      <Section
-        id="thanks-code"
-        title={m.thanks_code_title()}
-        description={m.thanks_code_description()}
-      >
-        <ul className="surface divide-y">
-          {THANKS_CONTRIBUTORS.map(({ person }) => (
-            <li key={person.login} className="flex items-center justify-between gap-3 px-4 py-3">
-              <PersonLink person={person} verified={isVerified(person)} />
-              <a
-                href={`${siteConfig.links.github}/pulls?q=is%3Apr+is%3Amerged+author%3A${person.login}`}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() =>
-                  trackEvent({
-                    name: "outbound_clicked",
-                    target: "github_pulls",
-                    placement: "thanks"
-                  })
-                }
-                className="inline-flex shrink-0 items-center gap-1 rounded-sm font-mono text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+        <Section
+          id="thanks-firsts"
+          title={m.thanks_firsts_title()}
+          description={m.thanks_firsts_description()}
+        >
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {THANKS_MILESTONES.map((milestone) => (
+              <li key={milestone.id} className="surface flex flex-col gap-3 p-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-card text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+                    {MILESTONE_LABELS[milestone.id]()}
+                  </span>
+                  {milestone.date ? (
+                    <time
+                      dateTime={milestone.date}
+                      className="shrink-0 text-xs text-muted-foreground"
+                    >
+                      {formatDay(milestone.date)}
+                    </time>
+                  ) : null}
+                </div>
+                <PersonLink person={milestone.person} verified={isVerified(milestone.person)} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section
+          id="thanks-code"
+          title={m.thanks_code_title()}
+          description={m.thanks_code_description()}
+        >
+          <ul className="surface divide-y">
+            {THANKS_CONTRIBUTORS.map(({ person }) => (
+              <li key={person.login} className="flex items-center justify-between gap-3 px-4 py-3">
+                <PersonLink person={person} verified={isVerified(person)} />
+                <a
+                  href={`${siteConfig.links.github}/pulls?q=is%3Apr+is%3Amerged+author%3A${person.login}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() =>
+                    trackEvent({
+                      name: "outbound_clicked",
+                      target: "github_pulls",
+                      placement: "thanks"
+                    })
+                  }
+                  className="inline-flex shrink-0 items-center gap-1 rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+                >
+                  {m.thanks_pr_link()}
+                  <ExternalLink aria-hidden className="size-3.5" />
+                  <span className="sr-only">{m.new_tab()}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section
+          id="thanks-ideas"
+          title={m.thanks_ideas_title()}
+          description={m.thanks_ideas_description()}
+        >
+          <ul className="surface divide-y">
+            {THANKS_IDEAS.map(({ person, ideas }) => (
+              <li
+                key={person.login}
+                className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
-                {m.thanks_pr_link()}
-                <ExternalLink aria-hidden className="size-3.5" />
-                <span className="sr-only">{m.new_tab()}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Section>
+                <PersonLink person={person} verified={isVerified(person)} />
+                <ul className="flex flex-col gap-1 text-sm text-pretty text-foreground/80 sm:items-end sm:text-end">
+                  {ideas.map((idea) => (
+                    <li key={idea.id}>
+                      {idea.issue ? (
+                        <a
+                          href={`${siteConfig.links.github}/issues/${idea.issue}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() =>
+                            trackEvent({
+                              name: "outbound_clicked",
+                              target: "github_issue",
+                              placement: "thanks"
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+                        >
+                          {IDEA_LABELS[idea.id]()}
+                          <span className="text-xs text-muted-foreground">#{idea.issue}</span>
+                          <span className="sr-only">{m.new_tab()}</span>
+                        </a>
+                      ) : (
+                        IDEA_LABELS[idea.id]()
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-      <Section
-        id="thanks-ideas"
-        title={m.thanks_ideas_title()}
-        description={m.thanks_ideas_description()}
-      >
-        <ul className="surface divide-y">
-          {THANKS_IDEAS.map(({ person, ideas }) => (
-            <li
-              key={person.login}
-              className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+        <Section
+          id="thanks-supporters"
+          title={m.thanks_supporters_title()}
+          description={m.thanks_supporters_description()}
+        >
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {THANKS_SUPPORTERS.map((person) => (
+              <li key={person.login} className="surface px-4 py-3">
+                <PersonLink person={person} verified={isVerified(person)} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <section
+          className="surface flex max-w-3xl flex-col gap-3 p-5"
+          aria-labelledby="thanks-join"
+        >
+          <h2 id="thanks-join" className="text-lg font-semibold text-balance">
+            {m.thanks_join_title()}
+          </h2>
+          <p className={bodyClass}>{m.thanks_join_body()}</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a
+              href={`${siteConfig.links.github}/issues/new`}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() =>
+                trackEvent({
+                  name: "outbound_clicked",
+                  target: "github_issue",
+                  placement: "thanks"
+                })
+              }
+              className={externalLinkClass}
             >
-              <PersonLink person={person} verified={isVerified(person)} />
-              <ul className="flex flex-col gap-1 text-sm text-pretty text-foreground/80 sm:items-end sm:text-end">
-                {ideas.map((idea) => (
-                  <li key={idea.id}>
-                    {idea.issue ? (
-                      <a
-                        href={`${siteConfig.links.github}/issues/${idea.issue}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() =>
-                          trackEvent({
-                            name: "outbound_clicked",
-                            target: "github_issue",
-                            placement: "thanks"
-                          })
-                        }
-                        className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
-                      >
-                        {IDEA_LABELS[idea.id]()}
-                        <span className="font-mono text-xs text-muted-foreground">
-                          #{idea.issue}
-                        </span>
-                        <span className="sr-only">{m.new_tab()}</span>
-                      </a>
-                    ) : (
-                      IDEA_LABELS[idea.id]()
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section
-        id="thanks-supporters"
-        title={m.thanks_supporters_title()}
-        description={m.thanks_supporters_description()}
-      >
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {THANKS_SUPPORTERS.map((person) => (
-            <li key={person.login} className="surface px-4 py-3">
-              <PersonLink person={person} verified={isVerified(person)} />
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <section className="surface flex max-w-3xl flex-col gap-3 p-5" aria-labelledby="thanks-join">
-        <h2 id="thanks-join" className="text-lg font-semibold">
-          {m.thanks_join_title()}
-        </h2>
-        <p className={bodyClass}>{m.thanks_join_body()}</p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <a
-            href={`${siteConfig.links.github}/issues/new`}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() =>
-              trackEvent({ name: "outbound_clicked", target: "github_issue", placement: "thanks" })
-            }
-            className={externalLinkClass}
-          >
-            {m.thanks_join_issue()}
-            <ExternalLink aria-hidden className="size-3.5" />
-            <span className="sr-only">{m.new_tab()}</span>
-          </a>
-          <BuyMeACoffeeButton placement="thanks" size="sm" />
-        </div>
-      </section>
-    </main>
+              {m.thanks_join_issue()}
+              <ExternalLink aria-hidden className="size-3.5" />
+              <span className="sr-only">{m.new_tab()}</span>
+            </a>
+            <BuyMeACoffeeButton placement="thanks" size="sm" />
+          </div>
+        </section>
+      </main>
+    </>
   )
 }

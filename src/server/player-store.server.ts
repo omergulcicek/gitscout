@@ -5,6 +5,7 @@ import { CARD_FACES } from "@/constants/account.constants"
 import type { CardFace } from "@/constants/account.constants"
 import { LANGUAGE_MIN_SHARE } from "@/constants/language.constants"
 import { SCORE_VERSION } from "@/constants/scoring.constants"
+import { SKYLINE_FULL_WEEK, SKYLINE_LEVELS } from "@/constants/skyline-card.constants"
 import { TEAMS } from "@/constants/team.constants"
 import type { Team } from "@/constants/team.constants"
 import {
@@ -96,6 +97,20 @@ export async function getListPlayers(
             '$.positionBreakdown.languages[*] ? (@.share >= $min).name',
             jsonb_build_object('min', ${LANGUAGE_MIN_SHARE}::numeric)
           ))
+          -- The weeks as the card draws them, a digit each instead of the totals; the same rule as encodeSkyline.
+          || jsonb_strip_nulls(jsonb_build_object('skyline', (
+            select string_agg(
+              case when w.total > 0
+                then to_hex(greatest(1, floor(
+                  sqrt(w.total / greatest(w.top, ${SKYLINE_FULL_WEEK}::float8)) * ${SKYLINE_LEVELS}::float8 + 0.5
+                )::int))
+                else '0' end,
+              '' order by w.week)
+            from (
+              select value::float8 as total, ordinality as week, max(value::float8) over () as top
+              from jsonb_array_elements_text(p.scored #> '{year,weeklyTotals}') with ordinality
+            ) w
+          )))
           -- Sent only for the few it is shown for: the list travels often.
           || case
             when jsonb_path_exists(
@@ -111,6 +126,7 @@ export async function getListPlayers(
         p.country as claimed_country,
         case when a.eligible and a.card_face = 'team' then a.favorite_team end as card_team,
         case when a.eligible and a.card_face in ('pixel', 'lego') then a.card_face end as card_style,
+        case when a.eligible then a.portre_id end as portre_id,
         case when greatest(p.updated_at, a.updated_at) > now() - make_interval(hours => ${CHANGED_HOURS})
           then greatest(p.updated_at, a.updated_at) end as changed_at
       from players p
@@ -168,10 +184,10 @@ function resolveCardFace(
   login: string,
   face: CardFace | null,
   team: Team | null
-): Team | "github-star" | "pixel" | "lego" | undefined {
+): Team | "github-star" | "card-2026" | "pixel" | "lego" | undefined {
   if (face === "team" && team) return team
   if (face === "github-star" && isGithubStar(login)) return "github-star"
-  if (face === "pixel" || face === "lego") return face
+  if (face === "card-2026" || face === "pixel" || face === "lego") return face
   return undefined
 }
 
@@ -215,6 +231,7 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
         case when a.eligible then to_char(a.birth_date, 'MM-DD') end as birth_month_day,
         coalesce(a.eligible and a.gender = 'female', false) as female,
         case when a.eligible then a.card_face end as card_face,
+        case when a.eligible then a.portre_id end as portre_id,
         case when a.eligible then a.favorite_team end as favorite_team,
         -- Small generated columns instead of facts: reading any key of facts decompresses all of it.
         p.social_links,

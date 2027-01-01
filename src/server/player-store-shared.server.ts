@@ -73,7 +73,9 @@ export const accountColumnsSchema = z.object({
   claimed_country: z.string().nullable(),
   // Only the list read selects it; the other reads leave it out and get null.
   card_team: z.enum(TEAMS).nullable().catch(null),
-  card_style: z.enum(["pixel", "lego"]).nullable().catch(null)
+  card_style: z.enum(["pixel", "lego"]).nullable().catch(null),
+  // The list and profile reads select it.
+  portre_id: z.string().nullable().catch(null)
 })
 
 export type AccountColumns = z.infer<typeof accountColumnsSchema>
@@ -93,6 +95,7 @@ export function withAccount<T extends ListPlayer | ScoredPlayer>(
     badges: [...gitscoutBadges(player.login), ...player.badges],
     ...(claimedCountry ? { claimedCountry } : {}),
     ...(account.card_team ? { cardTeam: account.card_team } : {}),
-    ...(account.card_style ? { cardStyle: account.card_style } : {})
+    ...(account.card_style ? { cardStyle: account.card_style } : {}),
+    ...(account.portre_id ? { portreId: account.portre_id } : {})
   }
 }

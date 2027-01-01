@@ -46,7 +46,7 @@ export function SeasonStoryRhythmSlide({
         </BigNumber>
         <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
         {slide.span ? (
-          <p style={step(3)} className="font-mono text-base text-(--ink-soft)">
+          <p style={step(3)} className="font-classic text-base text-(--ink-soft)">
             {m.season_story_rhythm_span({
               start: dayMonth(slide.span.start),
               end: dayMonth(slide.span.end)
@@ -176,7 +176,7 @@ function DailyCalendar({ daily, year }: { daily: number[]; year: number }) {
     >
       {bands.map((band) => (
         <div key={band.firstDay} className="flex flex-col gap-1.5">
-          <ol style={columns} className="grid gap-[3px] font-mono text-xs text-(--ink-soft)">
+          <ol style={columns} className="grid gap-[3px] font-classic text-xs text-(--ink-soft)">
             {band.months.map(({ month, column }) => (
               <li key={month} style={{ gridColumn: `${column + 1} / span 4` }}>
                 {capitalize(monthShort(month, year))}
@@ -253,16 +253,16 @@ function ActiveDays({
             className="season-story-ring stroke-(--screen,var(--tier))"
           />
         </svg>
-        <span className="absolute inset-0 grid place-items-center font-mono text-sm font-bold">
+        <span className="absolute inset-0 grid place-items-center font-classic text-sm font-bold">
           {percent(Math.round(share * 100))}
         </span>
       </span>
-      <span className="text-center font-mono text-[11px] font-semibold text-white/60">
+      <span className="text-center font-classic text-[11px] font-semibold text-white/60">
         {m.season_story_rhythm_active_days({ days: number(days), total: number(total) })}
       </span>
       {longestBreak > 0 ? (
         <span className="flex flex-col border-t border-white/10 pt-2">
-          <span className="font-mono text-[10px] font-semibold tracking-widest text-white/60 uppercase">
+          <span className="font-classic text-[10px] font-semibold tracking-widest text-white/60 uppercase">
             {m.season_story_rhythm_break_label()}
           </span>
           <span className="season-share-headline text-xl">

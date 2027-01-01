@@ -15,6 +15,11 @@ export function monthEnd(month: string): Date {
   return new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1))
 }
 
+/** When a month's points are final: a day after it ends, so every member's local last day is in. */
+export function monthClosesAt(month: string): Date {
+  return new Date(monthEnd(month).getTime() + DAY_MS)
+}
+
 /** Days left in the month, today included. */
 export function daysLeft(month: string, now: Date): number {
   return Math.max(0, Math.ceil((monthEnd(month).getTime() - now.getTime()) / DAY_MS))

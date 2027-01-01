@@ -192,7 +192,7 @@ export function DuelPicker() {
       {canPickOwn ? (
         <Button
           type="button"
-          variant="outline"
+          variant="gitscout-outline"
           size="sm"
           onClick={() => choose(left ? "right" : "left", own, "own")}
         >
@@ -202,7 +202,7 @@ export function DuelPicker() {
       {isChallenge ? null : (
         <Button
           type="button"
-          variant="outline"
+          variant="gitscout-outline"
           size="sm"
           onClick={() => void pickRandom()}
           disabled={isOpening || randomPlayer.isPending || addPlayer.isPending}

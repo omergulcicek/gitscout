@@ -7,7 +7,7 @@ import { LeagueInviteButton } from "@/features/leagues/components/LeagueInviteBu
 async function openDialog() {
   const user = userEvent.setup()
   render(<LeagueInviteButton code="a24jtpf9ua" name="Kod Sevenler" />)
-  await user.click(screen.getByRole("button", { name: /invite a friend/i }))
+  await user.click(screen.getByRole("button", { name: /invite/i }))
   return user
 }
 

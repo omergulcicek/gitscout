@@ -14,7 +14,8 @@ const makeLeader = (login: string, name: string, ovr: number): ListPlayer =>
     avatarUrl: `https://avatars.githubusercontent.com/${login}`,
     ovr,
     ovrExact: ovr,
-    rarity: "icon"
+    rarity: "icon",
+    year: {}
   }) as ListPlayer
 
 const COUNTRY_ENTRIES: TopEntry[] = [

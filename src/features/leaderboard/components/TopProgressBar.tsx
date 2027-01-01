@@ -1,3 +1,5 @@
+import { SKYLINE_COLORS } from "@/constants/skyline-card.constants"
+
 import * as m from "@/paraglide/messages.js"
 
 type TopProgressBarProps = {
@@ -18,9 +20,12 @@ export function TopProgressBar({ total, min }: TopProgressBarProps) {
         aria-label={m.top_progress_label({ count: total, min })}
         className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
       >
-        <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+        <div
+          className="h-full rounded-full"
+          style={{ width: `${percent}%`, backgroundColor: SKYLINE_COLORS.gold.ground }}
+        />
       </div>
-      <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
         {total}/{min}
       </span>
     </div>

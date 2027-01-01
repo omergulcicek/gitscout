@@ -32,6 +32,7 @@ import type { Locale } from "@/paraglide/runtime.js"
 type QueryParams = Pick<
   LeaderboardSearch,
   | "q"
+  | "around"
   | "pos"
   | "rarity"
   | "country"
@@ -64,6 +65,10 @@ function sortValue(player: LeaderboardPlayer, sort: QueryParams["sort"]): string
       return player.stats[sort].value
   }
 }
+
+/** Rows shown from the top of the list, and on each side of the player, when the list opens around someone. */
+const AROUND_TOP = 3
+const AROUND_SIDE = 5
 
 type FilterParams = Pick<
   QueryParams,
@@ -100,7 +105,8 @@ export function filterPlayers<T extends ListPlayer>(
 /**
  * Filters, sorts, ranks, searches and slices the leaderboard, in that order. The rank is the position inside
  * the filtered pool in the current sort and ignores the search, so a searched player keeps their real rank.
- * Ties keep the OVR order, like the table's stable sort did.
+ * Ties keep the OVR order, like the table's stable sort did. `around` picks the top and the ranks beside one player
+ * instead of the first page; a search, or a player outside the pool, leaves the usual page.
  */
 export function queryLeaderboard(
   players: readonly LeaderboardPlayer[],
@@ -116,6 +122,20 @@ export function queryLeaderboard(
     .map((entry, index) => ({ ...entry.player, rank: index + 1 }))
 
   const query = params.q ?? ""
+  const login = params.around?.toLowerCase()
+  if (login && query === "") {
+    const at = ranked.findIndex((player) => player.login.toLowerCase() === login)
+    if (at !== -1) {
+      return {
+        players: ranked.filter(
+          (_, index) => index < AROUND_TOP || Math.abs(index - at) <= AROUND_SIDE
+        ),
+        matched: ranked.length,
+        total: players.length,
+        aroundRank: at + 1
+      }
+    }
+  }
   const matched = ranked.filter((player) => matchesPlayer(player, query, locale))
 
   return { players: matched.slice(0, params.limit), matched: matched.length, total: players.length }

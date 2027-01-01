@@ -142,7 +142,7 @@ export function RecapTerminalStill({
                 <span key={dot} className="size-3 rounded-full bg-white/20" />
               ))}
             </span>
-            <span className="ml-1 flex min-w-0 items-center gap-2 font-mono text-sm text-white/70">
+            <span className="ml-1 flex min-w-0 items-center gap-2 font-classic text-sm text-white/70">
               <img
                 src={avatarSrc(card.avatarUrl, 64)}
                 alt=""
@@ -157,7 +157,7 @@ export function RecapTerminalStill({
             </span>
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col justify-between px-5 py-5 font-mono text-[17px] leading-[1.55]">
+          <div className="flex min-h-0 flex-1 flex-col justify-between px-5 py-5 font-classic text-[17px] leading-[1.55]">
             <div>
               <p className="truncate">
                 <span className="text-(--tier)">$</span> gitscout recap @{card.login} --{year}

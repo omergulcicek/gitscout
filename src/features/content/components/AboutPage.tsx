@@ -10,6 +10,7 @@ import { RATING_CEILING, RATING_FLOOR } from "@/helpers/scoring/shown-rarity-ran
 import { useViewer } from "@/hooks/use-viewer"
 
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
+import { PageBackdrop } from "@/components/shared/PageBackdrop"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { RichInlineText, RichText } from "@/components/shared/RichText"
 import {
@@ -57,7 +58,7 @@ const linkClass =
   "inline-flex items-center gap-1 rounded-sm font-medium text-foreground underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring"
 
 /**
- * The other README badge kinds are picked on the person's own card, drawn with their own data. Signed out, the
+ * The code badge is picked on the person's own card, drawn with their own data. Signed out, the
  * link goes to sign-in, which lands on that card.
  */
 function AboutBadgeMore() {
@@ -121,103 +122,106 @@ export function AboutPage({ verifiedBenefits }: AboutPageProps) {
   }, [])
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-6 pb-20 outline-none sm:px-6"
-    >
-      <PageHeader title={m.about_title()} className="max-w-3xl">
-        <p className="font-mono text-balance text-muted-foreground">
-          <RichInlineText text={m.about_lead()} />
-        </p>
-      </PageHeader>
+    <>
+      <PageBackdrop />
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-6 pb-20 outline-none sm:px-6"
+      >
+        <PageHeader title={m.about_title()} className="max-w-3xl">
+          <p className="text-balance text-muted-foreground">
+            <RichInlineText text={m.about_lead()} />
+          </p>
+        </PageHeader>
 
-      <AboutCardStrip />
+        <AboutCardStrip />
 
-      <Section id="about-stats" icon={Calculator} title={m.about_stats_title()}>
-        <p className={bodyClass}>
-          {m.about_rating_summary({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}{" "}
-          <Link
-            to="/{-$lang}/rating"
-            params={{ lang: getLangParam() }}
-            className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
-          >
-            {m.about_rating_link()}
-          </Link>
-        </p>
-      </Section>
-
-      <Section id="about-faq" icon={CircleHelp} title={m.about_faq_title()}>
-        <Accordion
-          className="surface px-4"
-          value={openFaq}
-          onValueChange={(value) => setOpenFaq(value.map(String))}
-        >
-          {aboutFaqItems().map((item, index) => (
-            <AccordionItem
-              key={item.id}
-              id={`${FAQ_HASH_PREFIX}${item.id}`}
-              value={item.id}
-              className="scroll-mt-6"
+        <Section id="about-stats" icon={Calculator} title={m.about_stats_title()}>
+          <p className={bodyClass}>
+            {m.about_rating_summary({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}{" "}
+            <Link
+              to="/{-$lang}/rating"
+              params={{ lang: getLangParam() }}
+              className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
             >
-              <AccordionTrigger className="group/faq gap-3 hover:no-underline">
-                <span className="flex items-baseline gap-3">
-                  <span
-                    aria-hidden
-                    className="w-5 shrink-0 text-end font-mono text-xs text-muted-foreground tabular-nums"
-                  >
-                    {index + 1}.
+              {m.about_rating_link()}
+            </Link>
+          </p>
+        </Section>
+
+        <Section id="about-faq" icon={CircleHelp} title={m.about_faq_title()}>
+          <Accordion
+            className="surface px-4"
+            value={openFaq}
+            onValueChange={(value) => setOpenFaq(value.map(String))}
+          >
+            {aboutFaqItems().map((item, index) => (
+              <AccordionItem
+                key={item.id}
+                id={`${FAQ_HASH_PREFIX}${item.id}`}
+                value={item.id}
+                className="scroll-mt-6"
+              >
+                <AccordionTrigger className="group/faq gap-3 hover:no-underline">
+                  <span className="flex items-baseline gap-3">
+                    <span
+                      aria-hidden
+                      className="w-5 shrink-0 text-end text-xs text-muted-foreground tabular-nums"
+                    >
+                      {index + 1}.
+                    </span>
+                    {/* Only the question underlines on hover, never its number. */}
+                    <span className="text-balance underline-offset-4 group-hover/faq:underline">
+                      {item.question}
+                    </span>
                   </span>
-                  {/* Only the question underlines on hover, never its number. */}
-                  <span className="text-balance underline-offset-4 group-hover/faq:underline">
-                    {item.question}
-                  </span>
-                </span>
-              </AccordionTrigger>
-              {/* The answer is the same size as the question heading so long prose doesn't overpower it inside the accordion.
+                </AccordionTrigger>
+                {/* The answer is the same size as the question heading so long prose doesn't overpower it inside the accordion.
                   Soldaki boşluk ikonun genişliği kadar: metin soruyla aynı hizada başlar.
                       RichText's gap provides paragraph spacing; the accordion's default bottom padding is removed. */}
-              <AccordionContent className="ps-8 text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
-                <RichText text={item.answer} />
-                {/* The role tags sit right under the role line, before the line about badges. */}
-                {item.id === "role" ? (
-                  <div className="mt-2 pl-5">
-                    <AboutRoleBadges />
-                  </div>
-                ) : null}
-                {item.id === "verify" ? verifiedBenefits : null}
-                {item.after ? <RichText className="mt-1.5" text={item.after} /> : null}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </Section>
+                <AccordionContent className="ps-8 text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
+                  <RichText text={item.answer} />
+                  {/* The role tags sit right under the role line, before the line about badges. */}
+                  {item.id === "role" ? (
+                    <div className="mt-2 pl-5">
+                      <AboutRoleBadges />
+                    </div>
+                  ) : null}
+                  {item.id === "verify" ? verifiedBenefits : null}
+                  {item.after ? <RichText className="mt-1.5" text={item.after} /> : null}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </Section>
 
-      <AboutDuelStrip />
+        <AboutDuelStrip />
 
-      <Section id="about-badge" icon={FileBadge} title={m.about_badge_title()}>
-        <RichText className={bodyClass} text={m.about_badge_body()} />
-        <AboutBadgeExamples />
-        <AboutBadgeMore />
-      </Section>
+        <Section id="about-badge" icon={FileBadge} title={m.about_badge_title()}>
+          <RichText className={bodyClass} text={m.about_badge_body()} />
+          <AboutBadgeExamples />
+          <AboutBadgeMore />
+        </Section>
 
-      <Section id="about-support" icon={Coffee} title={m.about_support_title()}>
-        <RichText className={bodyClass} text={m.about_support_body()} />
-        <BuyMeACoffeeButton placement="about" className="self-start" />
-      </Section>
+        <Section id="about-support" icon={Coffee} title={m.about_support_title()}>
+          <RichText className={bodyClass} text={m.about_support_body()} />
+          <BuyMeACoffeeButton placement="about" className="self-start" />
+        </Section>
 
-      <Section id="about-privacy" icon={ShieldCheck} title={m.about_privacy_title()}>
-        <p className={bodyClass}>
-          {m.about_privacy_summary()}{" "}
-          <Link
-            to="/{-$lang}/privacy"
-            params={{ lang: getLangParam() }}
-            className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
-          >
-            {m.about_privacy_link()}
-          </Link>
-        </p>
-      </Section>
-    </main>
+        <Section id="about-privacy" icon={ShieldCheck} title={m.about_privacy_title()}>
+          <p className={bodyClass}>
+            {m.about_privacy_summary()}{" "}
+            <Link
+              to="/{-$lang}/privacy"
+              params={{ lang: getLangParam() }}
+              className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
+            >
+              {m.about_privacy_link()}
+            </Link>
+          </p>
+        </Section>
+      </main>
+    </>
   )
 }

@@ -9,7 +9,7 @@ import { Controller, useFormState, useWatch } from "react-hook-form"
 import type { UseFormReturn } from "react-hook-form"
 import { toast } from "sonner"
 
-import type { CardOccasion } from "@/types/card-preview.types"
+import type { PreviewFace } from "@/types/card-preview.types"
 import { GENDERS } from "@/constants/account.constants"
 import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/constants/country-flag.constants"
 import { FIELD_TRIGGER_CLASS } from "@/constants/form.constants"
@@ -62,6 +62,7 @@ import { CardFaceField } from "@/features/accounts/components/CardFaceField"
 import { DreamTeamField } from "@/features/accounts/components/DreamTeamField"
 import { FavoriteTeamField } from "@/features/accounts/components/FavoriteTeamField"
 import { FieldHeading } from "@/features/accounts/components/FieldHeading"
+import { PortreField } from "@/features/accounts/components/PortreField"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -79,7 +80,14 @@ const formatDate = (value: string) =>
   )
 
 /** Optional fields saved in a single request. */
-const DETAIL_FIELDS = ["city", "gender", "dreamTeam", "favoriteTeam", "cardFace"] as const
+const DETAIL_FIELDS = [
+  "city",
+  "gender",
+  "dreamTeam",
+  "favoriteTeam",
+  "cardFace",
+  "portreId"
+] as const
 
 /** Each form field's name in the profile analytics. */
 const FIELD_EVENTS = {
@@ -89,7 +97,8 @@ const FIELD_EVENTS = {
   gender: "gender",
   dreamTeam: "dream_team",
   favoriteTeam: "favorite_team",
-  cardFace: "card_face"
+  cardFace: "card_face",
+  portreId: "portre_id"
 } as const satisfies Record<keyof ProfileFormValues, ProfileField>
 
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -109,6 +118,7 @@ type Step = (typeof STEPS)[number]
 const FIELD_STEPS = {
   favoriteTeam: "team",
   cardFace: "team",
+  portreId: "team",
   country: "place",
   city: "place",
   gender: "about",
@@ -117,7 +127,7 @@ const FIELD_STEPS = {
 } as const satisfies Record<keyof ProfileFormValues, Step>
 
 const STEP_TITLES = {
-  team: m.setup_team_title,
+  team: m.settings_card_title,
   place: m.setup_place_title,
   about: m.setup_personal_title,
   dream: m.dream_team_label
@@ -132,9 +142,9 @@ type ProfileFormProps = {
   /** The country the saved card shows, read from the GitHub location when none was chosen. */
   cardCountry?: CountryCode
   /** The special card the card preview shows; `null` is the real card. */
-  cardPreview?: CardOccasion | null
+  cardPreview?: PreviewFace | null
   /** To switch from the Women's Day preview back to the real card when the female selection is cleared. */
-  onCardPreviewChange?: (occasion: CardOccasion | null) => void
+  onCardPreviewChange?: (occasion: PreviewFace | null) => void
   /** Content placed left of the button bar; on narrow screens the button that opens the card preview. */
   footerStart?: ReactNode
 }
@@ -262,7 +272,8 @@ export function ProfileForm({
       ...(changed("gender") ? { gender: values.gender } : {}),
       ...(changed("dreamTeam") ? { dreamTeam: values.dreamTeam } : {}),
       ...(changed("favoriteTeam") ? { favoriteTeam: values.favoriteTeam } : {}),
-      ...(changed("cardFace") ? { cardFace: values.cardFace } : {})
+      ...(changed("cardFace") ? { cardFace: values.cardFace } : {}),
+      ...(changed("portreId") ? { portreId: values.portreId || null } : {})
     }
     if (detailFields.length > 0) {
       steps.push({
@@ -319,11 +330,17 @@ export function ProfileForm({
     }, openInvalid)()
 
   const summaries: Record<Step, string | null> = {
-    team: draft.favoriteTeam
-      ? draft.cardFace === "team"
-        ? m.card_face_team({ team: TEAM_NAMES[draft.favoriteTeam] })
-        : TEAM_NAMES[draft.favoriteTeam]
-      : null,
+    team:
+      [
+        draft.favoriteTeam
+          ? draft.cardFace === "team"
+            ? m.card_face_team({ team: TEAM_NAMES[draft.favoriteTeam] })
+            : TEAM_NAMES[draft.favoriteTeam]
+          : null,
+        draft.portreId?.trim() ? m.portre_summary() : null
+      ]
+        .filter(Boolean)
+        .join(" · ") || null,
     place:
       [
         // "From GitHub" still shows the country the card reads from the GitHub location.
@@ -348,29 +365,38 @@ export function ProfileForm({
   const stepFields: Record<Step, ReactNode> = {
     team: (
       <div className={PAIR_CLASS}>
-        <div className="flex flex-col gap-2">
-          <FieldHeading id="team-label" label={m.team_label()} info={m.team_hint()} />
+        <div className="flex min-w-0 flex-col gap-5">
           <Controller
-            name="favoriteTeam"
+            name="portreId"
             control={form.control}
             render={({ field }) => (
-              <FavoriteTeamField
-                value={field.value}
-                onChange={(next) => {
-                  field.onChange(next)
-                  // If a team card is being previewed, it switches to the new team's card; when the team is cleared it returns to the real card.
-                  if (cardPreview && TEAMS.some((team) => team === cardPreview)) {
-                    onCardPreviewChange?.(next)
-                  }
-                  // When the team is removed, the permanent team card choice also reverts to the real card.
-                  if (!next && form.getValues("cardFace") === "team") {
-                    form.setValue("cardFace", null, { shouldDirty: true })
-                  }
-                }}
-                disabled={isSubmitting}
-              />
+              <PortreField field={field} error={errors.portreId} disabled={isSubmitting} />
             )}
           />
+          <div className="flex flex-col gap-2">
+            <FieldHeading id="team-label" label={m.team_label()} info={m.team_hint()} />
+            <Controller
+              name="favoriteTeam"
+              control={form.control}
+              render={({ field }) => (
+                <FavoriteTeamField
+                  value={field.value}
+                  onChange={(next) => {
+                    field.onChange(next)
+                    // If a team card is being previewed, it switches to the new team's card; when the team is cleared it returns to the real card.
+                    if (cardPreview && TEAMS.some((team) => team === cardPreview)) {
+                      onCardPreviewChange?.(next)
+                    }
+                    // When the team is removed, the permanent team card choice also reverts to the real card.
+                    if (!next && form.getValues("cardFace") === "team") {
+                      form.setValue("cardFace", null, { shouldDirty: true })
+                    }
+                  }}
+                  disabled={isSubmitting}
+                />
+              )}
+            />
+          </div>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -510,7 +536,7 @@ export function ProfileForm({
               <p className="text-xs text-balance text-muted-foreground">
                 {m.dream_team_hint({ size: DREAM_TEAM_SIZE })}
               </p>
-              <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                 {m.dream_team_count({ count: field.value.length, size: DREAM_TEAM_SIZE })}
               </span>
             </div>
@@ -541,7 +567,7 @@ export function ProfileForm({
               ? m.settings_completion_done()
               : m.settings_completion({ percent: completion.percent })}
           </h2>
-          <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
             {m.settings_completion_count({ done: completion.done, total: completion.total })}
           </span>
         </div>
@@ -551,15 +577,18 @@ export function ProfileForm({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={completion.percent}
-          className="h-1.5 overflow-hidden rounded-full bg-muted"
+          className="flex gap-1"
         >
-          <div
-            className={cn(
-              "h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none",
-              completion.percent === 100 ? "bg-success" : "bg-primary"
-            )}
-            style={{ width: `${completion.percent}%` }}
-          />
+          {/* One block per detail, as the league page counts its verified members. */}
+          {Array.from({ length: completion.total }, (_, index) => (
+            <span
+              key={index}
+              className={cn(
+                "h-2 flex-1 transition-colors duration-500 motion-reduce:transition-none",
+                index < completion.done ? "bg-[#edc04a]" : "bg-muted"
+              )}
+            />
+          ))}
         </div>
       </div>
 
@@ -584,7 +613,7 @@ export function ProfileForm({
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs",
                     done ? "border-success/40 bg-success/15 text-success" : "text-muted-foreground"
                   )}
                 >
@@ -608,7 +637,7 @@ export function ProfileForm({
                   <Button
                     type="button"
                     size="sm"
-                    variant={isDirty ? "default" : "outline"}
+                    variant={isDirty ? "gitscout" : "gitscout-outline"}
                     disabled={isSubmitting}
                     onClick={() => void continueFrom(step)}
                   >
@@ -650,7 +679,7 @@ export function ProfileForm({
             </Button>
           ) : null}
           {barSaves ? (
-            <Button type="submit" size="sm" disabled={isSubmitting}>
+            <Button variant="gitscout" type="submit" size="sm" disabled={isSubmitting}>
               {isSubmitting ? m.settings_saving() : m.settings_save()}
             </Button>
           ) : null}

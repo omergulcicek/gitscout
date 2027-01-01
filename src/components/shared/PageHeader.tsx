@@ -34,7 +34,7 @@ export function PageHeader({
     >
       <div className={cn("flex flex-col gap-1.5", align === "center" && "items-center")}>
         {eyebrow ? (
-          <p className="font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+          <p className="font-card text-xs font-semibold tracking-widest text-muted-foreground uppercase">
             {eyebrow}
           </p>
         ) : null}

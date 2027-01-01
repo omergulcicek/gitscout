@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto"
 import type postgres from "postgres"
 import { z } from "zod"
 
-import type { MyLeague } from "@/types/league.types"
+import type { LeagueWin, MyLeague } from "@/types/league.types"
 import {
   LEAGUE_CODE_ALPHABET,
   LEAGUE_CODE_LENGTH,
@@ -11,10 +11,12 @@ import {
   LEAGUE_LIMITS
 } from "@/constants/league.constants"
 
+import { monthClosesAt, monthEnd, monthStart } from "@/helpers/league-month"
 import {
   sampleLeagueCalendars,
   sampleLeagueChampions,
-  sampleLeagueRow
+  sampleLeagueRow,
+  sampleLeagueTitleMonths
 } from "@/helpers/sample-data"
 
 import { usesSampleData } from "@/env.server"
@@ -147,6 +149,7 @@ export async function getLeaguesOf(
   githubId: number,
   month: string
 ): Promise<Omit<MyLeague, "daysLeft">[]> {
+  const lastMonth = monthStart(new Date(`${month}T00:00:00Z`), -1)
   const sql = getDb()
   const rows = z
     .array(
@@ -157,6 +160,7 @@ export async function getLeaguesOf(
         members: z.coerce.number(),
         faces: z.array(z.object({ login: z.string(), avatar_url: z.string() })),
         points: z.number().nullable(),
+        last_points: z.number().nullable(),
         place: z.coerce.number()
       })
     )
@@ -175,7 +179,7 @@ export async function getLeaguesOf(
               limit ${LEAGUE_FACES}
             ) f
           ), '[]') as faces,
-          own.points,
+          own.points, own.last_points,
           -- Members ahead on points; ties are settled on the league page, so this is the best place they can share.
           1 + (
             select count(*)
@@ -186,7 +190,8 @@ export async function getLeaguesOf(
           ) as place
         from league_members m join leagues l on l.code = m.code
         left join lateral (
-          select coalesce((p.month_points ->> ${month.slice(0, 7)})::int, 0) as points
+          select coalesce((p.month_points ->> ${month.slice(0, 7)})::int, 0) as points,
+            coalesce((p.month_points ->> ${lastMonth.slice(0, 7)})::int, 0) as last_points
           from players p where p.github_id = m.github_id
           limit 1
         ) own on true
@@ -194,15 +199,16 @@ export async function getLeaguesOf(
         order by m.joined_at
       `
     )
-  return rows.map(({ faces, board_key, points, place, ...league }) => ({
+  return rows.map(({ faces, board_key, points, last_points, place, ...league }) => ({
     ...league,
     boardKey: board_key,
-    standing: points === null ? null : { place, points },
+    standing: points === null ? null : { place, points, lastPoints: last_points ?? 0 },
     faces: faces.map((face) => ({ login: face.login, avatarUrl: face.avatar_url }))
   }))
 }
 
 export type LeagueRow = {
+  boardKey: string
   name: string
   ownerLogin: string | null
   members: { githubId: number; login: string; joinedAt: Date }[]
@@ -213,10 +219,13 @@ export async function getLeagueRow(code: string): Promise<LeagueRow | null> {
   if (usesSampleData) return sampleLeagueRow(code)
   const sql = getDb()
   const [league] = z
-    .array(z.object({ name: z.string(), owner_login: z.string().nullable() }))
+    .array(
+      z.object({ name: z.string(), board_key: z.string(), owner_login: z.string().nullable() })
+    )
     .parse(
       await sql`
-        select l.name, a.login as owner_login
+        select l.name, a.login as owner_login,
+          left(encode(sha256(convert_to(l.created_at::text || ':' || l.name, 'UTF8')), 'hex'), 12) as board_key
         from leagues l join accounts a on a.github_id = l.owner_id
         where l.code = ${code}
       `
@@ -234,6 +243,7 @@ export async function getLeagueRow(code: string): Promise<LeagueRow | null> {
       `
     )
   return {
+    boardKey: league.board_key,
     name: league.name,
     ownerLogin: league.owner_login,
     members: members.map((row) => ({
@@ -330,6 +340,60 @@ export async function getLeagueChampions(code: string): Promise<LeagueChampionRo
     login: row.login,
     points: row.points
   }))
+}
+
+/** The months a player won in any friend league, newest first; months only, as a league's name is private to it. */
+export async function getLeagueTitleMonths(login: string): Promise<string[]> {
+  if (usesSampleData) return sampleLeagueTitleMonths(login)
+  const sql = getDb()
+  const rows = z.array(z.object({ month: z.string() })).parse(
+    await sql`
+      select distinct to_char(c.month, 'YYYY-MM-DD') as month
+      from league_champions c join accounts a on a.github_id = c.github_id
+      where lower(a.login) = ${login.toLowerCase()}
+      order by month desc
+    `
+  )
+  return rows.map((row) => row.month)
+}
+
+/** The person's title for `month`, or null; with two leagues won, the higher points. */
+export async function getLeagueWin(githubId: number, month: string): Promise<LeagueWin | null> {
+  const sql = getDb()
+  const [row] = z.array(z.object({ points: z.number().nullable() })).parse(
+    await sql`
+      select max(points) as points from league_champions
+      where github_id = ${githubId} and month = ${month}::date
+    `
+  )
+  return row?.points ? { month, points: row.points } : null
+}
+
+/**
+ * Leagues whose `month` can be closed now: no title yet, at least two members who were there, someone with points,
+ * and every one of their cards read since the points became final.
+ */
+export async function getUnrecordedLeagues(month: string): Promise<string[]> {
+  if (usesSampleData) return []
+  const sql = getDb()
+  const rows = z.array(z.object({ code: z.string() })).parse(
+    await sql`
+      select m.code
+      from league_members m
+      join accounts a on a.github_id = m.github_id
+      left join players p on p.github_id = m.github_id
+      where a.login is not null
+        and m.joined_at < ${monthEnd(month)}::timestamptz
+        and not exists (
+          select 1 from league_champions c where c.code = m.code and c.month = ${month}::date
+        )
+      group by m.code
+      having count(distinct m.github_id) >= 2
+        and bool_and(coalesce(p.fetched_at >= ${monthClosesAt(month)}::timestamptz, false))
+        and max(coalesce((p.month_points ->> ${month.slice(0, 7)})::int, 0)) > 0
+    `
+  )
+  return rows.map((row) => row.code)
 }
 
 /** Writes a month's title once; a second writer for the same month changes nothing. */

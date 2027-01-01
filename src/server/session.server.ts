@@ -38,6 +38,8 @@ export type Viewer = {
   favoriteTeam: Team | null
   /** Default card face on the profile; the real card if empty. */
   cardFace: CardFace | null
+  /** The portre.io portrait on their card; the GitHub photo if empty. */
+  portreId: string | null
   /** Whether the owner closed the profile setup box for good. */
   profileSetupDismissed: boolean
   /**
@@ -101,6 +103,7 @@ const viewerRowSchema = z.object({
   dream_team: z.array(z.string()),
   favorite_team: z.enum(TEAMS).nullable().catch(null),
   card_face: z.enum(CARD_FACES).nullable().catch(null),
+  portre_id: z.string().nullable(),
   profile_setup_dismissed: z.boolean(),
   private_contributions: z.number().nullable(),
   player_login: z.string().nullable()
@@ -115,7 +118,7 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
       select a.github_id, a.login, a.avatar_url, a.eligible,
         (select p.country from players p where p.github_id = a.github_id limit 1) as country, a.verified_at,
         to_char(a.birth_date, 'YYYY-MM-DD') as birth_date, a.city, a.gender,
-        a.favorite_team, a.card_face, a.profile_setup_dismissed_at is not null as profile_setup_dismissed,
+        a.favorite_team, a.card_face, a.portre_id, a.profile_setup_dismissed_at is not null as profile_setup_dismissed,
         -- A small column, not facts: this runs on every signed-in request.
         (select p.private_contributions from players p where p.github_id = a.github_id limit 1)
           as private_contributions,
@@ -145,6 +148,7 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
     dreamTeam: row.dream_team,
     favoriteTeam: row.favorite_team,
     cardFace: row.card_face,
+    portreId: row.portre_id,
     profileSetupDismissed: row.profile_setup_dismissed,
     privateContributions: row.private_contributions,
     playerLogin: row.player_login

@@ -31,6 +31,7 @@ const TEXT_PAGE = /^(?:\/tr)?\/(?:about|privacy|rating)\/?$/
 /** Query keys the leaderboard reads (`leaderboardSearchSchema`), plus the home page's `top`. */
 const LEADERBOARD_SEARCH_KEYS = [
   "q",
+  "around",
   "pos",
   "rarity",
   "country",
@@ -60,7 +61,7 @@ const SEARCH_KEYS: ReadonlyArray<{ path: RegExp; keys: readonly string[] }> = [
 
 /** Must match `LEADERBOARD_PAGE_SIZE` and `LEADERBOARD_MAX_LIMIT`; a schema test checks both. */
 export const LIMIT_STEP = 100
-export const LIMIT_MAX = 5000
+export const LIMIT_MAX = 500
 
 /**
  * The `limit` the leaderboard would read from `raw`, written the way the site writes it, or `null` when the page
@@ -88,8 +89,12 @@ export function pageCachePolicy(pathname: string): PageCachePolicy | null {
   return null
 }
 
+/** Files with their own cache headers that read no query; the sitemap lists every player, so it is costly to write. */
+const FILE_WITHOUT_SEARCH = /^\/(?:sitemap\.xml|api\/top\.json)$/
+
 /** The query keys the kept page at `pathname` reads, or `null` for a page that is never kept. */
 export function pageSearchKeys(pathname: string): readonly string[] | null {
+  if (FILE_WITHOUT_SEARCH.test(pathname)) return []
   if (!pageCachePolicy(pathname)) return null
   return SEARCH_KEYS.find((entry) => entry.path.test(pathname))?.keys ?? []
 }

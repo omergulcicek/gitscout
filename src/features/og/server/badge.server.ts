@@ -1,17 +1,11 @@
 import type { ListPlayer } from "@/types/player.types"
-import { LEGO_GRID } from "@/constants/lego-card.constants"
-import { PIXEL_GRID } from "@/constants/pixel-card.constants"
 import type { BadgeLocale, BadgeType, CodeBadgeSize } from "@/schemas/badge.schema"
 import { usernameSchema } from "@/schemas/player.schema"
 
 import { codeBadgeSvg, unrankedCodeBadgeSvg } from "@/helpers/card/code-badge-svg"
-import { playerCountry } from "@/helpers/player-country"
 import { playerBadgeSvg, unrankedBadgeSvg } from "@/helpers/scoring/player-badge"
 
-import { ogFlagSrc } from "@/features/og/components/OgFlag"
 import { canonicalUrl } from "@/features/og/helpers/canonical-url"
-import { legoBadgeSvg, pixelBadgeSvg } from "@/features/og/helpers/style-badge-svg"
-import { loadAvatarCells } from "@/features/og/server/avatar-cells.server"
 import { badgeCacheHeaders } from "@/features/og/server/badge-cache.server"
 import { redirectTo } from "@/features/og/server/og-image.server"
 import { getBadgePlayer } from "@/server/player-reads.server"
@@ -22,7 +16,7 @@ import { getBadgePlayer } from "@/server/player-reads.server"
  */
 type SvgBadgeOptions = {
   locale?: BadgeLocale | undefined
-  /** `card` (default) is the mini strip; `code` is the code snippet; `pixel` and `lego` the style cards. */
+  /** `card` (default) is the mini strip; `code` is the code snippet. */
   type?: BadgeType | undefined
   /** Only the code badge has sizes; the strip drops it from the address. */
   size?: CodeBadgeSize | undefined
@@ -53,27 +47,6 @@ export async function playerBadgeResponse(
   if (canonical) return redirectTo(canonical)
 
   const locale = requestedLocale ?? "en"
-  if (type === "pixel" || type === "lego") {
-    // An unknown name has no card to draw: it gets the plain "not ranked" strip.
-    if (!entry) return svgResponse(unrankedBadgeSvg(locale), login, null)
-    const avatar = await loadAvatarCells(
-      entry.player.avatarUrl,
-      type === "pixel" ? PIXEL_GRID : LEGO_GRID
-    )
-    const country = playerCountry(entry.player)
-    const input = {
-      player: entry.player,
-      avatar,
-      flag: country ? ogFlagSrc(country) : undefined,
-      locale
-    }
-    // Drawn without the photo, it is kept only briefly, so the next request tries the photo again.
-    return svgResponse(
-      type === "pixel" ? pixelBadgeSvg(input) : legoBadgeSvg(input),
-      login,
-      avatar ? entry.player : null
-    )
-  }
   const svg = isCode
     ? entry
       ? codeBadgeSvg(entry.player, { size, locale })

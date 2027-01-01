@@ -9,7 +9,7 @@ import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/privacy")({
   head: () => ({
-    meta: pageMeta(m.meta_privacy(), m.meta_privacy_description(), "about"),
+    meta: pageMeta(m.meta_privacy(), m.meta_privacy_description(), "privacy"),
     links: hreflangLinks("/privacy")
   }),
   component: PrivacyPage

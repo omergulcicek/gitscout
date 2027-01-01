@@ -1,10 +1,18 @@
 import { z } from "zod"
 
 import type { ListPlayer } from "@/types/player.types"
-import { SCORE_VERSION } from "@/constants/scoring.constants"
+import { RATINGS_SAME_SINCE, SCORE_VERSION, SNAPSHOT_SCHEDULE } from "@/constants/scoring.constants"
 import { listPlayerSchema } from "@/schemas/player.schema"
 
+import { risersSince } from "@/helpers/leaderboard/live-risers"
+import {
+  comparableVersions,
+  monthlyRounds,
+  snapshotPeriods
+} from "@/helpers/leaderboard/snapshot-periods"
+import type { SnapshotRound } from "@/helpers/leaderboard/snapshot-periods"
 import type { LanguageMix } from "@/helpers/season/season-mentors"
+import { nextSnapshotSlot } from "@/helpers/season/snapshot-decision"
 
 import { usesSampleData } from "@/env.server"
 import {
@@ -12,13 +20,13 @@ import {
   countRecentPlayers,
   getLanguageMixes,
   getLatestAdditions,
-  getLatestSnapshotRatings,
   getRankBaseline,
   getRankBaselineTakenAt,
+  getRatingsSince,
   getRecentLogins,
   getRecentProfileViews,
   getRisesBetween,
-  getSnapshotWeeks,
+  getSnapshotRounds,
   getWeeklyTrends
 } from "@/server/player-activity-store.server"
 import { getListPlayers, mergeListPlayers } from "@/server/player-store.server"
@@ -109,9 +117,11 @@ export type Rises = {
 
 /** Every week there is, newest first, with the newest week's rises. */
 const risesSchema = z.object({
+  /** The newest snapshot of any kind, to notice when another one comes in. */
+  newestAt: z.string().nullable(),
   weeks: z.array(weekSchema),
   rises: z.array(storedRiseSchema),
-  /** The newest snapshot's ratings, which the live risers compare the list with until the next one. */
+  /** The ratings the month opened with, which the live risers compare the list with until the next one. */
   baseline: z.object({ takenAt: z.string().nullable(), ratings: z.record(z.string(), z.number()) })
 })
 
@@ -120,35 +130,41 @@ type RisesData = z.infer<typeof risesSchema>
 /** A snapshot week as the shared copy keeps it. */
 export type RiserWeek = z.infer<typeof weekSchema>
 
-const loadRises = async (): Promise<RisesData> => {
-  const weeks = await getSnapshotWeeks()
-  const [latest] = weeks
+const RATING_RULES = { sameSince: RATINGS_SAME_SINCE, dayOfMonth: SNAPSHOT_SCHEDULE.dayOfMonth }
+
+const risesFrom = async (rounds: readonly SnapshotRound[]): Promise<RisesData> => {
+  const monthly = monthlyRounds(rounds, RATING_RULES)
+  const periods = snapshotPeriods(monthly, RATINGS_SAME_SINCE)
+  const [latest] = periods
+  const [opening] = monthly
+  // Ratings scored by another formula can't be compared with today's cards.
+  const since =
+    opening && comparableVersions(opening.scoreVersion, SCORE_VERSION, RATINGS_SAME_SINCE)
+      ? opening.takenAt
+      : null
   return {
-    weeks: weeks.map((week) => ({
-      takenAt: week.takenAt.toISOString(),
-      previousAt: week.previousAt.toISOString()
+    newestAt: rounds[0]?.takenAt.toISOString() ?? null,
+    weeks: periods.map(({ takenAt, previousAt }) => ({
+      takenAt: takenAt.toISOString(),
+      previousAt: previousAt.toISOString()
     })),
     rises: latest ? await getRisesBetween(latest) : [],
-    baseline: await loadBaseline()
+    baseline: {
+      takenAt: since?.toISOString() ?? null,
+      ratings: since ? await getRatingsSince(since) : {}
+    }
   }
 }
 
-const loadBaseline = async (): Promise<RisesData["baseline"]> => {
-  const { takenAt, ratings } = await getLatestSnapshotRatings()
-  return { takenAt: takenAt?.toISOString() ?? null, ratings }
-}
+const loadRises = async (): Promise<RisesData> => risesFrom(await getSnapshotRounds())
 
-/** The risers again only when a newer snapshot came in; otherwise just the few-row list of weeks. */
+/**
+ * Read again only when a snapshot came in, otherwise just the few-row list of rounds. It looks at the newest round
+ * rather than the newest month: one that closes no month still changes the ratings the live risers start from.
+ */
 const updateRises = async (data: RisesData): Promise<RisesData> => {
-  const weeks = await getSnapshotWeeks()
-  if (weeks[0]?.takenAt.toISOString() !== data.weeks[0]?.takenAt) return loadRises()
-  return {
-    ...data,
-    weeks: weeks.map((week) => ({
-      takenAt: week.takenAt.toISOString(),
-      previousAt: week.previousAt.toISOString()
-    }))
-  }
+  const rounds = await getSnapshotRounds()
+  return (rounds[0]?.takenAt.toISOString() ?? null) === data.newestAt ? data : risesFrom(rounds)
 }
 
 const rankBaselineFrom = async (takenAt: string | null): Promise<RankBaseline> => ({
@@ -165,7 +181,7 @@ const pastRises = new Map<string, Rises["rises"]>()
  * projection, or a constant that decides the content (`TREND_WEEKS`, the views limits, `LANGUAGE_MIN_SHARE`,
  * the Gitscout badges). Older deployments still running write the same key, so they must agree on it.
  */
-const FORMAT = 3
+const FORMAT = 4
 const sharedKey = (name: string) => `${name}:${SCORE_VERSION}.${FORMAT}`
 
 /**
@@ -277,7 +293,7 @@ const rises = createSharedSnapshot<RisesData>({
   freshMs: SNAPSHOT_MS,
   fullMs: WEEK_MS,
   // A new key: copies kept under the old one have another shape.
-  ...sharedStore("rises-live", risesSchema),
+  ...sharedStore("rises-months", risesSchema),
   loadFull: loadRises,
   update: updateRises
 })
@@ -336,10 +352,22 @@ export async function cachedRankBaseline(): Promise<Record<string, number>> {
   }
 }
 
+/**
+ * The first month, which no snapshot has closed yet: it ends at the next scheduled one. Without it the page would
+ * stay empty until then. Later months are listed once they close.
+ */
+function openFirstMonth({ weeks, newestAt, baseline }: RisesData): RiserWeek | null {
+  if (weeks.length > 0 || !newestAt || !baseline.takenAt) return null
+  const takenAt = nextSnapshotSlot(new Date(newestAt), SNAPSHOT_SCHEDULE).toISOString()
+  return { takenAt, previousAt: baseline.takenAt }
+}
+
 /** Every snapshot week, newest first; a failed read shows none instead of failing the page. */
 export async function cachedRiserWeeks(): Promise<RiserWeek[]> {
   try {
-    return (await rises.get()).data.weeks
+    const { data } = await rises.get()
+    const open = openFirstMonth(data)
+    return open ? [open] : data.weeks
   } catch (error) {
     console.error("Could not read the risers weeks", error)
     return []
@@ -349,7 +377,16 @@ export async function cachedRiserWeeks(): Promise<RiserWeek[]> {
 /** The last week's score rises; a failed read shows none instead of failing the page. */
 export async function cachedRises(): Promise<Rises> {
   try {
-    const { weeks, rises: latest } = (await rises.get()).data
+    const { data } = await rises.get()
+    const open = openFirstMonth(data)
+    if (open) {
+      const entries = risersSince(await cachedPlayers(), data.baseline.ratings)
+      return {
+        ...open,
+        rises: entries.map(({ player, before, after }) => ({ login: player.login, before, after }))
+      }
+    }
+    const { weeks, rises: latest } = data
     const [week] = weeks
     return { rises: latest, takenAt: week?.takenAt ?? null, previousAt: week?.previousAt ?? null }
   } catch (error) {
@@ -358,7 +395,7 @@ export async function cachedRises(): Promise<Rises> {
   }
 }
 
-/** The newest snapshot's ratings by lowercase login; a failed read shows no live risers instead of failing the page. */
+/** The ratings the month opened with, by lowercase login; a failed read shows no live risers instead of failing the page. */
 export async function cachedSnapshotRatings(): Promise<RisesData["baseline"]> {
   try {
     return (await rises.get()).data.baseline

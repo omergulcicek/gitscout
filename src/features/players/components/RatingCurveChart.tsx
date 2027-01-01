@@ -1,7 +1,6 @@
-import { useId } from "react"
-
 import type { Rarity } from "@/types/player.types"
 import { DISPLAY_CURVE, RARITY_THRESHOLDS } from "@/constants/scoring.constants"
+import { SKYLINE_COLORS } from "@/constants/skyline-card.constants"
 
 import { rarityLabel } from "@/helpers/player-text"
 import { toExactDisplayScore } from "@/helpers/scoring/compute-stats"
@@ -40,7 +39,6 @@ const X_TICKS = [0, 20, 40, 60, 80, 100]
  * with each rarity as a band and the raw score where it begins marked. A text list repeats the thresholds.
  */
 export function RatingCurveChart() {
-  const id = useId()
   const points = DISPLAY_CURVE.map(([raw, rating]) => `${x(raw)},${y(rating)}`).join(" ")
   const thresholds = rarityRawThresholds()
   const yTicks = [
@@ -59,23 +57,22 @@ export function RatingCurveChart() {
         className="mx-auto w-full max-w-xl text-muted-foreground select-none"
         aria-hidden
       >
-        {/* Each band wears its card's own metal: the same gradient, frame and ink variables as the cards. */}
+        {/* Each band is its card's flat colour, with the light edge the card's columns have on top. */}
         {bands().map((band) => (
-          <g key={band.rarity} data-rarity={band.rarity}>
-            <defs>
-              <linearGradient id={`${id}-${band.rarity}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" style={{ stopColor: "var(--bg-1)" }} />
-                <stop offset="1" style={{ stopColor: "var(--bg-2)" }} />
-              </linearGradient>
-            </defs>
+          <g key={band.rarity}>
             <rect
               x={PAD.left}
               width={WIDTH - PAD.left - PAD.right}
               y={y(band.to)}
               height={y(band.from) - y(band.to)}
-              fill={`url(#${id}-${band.rarity})`}
-              style={{ stroke: "var(--frame-2)" }}
-              strokeWidth="1"
+              fill={SKYLINE_COLORS[band.rarity].ground}
+            />
+            <rect
+              x={PAD.left}
+              width={WIDTH - PAD.left - PAD.right}
+              y={y(band.to)}
+              height="2"
+              fill={SKYLINE_COLORS[band.rarity].edge}
             />
             <text
               x={WIDTH - PAD.right - 6}
@@ -83,7 +80,8 @@ export function RatingCurveChart() {
               textAnchor="end"
               fontSize="11"
               fontWeight="600"
-              style={{ fill: "var(--card-accent)" }}
+              fill={SKYLINE_COLORS[band.rarity].accent}
+              className="font-card"
             >
               {rarityLabel(band.rarity)}
             </text>
@@ -96,7 +94,7 @@ export function RatingCurveChart() {
             y={y(tick) + 4}
             textAnchor="end"
             fontSize="11"
-            className="fill-current font-mono"
+            className="fill-current"
           >
             {tick}
           </text>
@@ -108,7 +106,7 @@ export function RatingCurveChart() {
             y={HEIGHT - PAD.bottom + 14}
             textAnchor="middle"
             fontSize="11"
-            className="fill-current font-mono"
+            className="fill-current"
           >
             {tick}
           </text>

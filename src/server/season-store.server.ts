@@ -37,7 +37,7 @@ const yearReposColumn = (sql: ReturnType<typeof getDb>) => sql`
   ), '[]'::jsonb)
 `
 
-const seasonFactsSchema = z.object({
+export const seasonFactsSchema = z.object({
   calendar: z.array(z.object({ date: z.string(), count: z.number() })),
   yearly: z.array(
     z.object({ year: z.number(), total: z.number(), reviews: z.number().optional() })
@@ -82,7 +82,7 @@ export async function getSeasonFacts(
 
 /* ---------- Frozen seasons ---------- */
 
-const frozenSeasonSchema = z.object({
+export const frozenSeasonSchema = z.object({
   format: z.literal(1),
   login: z.string(),
   githubId: z.number(),

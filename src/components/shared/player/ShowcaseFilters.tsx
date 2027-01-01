@@ -68,7 +68,7 @@ export function ShowcaseFilters({
           }
           // The button's icon padding keys on a direct svg; the flag is an img, so it gets the same padding.
           className={buttonVariants({
-            variant: "outline",
+            variant: "gitscout-outline",
             size: "sm",
             className: "has-[>img]:px-2.5"
           })}
@@ -113,7 +113,7 @@ export function ShowcaseFilters({
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={position ? `${m.filter_position()}: ${position}` : m.filter_position()}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}
         >
           {position ? (
             <span aria-hidden data-role={position} className="role-fill size-2 rounded-full" />
@@ -158,10 +158,7 @@ export function ShowcaseFilters({
         </Button>
       ) : null}
 
-      <p
-        aria-live="polite"
-        className="ms-auto font-mono text-sm text-muted-foreground tabular-nums"
-      >
+      <p aria-live="polite" className="ms-auto text-sm text-muted-foreground tabular-nums">
         {filtered
           ? m.players_count_filtered({ shown: number(shown), total: number(players.length) })
           : m.players_count({ count: number(players.length) })}
@@ -172,8 +169,6 @@ export function ShowcaseFilters({
 
 function Count({ value }: { value: number }) {
   return (
-    <span className="ms-auto ps-3 font-mono text-xs text-muted-foreground tabular-nums">
-      {number(value)}
-    </span>
+    <span className="ms-auto ps-3 text-xs text-muted-foreground tabular-nums">{number(value)}</span>
   )
 }

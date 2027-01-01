@@ -145,7 +145,7 @@ export function RecapFramedStill({ format, login, year, accent, children }: Reca
         </div>
       </div>
 
-      <div className="absolute inset-x-6 bottom-4 flex items-center justify-between font-mono text-[13px] font-bold">
+      <div className="absolute inset-x-6 bottom-4 flex items-center justify-between font-classic text-[13px] font-bold">
         <p className="flex items-center gap-2">
           <img src="/logo.svg" alt="" width={16} height={16} className="size-4 shrink-0" />
           {BADGE_SIGNATURE}

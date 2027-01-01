@@ -30,7 +30,7 @@ export function LevelUpReplayButton() {
       <TooltipTrigger
         render={
           <Button
-            variant="outline"
+            variant="gitscout-outline"
             size="icon"
             className="size-8"
             onClick={() => {

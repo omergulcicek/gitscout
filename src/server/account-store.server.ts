@@ -111,6 +111,8 @@ export type AccountProfileDetails = {
   dreamTeam?: string[]
   favoriteTeam?: Team | null
   cardFace?: CardFace | null
+  /** The portre.io portrait on the card; `null` brings the photo back. */
+  portreId?: string | null
 }
 
 /**
@@ -166,6 +168,12 @@ export async function updateAccountProfileDetails(
       await tx`
         update accounts set card_face = ${details.cardFace}, updated_at = now()
         where github_id = ${githubId} and card_face is distinct from ${details.cardFace}
+      `
+    }
+    if (details.portreId !== undefined) {
+      await tx`
+        update accounts set portre_id = ${details.portreId}, updated_at = now()
+        where github_id = ${githubId} and portre_id is distinct from ${details.portreId}
       `
     }
     if (logins !== undefined) {

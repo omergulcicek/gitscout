@@ -7,6 +7,7 @@ import { PLAYER_CARD_SIZE } from "@/constants/card-size.constants"
 import { COUNTRY_FLAG_URLS } from "@/constants/country-flag.constants"
 import { RECAP_VOLT } from "@/constants/recap-theme.constants"
 
+import { cardDesignOfYear } from "@/helpers/card/card-design"
 import { countryName } from "@/helpers/player-country"
 import { growthPercent, number } from "@/helpers/player-text"
 import { seasonGrowth } from "@/helpers/season/season"
@@ -97,7 +98,7 @@ export function RecapWideStill({ report, slides }: RecapWideStillProps) {
             className="absolute top-0 left-0 origin-top-left"
           >
             {/* The year's picture shows the card by its rarity: a Hall of Fame face could stop being true. */}
-            <PlayerCard player={card} plain />
+            <PlayerCard player={card} design={cardDesignOfYear(report.season.year)} plain />
           </div>
         </div>
 
@@ -153,7 +154,7 @@ function placeLabel(place: NonNullable<WideData["place"]>): string {
 function Heading({ report }: { report: SeasonReport }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="truncate font-mono text-2xl font-semibold text-(--mark)">
+      <p className="truncate font-classic text-2xl font-semibold text-(--mark)">
         @{report.card.login} · GitHub
       </p>
       <p style={{ lineHeight: 1.15 }} className="season-share-headline text-[64px]">
@@ -197,7 +198,7 @@ function BigCount({ data, size = "text-[150px]" }: { data: WideData; size?: stri
         {number(data.contributions.value)}
       </p>
       <div className="flex flex-col gap-1 pb-3">
-        <p className="font-mono text-xl font-semibold tracking-widest text-white/70 uppercase">
+        <p className="font-classic text-xl font-semibold tracking-widest text-white/70 uppercase">
           {m.season_summary_contributions()}
         </p>
         {data.growth !== null ? <Growth growth={data.growth} /> : null}
@@ -233,7 +234,7 @@ function Strip({ data }: { data: WideData }) {
           <p className="flex items-center text-[34px] leading-tight font-bold whitespace-nowrap tabular-nums">
             {item.value}
           </p>
-          <p className="truncate font-mono text-sm font-semibold tracking-wider text-white/70 uppercase">
+          <p className="truncate font-classic text-sm font-semibold tracking-wider text-white/70 uppercase">
             {item.label}
           </p>
         </div>

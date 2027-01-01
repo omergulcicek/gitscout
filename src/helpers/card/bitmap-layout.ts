@@ -19,7 +19,13 @@ function toGlyphs(text: string, font: BitmapFont, locale: string): Glyph[] | nul
   return glyphs
 }
 
-export type BitmapLayout = { width: number; rows: number; cells: { x: number; y: number }[] }
+export type BitmapLayout = {
+  width: number
+  rows: number
+  /** The row the letters start at, below their accents. */
+  letterTop: number
+  cells: { x: number; y: number }[]
+}
 
 /**
  * The blocks that draw `text` in the bitmap font, in font units, or `null` when the font can't draw it. `reserve`
@@ -38,20 +44,25 @@ export function layoutBitmapText(
   const hasBottom = reserve || chars.some((parts) => parts[2])
   const offset = hasTop ? topRows : 0
   const rows = offset + glyphRows + (hasBottom ? font.bottom.length : 0)
-  const advance = font.width + 1
-  const width = Math.max(1, chars.length * advance - 1)
   const cells: { x: number; y: number }[] = []
-  chars.forEach(([base, top, bottom], charIndex) => {
-    const layers: { rows: string[]; y: number }[] = [{ rows: font.glyphs[base] ?? [], y: offset }]
+  let left = 0
+  for (const [base, top, bottom] of chars) {
+    const glyph = font.glyphs[base] ?? []
+    const glyphWidth = glyph[0]?.length ?? font.width
+    const layers: { rows: string[]; y: number }[] = [{ rows: glyph, y: offset }]
     if (top && top !== "cedilla") layers.push({ rows: font.top[top], y: 0 })
     if (bottom) layers.push({ rows: font.bottom, y: offset + glyphRows })
     for (const layer of layers) {
+      // Accents are narrower than the wide letters they belong to.
+      const inset = Math.floor((glyphWidth - (layer.rows[0]?.length ?? 0)) / 2)
       layer.rows.forEach((row, rowIndex) => {
         Array.from(row).forEach((bit, column) => {
-          if (bit === "#") cells.push({ x: charIndex * advance + column, y: layer.y + rowIndex })
+          if (bit === "#") cells.push({ x: left + inset + column, y: layer.y + rowIndex })
         })
       })
     }
-  })
-  return { width, rows, cells }
+    left += glyphWidth + 1
+  }
+  const width = Math.max(1, left - 1)
+  return { width, rows, letterTop: offset, cells }
 }

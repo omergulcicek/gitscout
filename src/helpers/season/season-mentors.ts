@@ -1,15 +1,21 @@
 import type { ListPlayer, Position, Rarity, StatKey } from "@/types/player.types"
+import type { CountryCode } from "@/constants/player-country.constants"
 
 import { playerCountry } from "@/helpers/player-country"
 
 /** A developer's biggest languages with their shares (0-1), biggest first, as stored. */
 export type LanguageMix = readonly (readonly [name: string, share: number])[]
 
+/** A language both write, with its share (0-1) of each one's cleaned mix. */
+export type SharedLanguage = { name: string; own: number; theirs: number }
+
 /** One suggested developer to follow, and why they were picked. */
 export type SeasonMentor = {
   player: ListPlayer
   /** The languages that drove the match, the most shared first. */
   shared: string[]
+  /** The same languages with both sides' shares. */
+  languages: SharedLanguage[]
   /** The stats both are strongest in, the player's order; for bronze and silver cards. */
   sharedStrengths: StatKey[]
   /** How well they match, 0 to 1: the score the list is ranked by, the local bonus included and capped. */
@@ -86,6 +92,8 @@ const GAP_AHEAD_BY = 15
 const GAP_SPAN = 20
 const GOLD_WEIGHTS = { languages: 0.5, gaps: 0.5 }
 
+/** Under this match someone from the country asked for first gives way to a better match from anywhere. */
+export const LOCAL_FLOOR = 0.6
 /** Someone from the player's own country gets this much more, never a filter. */
 const LOCAL_BONUS = 0.05
 /** Close matches share the rotation: within this of the 5th best score, at most ROTATION_POOL of them. */
@@ -161,6 +169,15 @@ export function languageFit(mine: Map<string, number>, theirs: Map<string, numbe
   return { overlap, shared, common: common.length, size: theirs.size, passes }
 }
 
+/** The named languages with their share in both mixes. */
+export function languageShares(
+  names: readonly string[],
+  mine: ReadonlyMap<string, number>,
+  theirs: ReadonlyMap<string, number>
+): SharedLanguage[] {
+  return names.map((name) => ({ name, own: mine.get(name) ?? 0, theirs: theirs.get(name) ?? 0 }))
+}
+
 /** A card's gaps: workable stats at 65 or under, or at 70 or under well below its own mean; three at most. */
 export function cardGaps(player: ListPlayer): StatKey[] {
   const mean = WORKABLE.reduce((sum, key) => sum + player.stats[key].value, 0) / WORKABLE.length
@@ -208,12 +225,44 @@ function pairHash(a: string, b: string): number {
 }
 
 const STRENGTH_STATS = 3
-const topStats = (player: ListPlayer) =>
+const topStats = (player: Pick<ListPlayer, "stats">) =>
   [...WORKABLE]
     .sort((a, b) => player.stats[b].value - player.stats[a].value)
     .slice(0, STRENGTH_STATS)
 
-type Candidate = { player: ListPlayer; score: number; fit: LanguageFit }
+/** The stats both are strongest in, in the first one's order; two at most. */
+export function sharedStrengths(
+  player: Pick<ListPlayer, "stats">,
+  other: Pick<ListPlayer, "stats">
+): StatKey[] {
+  const theirs = topStats(other)
+  return topStats(player)
+    .filter((key) => theirs.includes(key))
+    .slice(0, 2)
+}
+
+type Candidate = {
+  player: ListPlayer
+  score: number
+  fit: LanguageFit
+  theirs: Map<string, number>
+}
+
+/** The match as shown: a score in whole percents. */
+const matchOf = (score: number) => Math.round(clamp01(score) * 100) / 100
+
+/** The best `count` matches; everyone within reach of the last place shares it, in an order of their own per player. */
+function pickMentors(player: ListPlayer, matches: readonly Candidate[], count: number) {
+  if (count <= 0) return []
+  const ranked = [...matches].sort((a, b) => b.score - a.score)
+  const cut = (ranked[count - 1] ?? ranked.at(-1))?.score ?? 0
+  return ranked
+    .filter((candidate) => candidate.score >= cut - ROTATION_WINDOW)
+    .slice(0, ROTATION_POOL)
+    .sort((a, b) => pairHash(player.login, a.player.login) - pairHash(player.login, b.player.login))
+    .slice(0, count)
+    .sort((a, b) => b.score - a.score)
+}
 
 /**
  * Developers a card can follow and learn from, in the same field, matched on how much of their code is in
@@ -222,12 +271,14 @@ type Candidate = { player: ListPlayer; score: number; fit: LanguageFit }
  * gaps gets people strong in all of them, whatever their rating. A bronze or silver card on an account of ten
  * years or more gets none. Someone from the player's country gets a
  * small bonus, close matches rotate per player, and too strict a match loosens step by step (two shared
- * languages, then a lower overlap) before the screen is left out. Empty without language data.
+ * languages, then a lower overlap) before the screen is left out. Empty without language data. With `first`, the
+ * matches from that country lead the list while they match well (`LOCAL_FLOOR`).
  */
 export function seasonMentors(
   player: ListPlayer,
   all: readonly ListPlayer[],
-  mixes: Readonly<Record<string, LanguageMix>>
+  mixes: Readonly<Record<string, LanguageMix>>,
+  first?: CountryCode
 ): SeasonMentors {
   const lower = LOWER_TIERS.includes(player.rarity)
   const gold = player.rarity === "gold" && player.ovr < GOLD_BELOW
@@ -240,7 +291,6 @@ export function seasonMentors(
   if (mine.size === 0) return NO_MENTORS
   const self = player.login.toLowerCase()
   const country = playerCountry(player)
-  const mineTop = topStats(player)
 
   const pool = all.filter((other) => {
     if (other.login.toLowerCase() === self || other.position !== player.position) return false
@@ -271,7 +321,7 @@ export function seasonMentors(
       : LOWER_WEIGHTS.languages * fit.overlap +
         LOWER_WEIGHTS.reach * reach(other.ovrExact - player.ovrExact) +
         LOWER_WEIGHTS.shape * shapeMatch(player, other)
-    return [{ player: other, score: score + local, fit }]
+    return [{ player: other, score: score + local, fit, theirs }]
   })
 
   // Strict first, then looser: three shared languages (or as many as the player writes), then two, then a lower
@@ -291,23 +341,20 @@ export function seasonMentors(
   }
   if (matches.length < MIN_MENTORS) return NO_MENTORS
 
-  // Everyone within reach of the fifth best shares the places, in an order of their own for each player.
-  const ranked = [...matches].sort((a, b) => b.score - a.score)
-  const cut = (ranked[MENTOR_COUNT - 1] ?? ranked.at(-1))?.score ?? 0
-  const picks = ranked
-    .filter((candidate) => candidate.score >= cut - ROTATION_WINDOW)
-    .slice(0, ROTATION_POOL)
-    .sort((a, b) => pairHash(player.login, a.player.login) - pairHash(player.login, b.player.login))
-    .slice(0, MENTOR_COUNT)
-    .sort((a, b) => b.score - a.score)
+  const isLocal = ({ player: other, score }: Candidate) =>
+    first !== undefined && playerCountry(other) === first && matchOf(score) >= LOCAL_FLOOR
+  const locals = pickMentors(player, matches.filter(isLocal), MENTOR_COUNT)
+  const rest = matches.filter((candidate) => !isLocal(candidate))
+  const picks = [...locals, ...pickMentors(player, rest, MENTOR_COUNT - locals.length)]
 
   return {
     gaps,
-    list: picks.map(({ player: mentor, fit, score }) => ({
+    list: picks.map(({ player: mentor, fit, score, theirs }) => ({
       player: mentor,
       shared: fit.shared.slice(0, MAX_CHIPS),
-      sharedStrengths: mineTop.filter((key) => topStats(mentor).includes(key)).slice(0, 2),
-      match: Math.round(clamp01(score) * 100) / 100
+      languages: languageShares(fit.shared.slice(0, MAX_CHIPS), mine, theirs),
+      sharedStrengths: sharedStrengths(player, mentor),
+      match: matchOf(score)
     }))
   }
 }

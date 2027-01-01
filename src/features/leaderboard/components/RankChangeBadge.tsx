@@ -20,7 +20,7 @@ export function RankChangeBadge({ change }: RankChangeBadgeProps) {
     <span
       title={label}
       className={cn(
-        "inline-flex items-center gap-px align-middle font-mono text-[10px] leading-none font-semibold whitespace-nowrap tabular-nums",
+        "inline-flex items-center gap-px align-middle font-card text-[10px] leading-none font-semibold whitespace-nowrap tabular-nums",
         up ? "text-success" : "text-destructive"
       )}
     >

@@ -1,23 +1,22 @@
 /**
- * The site logo, as drawn beside the address on every card. `GITSCOUT_MARK_SVG` is the line mark in a 64-unit
- * box, painted with `currentColor`; `GITSCOUT_MARK_PIXELS` is the same mark in blocks for the pixel card.
+ * The site mascot, as drawn beside the address on every card. `GITSCOUT_MARK_PIXELS` is the drawing in blocks for the
+ * pixel card; `GITSCOUT_MARK_PATH` is the same outline in a box of one unit per block, to fill with `evenodd`.
  */
-export const GITSCOUT_MARK_SVG =
-  '<rect x="3" y="3" width="58" height="58" rx="13" fill="none" stroke="currentColor" stroke-width="5"/>' +
-  '<circle cx="32" cy="27" r="11" fill="none" stroke="currentColor" stroke-width="5"/>' +
-  '<circle cx="22" cy="47" r="3.6" fill="currentColor"/>' +
-  '<circle cx="32" cy="47" r="3.6" fill="currentColor"/>' +
-  '<circle cx="42" cy="47" r="3.6" fill="currentColor"/>'
-
 export const GITSCOUT_MARK_PIXELS = [
-  ".#######.",
-  "#..###..#",
-  "#.#...#.#",
-  "#..###..#",
-  "#.......#",
-  "#.#.#.#.#",
-  ".#######."
+  "....#.",
+  ".####.",
+  "######",
+  "#.##.#",
+  "######",
+  ".#..#."
 ] as const
+
+export const GITSCOUT_MARK_VIEW_BOX = "0 0 6 6"
+
+export const GITSCOUT_MARK_PATH = "M4 0h1v2h1v3H5v1H4V5H2v1H1V5H0V2h1V1h3zM1 3v1h1V3zM4 3v1h1V3z"
+
+/** The mark as SVG markup for the string-built badges, painted with `currentColor`. */
+export const GITSCOUT_MARK_SVG = `<path fill-rule="evenodd" d="${GITSCOUT_MARK_PATH}" fill="currentColor"/>`
 
 /** Filled cells of the pixel mark, as [column, row] pairs. */
 export const GITSCOUT_MARK_CELLS = GITSCOUT_MARK_PIXELS.flatMap((row, y) =>

@@ -3,6 +3,7 @@ import { ACT, COM, RARITY_THRESHOLDS } from "@/constants/scoring.constants"
 import { number } from "@/helpers/player-text"
 import { RATING_CEILING, RATING_FLOOR } from "@/helpers/scoring/shown-rarity-range"
 
+import { PageBackdrop } from "@/components/shared/PageBackdrop"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { RarityLegend } from "@/components/shared/player/RarityLegend"
 import { RichInlineText, RichText } from "@/components/shared/RichText"
@@ -22,51 +23,54 @@ const iconMin = () => RARITY_THRESHOLDS.find((threshold) => threshold.rarity ===
  */
 export function RatingPage() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-6 pb-20 outline-none sm:px-6"
-    >
-      <PageHeader title={m.about_stats_title()} className="max-w-3xl">
-        <p className="font-mono text-balance text-muted-foreground">{m.rating_lead()}</p>
-      </PageHeader>
+    <>
+      <PageBackdrop />
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-6 pb-20 outline-none sm:px-6"
+      >
+        <PageHeader title={m.about_stats_title()} className="max-w-3xl">
+          <p className="text-balance text-muted-foreground">{m.rating_lead()}</p>
+        </PageHeader>
 
-      <div className="flex max-w-3xl flex-col gap-3">
-        <RichText
-          className={bodyClass}
-          text={m.about_score_intro({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}
-        />
-        <AboutStatsTable />
-        <RichText className={bodyClass} text={aboutPartsExample()} />
-        <p className={bodyClass}>
-          <RichInlineText
-            text={m.about_score_note({
-              followers: number(COM.followers.fullAt),
-              icon: iconMin()
-            })}
+        <div className="flex max-w-3xl flex-col gap-3">
+          <RichText
+            className={bodyClass}
+            text={m.about_score_intro({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}
           />
-        </p>
-        <RarityLegend />
-        <RatingCurveChart />
-      </div>
+          <AboutStatsTable />
+          <RichText className={bodyClass} text={aboutPartsExample()} />
+          <p className={bodyClass}>
+            <RichInlineText
+              text={m.about_score_note({
+                followers: number(COM.followers.fullAt),
+                icon: iconMin()
+              })}
+            />
+          </p>
+          <RarityLegend />
+          <RatingCurveChart />
+        </div>
 
-      <section aria-labelledby="rating-example" className="flex max-w-3xl flex-col gap-3">
-        <h2 id="rating-example" className="text-xl font-semibold text-balance">
-          {m.rating_example_heading()}
-        </h2>
-        <AboutWorkedExample />
-      </section>
+        <section aria-labelledby="rating-example" className="flex max-w-3xl flex-col gap-3">
+          <h2 id="rating-example" className="text-xl font-semibold text-balance">
+            {m.rating_example_heading()}
+          </h2>
+          <AboutWorkedExample />
+        </section>
 
-      <section aria-labelledby="rating-excluded" className="flex max-w-3xl flex-col gap-3">
-        <h2 id="rating-excluded" className="text-xl font-semibold text-balance">
-          {m.about_excluded_title()}
-        </h2>
-        <RichText
-          className={bodyClass}
-          text={m.about_excluded_list({ daily: number(ACT.dailyCap) })}
-        />
-        <AboutFormulaSource />
-      </section>
-    </main>
+        <section aria-labelledby="rating-excluded" className="flex max-w-3xl flex-col gap-3">
+          <h2 id="rating-excluded" className="text-xl font-semibold text-balance">
+            {m.about_excluded_title()}
+          </h2>
+          <RichText
+            className={bodyClass}
+            text={m.about_excluded_list({ daily: number(ACT.dailyCap) })}
+          />
+          <AboutFormulaSource />
+        </section>
+      </main>
+    </>
   )
 }

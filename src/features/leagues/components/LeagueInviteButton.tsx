@@ -36,18 +36,15 @@ const COPIED_MS = 2000
 type LeagueInviteButtonProps = {
   code: string
   name: string
-  className?: string
-  /** "Invite" alone, for the narrow column beside the table. */
-  short?: boolean
 }
 
 /** Opens a dialog with the league's invite link and a ready message to send with it. */
-export function LeagueInviteButton({ code, name, className, short }: LeagueInviteButtonProps) {
+export function LeagueInviteButton({ code, name }: LeagueInviteButtonProps) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button size="sm" className={className} />}>
+      <DialogTrigger render={<Button variant="gitscout" />}>
         <Link2 aria-hidden />
-        {short ? m.league_invite_short() : m.league_invite()}
+        {m.league_invite_short()}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
@@ -119,12 +116,12 @@ function InviteForm({ code, name }: LeagueInviteButtonProps) {
 
       <DialogFooter>
         {canShare ? (
-          <Button variant="outline" onClick={share}>
+          <Button variant="gitscout-outline" onClick={share}>
             <Share aria-hidden />
             {m.league_invite_share()}
           </Button>
         ) : null}
-        <Button onClick={() => text.copy(message)}>
+        <Button variant="gitscout" onClick={() => text.copy(message)}>
           <CopyStateIcon copied={text.copied} />
           {m.league_invite_copy_message()}
         </Button>

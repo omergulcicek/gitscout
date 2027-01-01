@@ -19,3 +19,6 @@ export type CardOccasion =
   | "lego"
   | Team
   | CreatorId
+
+/** What a preview can show beside the real card: a special face, or the real card in its 2026 design. */
+export type PreviewFace = CardOccasion | "card-2026"

@@ -38,7 +38,7 @@ export function LeaderboardColumnsMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
+      <DropdownMenuTrigger className={buttonVariants({ variant: "gitscout-outline", size: "sm" })}>
         <Columns3 aria-hidden />
         {/* Icon only on phones, where the table scrolls sideways anyway. */}
         <span className="max-sm:sr-only">{m.columns_button()}</span>

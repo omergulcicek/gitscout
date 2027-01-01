@@ -3,6 +3,7 @@ import { z } from "zod"
 import type { StatKey } from "@/types/player.types"
 import { RANK_CHANGE_MAX_DAYS, SCORE_VERSION } from "@/constants/scoring.constants"
 
+import type { SnapshotPeriod, SnapshotRound } from "@/helpers/leaderboard/snapshot-periods"
 import {
   sampleAdditions,
   sampleListPlayers,
@@ -186,14 +187,13 @@ export async function getRankBaseline(): Promise<Record<string, number>> {
 /** A score change between two snapshots; ranks are left out, as the list grows between them. */
 export type StoredRise = { login: string; before: number; after: number }
 
-/** Two consecutive snapshots scored by the same formula: one period on the risers page. */
-export type SnapshotWeek = { takenAt: Date; previousAt: Date }
-
-/** Snapshots scored by different formulas do not compare, so their pair is not a period. */
-export async function getSnapshotWeeks(): Promise<SnapshotWeek[]> {
+/** Every snapshot round, newest first; a few rows. */
+export async function getSnapshotRounds(): Promise<SnapshotRound[]> {
   if (usesSampleData) {
     const { takenAt, previousAt } = sampleRisers()
-    return takenAt && previousAt ? [{ takenAt, previousAt }] : []
+    return [takenAt, previousAt].flatMap((at) =>
+      at ? [{ takenAt: at, scoreVersion: SCORE_VERSION }] : []
+    )
   }
   const sql = getDb()
   const rounds = z.array(z.object({ taken_at: z.date(), score_version: z.number() })).parse(
@@ -204,54 +204,51 @@ export async function getSnapshotWeeks(): Promise<SnapshotWeek[]> {
       order by taken_at desc
     `
   )
-  return rounds.flatMap((round, index) => {
-    const previous = rounds[index + 1]
-    return previous && previous.score_version === round.score_version
-      ? [{ takenAt: round.taken_at, previousAt: previous.taken_at }]
-      : []
-  })
+  return rounds.map((round) => ({ takenAt: round.taken_at, scoreVersion: round.score_version }))
 }
 
-/** The newest snapshot's ratings by lowercase login, if it was scored by this formula. */
-export type SnapshotRatings = { takenAt: Date | null; ratings: Record<string, number> }
-
-/** Each card's rating in the newest snapshot: what this week's live risers are measured against. */
-export async function getLatestSnapshotRatings(): Promise<SnapshotRatings> {
-  if (usesSampleData) return { takenAt: null, ratings: {} }
+/**
+ * Each card's rating at the start of the month, by lowercase login: what this month's live risers are measured
+ * against. A card added later starts from its first snapshot after `since`.
+ */
+export async function getRatingsSince(since: Date): Promise<Record<string, number>> {
+  if (usesSampleData) return {}
   const sql = getDb()
-  const rows = z.array(z.object({ login: z.string(), ovr: z.number(), taken_at: z.date() })).parse(
+  const rows = z.array(z.object({ login: z.string(), ovr: z.number() })).parse(
     await sql`
-      select login, ovr, taken_at
+      select distinct on (login) login, ovr
       from player_snapshots
-      where score_version = ${SCORE_VERSION}
-        and taken_at = (select max(taken_at) from player_snapshots)
+      where taken_at >= ${since}
+      order by login, taken_at
     `
   )
-  return {
-    takenAt: rows[0]?.taken_at ?? null,
-    ratings: Object.fromEntries(rows.map((row) => [keyOf(row.login), row.ovr]))
-  }
+  return Object.fromEntries(rows.map((row) => [keyOf(row.login), row.ovr]))
 }
 
 /** Matches a snapshot time to the millisecond: the database keeps microseconds, a Date only milliseconds. */
 const MS = 1
 
-/** Cards whose score rose between two snapshots, biggest gain first. */
+/**
+ * Cards whose score rose between two snapshots, biggest gain first. A card added in between starts from its first
+ * snapshot after `previousAt`.
+ */
 export async function getRisesBetween({
   takenAt,
   previousAt
-}: SnapshotWeek): Promise<StoredRise[]> {
+}: SnapshotPeriod): Promise<StoredRise[]> {
   if (usesSampleData) return sampleRisers().rises
   const sql = getDb()
   const takenEnd = new Date(takenAt.getTime() + MS)
-  const previousEnd = new Date(previousAt.getTime() + MS)
   return z.array(z.object({ login: z.string(), before: z.number(), after: z.number() })).parse(
     await sql`
       select now_.login, before_.ovr as before, now_.ovr as after
       from player_snapshots now_
-      join player_snapshots before_
-        on before_.login = now_.login
-        and before_.taken_at >= ${previousAt} and before_.taken_at < ${previousEnd}
+      join (
+        select distinct on (login) login, ovr
+        from player_snapshots
+        where taken_at >= ${previousAt} and taken_at < ${takenAt}
+        order by login, taken_at
+      ) before_ on before_.login = now_.login
       where now_.taken_at >= ${takenAt} and now_.taken_at < ${takenEnd}
         and now_.ovr > before_.ovr
       order by now_.ovr - before_.ovr desc, now_.ovr desc, now_.login
