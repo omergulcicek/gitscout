@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
 import { siteConfig } from "@/config/site.config"
 
 import { recapOgPath, recapOgVersion } from "@/helpers/card/og-version"
 import { hreflangLinks } from "@/helpers/localized-url"
+import { isFormerLogin } from "@/helpers/renamed-login"
 import { SEASON_YEAR } from "@/helpers/season/season"
 
 import { RecapNotFound } from "@/features/recaps/components/RecapNotFound"
@@ -17,10 +18,20 @@ import { getLocale } from "@/paraglide/runtime.js"
 export const Route = createFileRoute("/{-$lang}/u/$username_/recap")({
   validateSearch: seasonSearchSchema,
   loaderDeps: ({ search }) => ({ year: search.year }),
-  loader: ({ context, params, deps }) =>
-    context.queryClient.ensureQueryData(
+  loader: async ({ context, params, deps }) => {
+    const report = await context.queryClient.ensureQueryData(
       seasonQueryOptions(params.username, deps.year, getLocale())
-    ),
+    )
+    if (isFormerLogin(params.username, report.player.login)) {
+      throw redirect({
+        to: "/{-$lang}/u/$username/recap",
+        params: { ...params, username: report.player.login },
+        search: true,
+        statusCode: 301
+      })
+    }
+    return report
+  },
   head: ({ params, loaderData }) => {
     const name = loaderData?.player.name ?? params.username
     const year = loaderData?.season.year ?? SEASON_YEAR

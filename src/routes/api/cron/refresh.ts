@@ -15,6 +15,7 @@ import { rescoreOutdatedPlayers } from "@/features/jobs/server/rescore-players.s
 import { snapshotPlayers } from "@/features/jobs/server/snapshot-players.server"
 import { captureYearEndCards } from "@/features/jobs/server/year-end-cards.server"
 import { purgePlayerPages } from "@/server/cdn-cache.server"
+import { markListStale } from "@/server/list-cache.server"
 import { getLatestSnapshot } from "@/server/player-write-store.server"
 import { freezeClosedSeasons } from "@/server/season-freeze.server"
 
@@ -80,6 +81,12 @@ export const Route = createFileRoute("/api/cron/refresh")({
           [...refresh.refreshed, ...seasons.frozen, ...leagues.winners],
           "refresh"
         )
+        // The old address of a moved card has to start leading to the new one, not go on showing a kept page.
+        await purgePlayerPages(
+          refresh.renamed.map(({ from }) => from),
+          "delete"
+        )
+        if (refresh.renamed.length > 0) markListStale()
         // A failed database step answers 500 so it shows in Vercel's cron log; the refresh above still ran.
         const failed = [rescore, snapshot, yearEnd, leagues].some(
           (step) => step.status === "failed"

@@ -8,7 +8,12 @@ import { specialDayFlags } from "@/helpers/card/special-days"
 import { createKeyedCache } from "@/helpers/keyed-cache"
 
 import { usesSampleData } from "@/env.server"
-import { getCacheableProfiles, getChangedAt, getProfile } from "@/server/player-store.server"
+import {
+  getCacheableProfiles,
+  getChangedAt,
+  getProfile,
+  getRenamedLogin
+} from "@/server/player-store.server"
 import type { Profile } from "@/server/player-store.server"
 import { readShared, writeShared } from "@/server/shared-cache.server"
 
@@ -147,7 +152,10 @@ export async function cachedProfile(login: string, list: ListState): Promise<Pro
   const grouped = group.profiles[key]
   // The page this feeds stays in the CDN until the card changes again, so the change time is read live
   // rather than from a list that may be minutes behind; pages are drawn rarely, so the extra read is cheap.
-  const changedAt = Math.max(list.changedAt[key] ?? 0, (await getChangedAt(key)) ?? 0)
+  const liveChange = await getChangedAt(key)
+  // The card left this name a moment ago and the list hasn't noticed yet; its old page must not be kept again.
+  if (liveChange === null) return null
+  const changedAt = Math.max(list.changedAt[key] ?? 0, liveChange)
   const kept =
     grouped && changedAt <= group.at - CLOCK_MARGIN_MS
       ? { at: group.at, stored: grouped }
@@ -163,4 +171,18 @@ export async function cachedProfile(login: string, list: ListState): Promise<Pro
   // Day inputs exist only for verified accounts, so a list that has since dropped verification drops the flags.
   const flags = day && player.verified ? specialDayFlags(day, new Date()) : {}
   return { ...profile, player: { ...player, ...flags } }
+}
+
+/**
+ * `cachedProfile`, also by a username the account no longer has. The profile carries the current login, so a caller
+ * that was asked for an old one can tell.
+ */
+export async function cachedProfileByAnyLogin(
+  login: string,
+  list: ListState
+): Promise<Profile | null> {
+  const profile = await cachedProfile(login, list)
+  if (profile) return profile
+  const current = await getRenamedLogin(login)
+  return current ? cachedProfile(current, list) : null
 }

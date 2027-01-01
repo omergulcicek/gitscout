@@ -617,6 +617,25 @@ const rateLimitSchema = z.object({
 })
 
 /** Requests left this hour on the REST and GraphQL limits. Reading it does not count against either. */
+const accountSchema = z.object({ id: z.number(), login: z.string() })
+
+async function fetchAccount(path: string): Promise<z.infer<typeof accountSchema> | null> {
+  try {
+    return await githubApi.get(path, { schema: accountSchema })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw toGithubError(error)
+  }
+}
+
+/** The username an account has now, by its id, which never changes; null when the account is gone. */
+export const fetchLoginById = async (githubId: number): Promise<string | null> =>
+  (await fetchAccount(`/user/${githubId}`))?.login ?? null
+
+/** Does any account hold this username right now? */
+export const isLoginInUse = async (login: string): Promise<boolean> =>
+  (await fetchAccount(`/users/${encodeURIComponent(login)}`)) !== null
+
 export async function fetchRateLimit(): Promise<{ core: number; graphql: number }> {
   try {
     const { resources } = await githubApi.get("/rate_limit", { schema: rateLimitSchema })

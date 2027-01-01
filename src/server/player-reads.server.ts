@@ -17,7 +17,8 @@ import { seasonMentors } from "@/helpers/season/season-mentors"
 import { seasonRepos } from "@/helpers/season/season-story"
 
 import { cachedLanguageMixes, cachedList, cachedPlayers } from "@/server/list-cache.server"
-import { cachedProfile } from "@/server/profile-cache.server"
+import { getRenamedLogin } from "@/server/player-store.server"
+import { cachedProfileByAnyLogin } from "@/server/profile-cache.server"
 import { cachedFrozenSeason, cachedSeasonFacts } from "@/server/season-cache.server"
 import { freezeSeasonOnView } from "@/server/season-freeze.server"
 import { getSeasonFacts } from "@/server/season-store.server"
@@ -42,7 +43,14 @@ export const getBadgePlayer = createServerOnlyFn(
   async (login: string): Promise<{ rank: number; player: ListPlayer } | null> => {
     const key = login.toLowerCase()
     const players = await cachedPlayers()
-    const index = players.findIndex((player) => player.login.toLowerCase() === key)
+    const indexOf = (name: string) =>
+      players.findIndex((player) => player.login.toLowerCase() === name)
+    let index = indexOf(key)
+    if (index === -1) {
+      // A README keeps the name it was written with after the account is renamed.
+      const current = await getRenamedLogin(key)
+      if (current) index = indexOf(current)
+    }
     const player = players[index]
     return player ? { rank: index + 1, player } : null
   }
@@ -63,12 +71,14 @@ export const loadSeasonReport = createServerOnlyFn(
     if (year !== SEASON_YEAR && !closed) throw notFound()
     // The list and the profile groups are shared copies: a listed player costs no card read here.
     const list = await cachedList()
-    const [profile, stored] = await Promise.all([
-      cachedProfile(username.data, list),
+    const [profile, asked] = await Promise.all([
+      cachedProfileByAnyLogin(username.data, list),
       closed ? cachedFrozenSeason(username.data, year) : null
     ])
     const player = profile?.player
     if (!player) throw notFound()
+    const renamed = player.login.toLowerCase() !== username.data.toLowerCase()
+    const stored = renamed && closed ? await cachedFrozenSeason(player.login, year) : asked
     const { players: all, entry: self } = withLiveEntry(list.players, player)
     let frozen = stored
     if (closed && !frozen) {
@@ -85,8 +95,8 @@ export const loadSeasonReport = createServerOnlyFn(
     const facts = !live
       ? null
       : self
-        ? await cachedSeasonFacts(username.data, self.fetchedAt)
-        : await getSeasonFacts(username.data)
+        ? await cachedSeasonFacts(player.login, self.fetchedAt)
+        : await getSeasonFacts(player.login)
     const source = frozen ? frozenSeasonFacts(frozen) : facts
     const season = source ? computeSeason(source, year) : null
     if (!source || !season) throw notFound()

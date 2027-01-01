@@ -59,6 +59,7 @@ describe("freezeSeason", () => {
     vi.mocked(getFreezeInputs).mockResolvedValue([
       {
         login: "me",
+        githubId: null,
         yearly: [{ year: 2025, total: 851 }],
         repoCommits: [{ repo: "virastack/start", commits: 40 }],
         languages: [{ name: "Crystal", share: 1 }],
@@ -71,6 +72,21 @@ describe("freezeSeason", () => {
     const row = await freezeSeason("me", 2026, { now: new Date("2026-12-31T23:59:00Z"), db: "app" })
     expect(row).toBeNull()
     expect(fetchSeasonCalendar).not.toHaveBeenCalled()
+  })
+
+  it("never stores the year of someone who has taken the username", async () => {
+    const [inputs] = await getFreezeInputs(["me"], 2026, "app")
+    if (!inputs) throw new Error("no inputs")
+    vi.mocked(getFreezeInputs).mockResolvedValue([{ ...inputs, githubId: 7 }])
+    vi.mocked(fetchSeasonCalendar).mockResolvedValue({
+      githubId: 42,
+      days: fullYear(2026),
+      total: 365,
+      reviews: 2
+    })
+
+    expect(await freezeSeason("me", 2026, { now: CLOSED, db: "app" })).toBeNull()
+    expect(insertFrozenSeason).not.toHaveBeenCalled()
   })
 
   it("builds the row from GitHub's calendar for the year", async () => {
@@ -142,7 +158,14 @@ describe("freezeClosedSeasons", () => {
     vi.clearAllMocks()
     vi.spyOn(console, "error").mockImplementation(() => {})
     vi.mocked(getFreezeInputs).mockImplementation(async (logins) =>
-      logins.map((login) => ({ login, yearly: [], repoCommits: [], languages: [], scored }))
+      logins.map((login) => ({
+        login,
+        githubId: null,
+        yearly: [],
+        repoCommits: [],
+        languages: [],
+        scored
+      }))
     )
   })
 

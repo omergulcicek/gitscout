@@ -24,12 +24,16 @@ import type { FreezeInputs } from "@/server/season-store.server"
  */
 const PERSIST_SEASONS = !import.meta.env.DEV
 
-/** The season row for one player, or null when GitHub's calendar doesn't cover the whole year. */
+/**
+ * The season row for one player, or null when GitHub's calendar doesn't cover the whole year or belongs to another
+ * account that has taken the username since.
+ */
 function frozenRow(
   inputs: FreezeInputs,
   calendar: SeasonCalendar,
   year: number
 ): FrozenSeason | null {
+  if (inputs.githubId !== null && inputs.githubId !== calendar.githubId) return null
   const counts = seasonCounts(calendar.days, year)
   if (!counts) return null
   // Read-time extras describe the day the card is viewed, not the season.

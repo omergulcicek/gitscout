@@ -1,6 +1,6 @@
 import { lazy } from "react"
 
-import { createFileRoute, Link, useLocation } from "@tanstack/react-router"
+import { createFileRoute, Link, redirect, useLocation } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
 import type { ListPlayer } from "@/types/player.types"
@@ -8,6 +8,7 @@ import { siteConfig } from "@/config/site.config"
 
 import { ogVersion } from "@/helpers/card/og-version"
 import { getLangParam, hreflangLinks } from "@/helpers/localized-url"
+import { isFormerLogin } from "@/helpers/renamed-login"
 import { profileJsonLd } from "@/helpers/seo-json-ld"
 
 import { AddPlayerForm } from "@/components/shared/AddPlayerForm"
@@ -35,8 +36,17 @@ const renderLeagueWin = (player: ListPlayer) => (
 )
 
 export const Route = createFileRoute("/{-$lang}/u/$username")({
-  loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(playerQueryOptions(params.username)),
+  loader: async ({ context, params }) => {
+    const player = await context.queryClient.ensureQueryData(playerQueryOptions(params.username))
+    if (isFormerLogin(params.username, player.login)) {
+      throw redirect({
+        to: "/{-$lang}/u/$username",
+        params: { ...params, username: player.login },
+        statusCode: 301
+      })
+    }
+    return player
+  },
   head: ({ params, loaderData }) => {
     const title = loaderData ? `${loaderData.name} · Gitscout` : `${params.username} · Gitscout`
     // GitHub logins are case-insensitive: every casing of the address points to the lowercase one.

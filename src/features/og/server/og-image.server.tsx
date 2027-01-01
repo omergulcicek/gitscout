@@ -34,7 +34,7 @@ import { getLocale } from "@/paraglide/runtime.js"
 import { findLeague } from "@/server/leagues.server"
 import { cachedList } from "@/server/list-cache.server"
 import { findListPlayers, loadSeasonReport } from "@/server/player-reads.server"
-import { getScoredPlayer } from "@/server/player-store.server"
+import { getRenamedLogin, getScoredPlayer } from "@/server/player-store.server"
 import { findTop } from "@/server/top-pages.server"
 
 /** A 280px avatar is ~30 KB; anything far bigger isn't an avatar and would bloat the render. */
@@ -114,6 +114,14 @@ const LIST_OVERLAP_MS = 2 * 60_000
 /** A player read live for a preview, kept a minute per server. */
 const liveCards = createKeyedCache<ListPlayer | null>({ max: 200, ttlMs: 60_000 })
 
+/** A card read live, also by a username its account no longer has; the address is then corrected by a redirect. */
+async function readCard(login: string): Promise<ListPlayer | null> {
+  const card = await getScoredPlayer(login)
+  if (card) return card
+  const current = await getRenamedLogin(login)
+  return current ? await getScoredPlayer(current) : null
+}
+
 /** `url`'s path with its last `count` segments replaced by the stored logins (their real casing). */
 function withLogins(url: URL, logins: string[]): string {
   const segments = url.pathname.split("/")
@@ -139,7 +147,7 @@ async function previewCards(logins: string[], url: URL): Promise<ListPlayer[] | 
   for (const [index, login] of logins.entries()) {
     const card = listed.get(login.toLowerCase())
     if (card) fromList.push([index, login])
-    const read = card ?? (await getScoredPlayer(login))
+    const read = card ?? (await readCard(login))
     if (!read) return null
     cards.push(read)
   }
@@ -149,7 +157,7 @@ async function previewCards(logins: string[], url: URL): Promise<ListPlayer[] | 
   }
 
   for (const [index, login] of fromList) {
-    const read = await liveCards.get(login.toLowerCase(), "", () => getScoredPlayer(login))
+    const read = await liveCards.get(login.toLowerCase(), "", () => readCard(login))
     if (!read) return null
     cards[index] = read
   }

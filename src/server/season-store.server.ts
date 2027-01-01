@@ -129,6 +129,8 @@ export async function getFrozenSeason(login: string, year: number): Promise<Froz
 /** What freezing takes from one stored card. */
 export type FreezeInputs = {
   login: string
+  /** The account the card belongs to; the login may have passed to someone else. */
+  githubId: number | null
   yearly: FrozenSeason["yearly"]
   repoCommits: RepoCommitCount[]
   languages: LanguageShare[]
@@ -151,6 +153,7 @@ export async function getFreezeInputs(
     .array(
       z.object({
         login: z.string(),
+        github_id: z.coerce.number().nullable(),
         yearly: z.unknown(),
         repo_commits: z.unknown(),
         year_repos: z.unknown(),
@@ -160,7 +163,7 @@ export async function getFreezeInputs(
     )
     .parse(
       await sql`
-        select p.login, p.facts -> 'yearly' as yearly, p.facts -> 'repoCommits' as repo_commits,
+        select p.login, p.github_id, p.facts -> 'yearly' as yearly, p.facts -> 'repoCommits' as repo_commits,
           ${yearReposColumn(sql)} as year_repos,
           coalesce(y.scored, p.scored) as scored,
           case when y.scored is null then p.country else y.country end as claimed_country
@@ -185,6 +188,7 @@ export async function getFreezeInputs(
     return [
       {
         login: row.login,
+        githubId: row.github_id,
         yearly: yearly.success ? yearly.data : [],
         repoCommits: repoCommits.success ? (repoCommits.data ?? []) : [],
         languages: seasonLanguages(seasonReposSchema.parse(row.year_repos)),
