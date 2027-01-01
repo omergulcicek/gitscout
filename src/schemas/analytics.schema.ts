@@ -276,9 +276,9 @@ export const CTA_PLACEMENTS = [
   "profile_email",
   "profile_risers",
   // The rank cells under the card, each counted apart.
-  "profile_rank_overall",
-  "profile_rank_position",
   "profile_rank_country",
+  "profile_rank_position",
+  "profile_rank_language",
   "profile_position",
   "profile_country",
   "profile_hall_of_fame",

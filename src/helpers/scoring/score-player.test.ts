@@ -496,8 +496,32 @@ describe("sıralama", () => {
       total: 4,
       inPosition: 2,
       positionTotal: 3,
-      inCountry: null
+      inCountry: null,
+      inLanguage: null
     })
+  })
+
+  it("counts the language rank among everyone with the player's biggest language", () => {
+    const player = (login: string, ovr: number, languages: string[]) => ({
+      ...scorePlayer(stored(makeFacts({ login })), NOW),
+      ovr,
+      ovrExact: ovr,
+      languages
+    })
+    const all = [
+      player("a", 95, ["Go", "TypeScript"]),
+      player("b", 90, ["Go"]),
+      player("c", 85, ["HTML", "TypeScript", "Go"]),
+      player("d", 80, ["HTML"])
+    ]
+    const [, , target, markupOnly] = all
+    if (!target || !markupOnly) throw new Error("no player")
+    expect(computeRanking(target, all).inLanguage).toEqual({
+      language: "TypeScript",
+      rank: 2,
+      total: 2
+    })
+    expect(computeRanking(markupOnly, all).inLanguage).toBeNull()
   })
 
   it("kartta aynı puanı gösterenleri ondalıklı puana göre ayırır", () => {

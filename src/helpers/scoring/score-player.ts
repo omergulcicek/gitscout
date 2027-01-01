@@ -28,6 +28,7 @@ import {
 import { weeklyTotals } from "@/helpers/leaderboard/weekly-totals"
 import { countryFromLocation } from "@/helpers/location-country"
 import { playerCountry } from "@/helpers/player-country"
+import { rankedLanguages } from "@/helpers/player-language"
 import { computeArchetype } from "@/helpers/scoring/archetype"
 import type { BadgeClock } from "@/helpers/scoring/commit-summary"
 import { computeBadges } from "@/helpers/scoring/compute-badges"
@@ -284,22 +285,35 @@ export function computeTitle(
   return { stat, rarity, variant: titleVariant(rarity, ovr, seed) }
 }
 
+/** The player's rank in their own country; null when the country is unknown. */
+export function computeCountryRank(
+  player: ListPlayer,
+  all: ListPlayer[]
+): PlayerRanking["inCountry"] {
+  const country = playerCountry(player)
+  if (!country) return null
+  const sameCountry = all.filter((other) => playerCountry(other) === country)
+  const ahead = sameCountry.filter((other) => other.ovrExact > player.ovrExact)
+  return { country, rank: 1 + ahead.length, total: sameCountry.length }
+}
+
 /**
- * The player's overall rank, rank in their own position and rank in their own country. Counted by the decimal
+ * The player's overall rank and their rank in their own position, country and biggest language. Counted by the decimal
  * score; only those whose decimal score is also equal share the same rank.
  */
 export function computeRanking(player: ListPlayer, all: ListPlayer[]): PlayerRanking {
   const samePosition = all.filter((other) => other.position === player.position)
   const ahead = (other: ListPlayer) => other.ovrExact > player.ovrExact
-  const country = playerCountry(player)
-  const sameCountry = country ? all.filter((other) => playerCountry(other) === country) : []
+  const [language] = rankedLanguages(player)
+  const sameLanguage = language ? all.filter((other) => other.languages?.includes(language)) : []
   return {
     overall: 1 + all.filter(ahead).length,
     total: all.length,
     inPosition: 1 + samePosition.filter(ahead).length,
     positionTotal: samePosition.length,
-    inCountry: country
-      ? { country, rank: 1 + sameCountry.filter(ahead).length, total: sameCountry.length }
+    inCountry: computeCountryRank(player, all),
+    inLanguage: language
+      ? { language, rank: 1 + sameLanguage.filter(ahead).length, total: sameLanguage.length }
       : null
   }
 }
