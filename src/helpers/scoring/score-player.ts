@@ -1,4 +1,5 @@
 import type {
+  ActiveRepo,
   ListPlayer,
   PlayerFacts,
   PlayerRanking,
@@ -16,6 +17,7 @@ import type {
 import {
   FULL_STACK_MIN_SHARE,
   LANGUAGE_GROUPS,
+  ORG_REPO_FULL_WEIGHT_COMMITS,
   RARITY_THRESHOLDS,
   STAT_ORDER,
   STAT_WEIGHTS,
@@ -56,7 +58,26 @@ const DATA_PROFILE_SHARE = 0.3
 const repoWeight = (stars: number) => 0.1 + Math.log10(1 + stars)
 
 /**
- * Each repo contributes with its own language distribution, weighted by its stars.
+ * How much of an organization repo's weight the player gets, 0 to 1: by their number of commits, or by their share of
+ * the repo's commits when that is higher, so the main author of a small repo keeps the full weight.
+ */
+function orgRepoInvolvement(repo: ActiveRepo): number {
+  const { userYearCommits, yearCommits, userAllCommits = 0, allCommits = 0 } = repo
+  const commits = Math.max(userAllCommits, userYearCommits, repo.userCommitsLastYear)
+  const share = (mine: number, total: number) => (total > 0 ? mine / total : 0)
+  return Math.min(
+    1,
+    Math.max(
+      commits / ORG_REPO_FULL_WEIGHT_COMMITS,
+      share(userYearCommits, yearCommits),
+      share(userAllCommits, allCommits)
+    )
+  )
+}
+
+/**
+ * Each repo contributes with its own language distribution, weighted by its stars; organization repos also by how
+ * much the player worked on them.
  * Looking at total bytes let a single repo with a huge generated HTML file take over the whole profile.
  */
 export function computePositionBreakdown(facts: PlayerFacts): PositionBreakdown {
@@ -70,6 +91,8 @@ export function computePositionBreakdown(facts: PlayerFacts): PositionBreakdown 
     )
   ].filter((repo) => repo.languages.some((language) => language.size > 0))
   type Repo = (typeof repos)[number]
+  const weightOf = (repo: Repo) =>
+    repoWeight(repo.stars) * ("isOrg" in repo ? orgRepoInvolvement(repo) : 1)
   const repoName = (repo: Repo) => ("name" in repo ? repo.name : repo.nameWithOwner)
   const hasData = (repo: Repo) =>
     repo.languages.some((language) => DATA_MARKERS.has(language.name)) ||
@@ -78,10 +101,8 @@ export function computePositionBreakdown(facts: PlayerFacts): PositionBreakdown 
   const pythonRepos = repos.filter((repo) =>
     repo.languages.some((language) => language.name === "Python")
   )
-  const pythonWeight = pythonRepos.reduce((sum, repo) => sum + repoWeight(repo.stars), 0)
-  const dataWeight = pythonRepos
-    .filter(hasData)
-    .reduce((sum, repo) => sum + repoWeight(repo.stars), 0)
+  const pythonWeight = pythonRepos.reduce((sum, repo) => sum + weightOf(repo), 0)
+  const dataWeight = pythonRepos.filter(hasData).reduce((sum, repo) => sum + weightOf(repo), 0)
   const isDataProfile = pythonWeight > 0 && dataWeight / pythonWeight >= DATA_PROFILE_SHARE
 
   const roles = new Map<RoleGroup, number>()
@@ -89,7 +110,7 @@ export function computePositionBreakdown(facts: PlayerFacts): PositionBreakdown 
   let total = 0
   for (const repo of repos) {
     const size = repo.languages.reduce((sum, language) => sum + language.size, 0)
-    const weight = repoWeight(repo.stars)
+    const weight = weightOf(repo)
     const pythonIsData = isDataProfile || hasData(repo)
     const csharpIsGame = hasGame(repo)
     for (const language of repo.languages) {
