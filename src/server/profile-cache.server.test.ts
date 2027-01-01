@@ -2,14 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer, ScoredPlayer } from "@/types/player.types"
 
-import { getCacheableProfiles, getChangedAt, getProfile } from "@/server/player-store.server"
+import {
+  getCacheableProfiles,
+  getChangedAt,
+  getProfile,
+  getRenamedLogin
+} from "@/server/player-store.server"
 import type { CacheableProfile, Profile } from "@/server/player-store.server"
 import { readShared, writeShared } from "@/server/shared-cache.server"
 
 vi.mock("@/server/player-store.server", () => ({
   getCacheableProfiles: vi.fn(),
-  getChangedAt: vi.fn(async () => null),
-  getProfile: vi.fn()
+  getChangedAt: vi.fn(async () => 0),
+  getProfile: vi.fn(),
+  getRenamedLogin: vi.fn(async () => null)
 }))
 vi.mock("@/env.server", () => ({ serverEnv: {}, usesSampleData: false }))
 vi.mock("@/server/shared-cache.server", () => ({
@@ -373,5 +379,37 @@ describe("cachedProfile on special days", () => {
     const revoked = list({ fullAt: Date.now() + HOUR })
     revoked.players = [player("Ada")]
     expect((await cachedProfile("ada", revoked))?.player.birthdayToday).toBeUndefined()
+  })
+})
+
+describe("cachedProfileByAnyLogin", () => {
+  beforeEach(() => {
+    vi.resetModules()
+    vi.clearAllMocks()
+    vi.mocked(getCacheableProfiles).mockResolvedValue({
+      profiles: { ada: profile("Ada", "kept"), old: profile("old", "stale") },
+      complete: true
+    })
+    vi.mocked(getProfile).mockResolvedValue(null)
+  })
+
+  const load = async () => (await import("@/server/profile-cache.server")).cachedProfileByAnyLogin
+
+  it("finds the card by a name its account used to have", async () => {
+    vi.mocked(getRenamedLogin).mockResolvedValueOnce("ada")
+
+    expect((await (await load())("old", list()))?.player.login).toBe("Ada")
+  })
+
+  it("doesn't show the kept card of a name the card has just left", async () => {
+    vi.mocked(getChangedAt).mockResolvedValueOnce(null)
+    vi.mocked(getRenamedLogin).mockResolvedValueOnce("ada")
+    const listed = { ...list(), players: [player("old"), player("Ada")] }
+
+    expect((await (await load())("old", listed))?.player.login).toBe("Ada")
+  })
+
+  it("is null for a name no card ever had", async () => {
+    expect(await (await load())("nobody", list())).toBeNull()
   })
 })

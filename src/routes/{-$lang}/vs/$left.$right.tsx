@@ -1,10 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
 import { pageMeta } from "@/config/seo.config"
 import { siteConfig } from "@/config/site.config"
 
 import { ogVersion } from "@/helpers/card/og-version"
 import { hreflangLinks } from "@/helpers/localized-url"
+import { isFormerLogin } from "@/helpers/renamed-login"
 
 import { DuelNotFound } from "@/features/duels/components/DuelNotFound"
 import { DuelSkeleton } from "@/features/duels/components/DuelSkeleton"
@@ -13,11 +14,20 @@ import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/vs/$left/$right")({
-  loader: ({ context, params }) =>
-    Promise.all([
+  loader: async ({ context, params }) => {
+    const [left, right] = await Promise.all([
       context.queryClient.ensureQueryData(playerQueryOptions(params.left)),
       context.queryClient.ensureQueryData(playerQueryOptions(params.right))
-    ]),
+    ])
+    if (isFormerLogin(params.left, left.login) || isFormerLogin(params.right, right.login)) {
+      throw redirect({
+        to: "/{-$lang}/vs/$left/$right",
+        params: { ...params, left: left.login, right: right.login },
+        statusCode: 301
+      })
+    }
+    return [left, right] as const
+  },
   head: ({ params, loaderData }) => {
     const title = m.meta_duel_pair({ left: params.left, right: params.right })
     const description = m.meta_duel_pair_description({ left: params.left, right: params.right })

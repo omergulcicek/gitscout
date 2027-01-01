@@ -1,3 +1,4 @@
+import type { Sql } from "postgres"
 import { z } from "zod"
 
 import type { ScoredPlayer, StoredPlayer } from "@/types/player.types"
@@ -23,14 +24,64 @@ export async function takeLookup(
   return row?.ok ?? false
 }
 
+/** What came of moving a card to its account's new username; only `renamed` writes anything. */
+const renameOutcomeSchema = z.enum(["renamed", "current", "missing", "taken"])
+
+export type RenameOutcome = z.infer<typeof renameOutcomeSchema>
+
 /**
- * Saves a new player. If the record already exists nothing changes and the existing summary returns:
- * of two simultaneous requests, the first wins.
+ * Moves an account's card, with its history, to the username in `input`, which was just fetched under that name.
+ * `keepOld` leaves the old name leading to the card; false when that name already belongs to someone else.
  */
-export async function insertPlayer(input: StoredPlayer): Promise<ScoredPlayer> {
+async function renamePlayer(
+  sql: Sql,
+  input: StoredPlayer,
+  { keepOld }: { keepOld: boolean }
+): Promise<RenameOutcome> {
+  const stored = storedPlayerSchema.parse(input)
+  const { githubId } = stored.facts
+  if (!githubId) return "missing"
+  const player = scoreStored(stored)
+  const [row] = z.array(z.object({ outcome: renameOutcomeSchema })).parse(
+    await sql`
+      select gitscout.rename_player(
+        ${githubId}::bigint, ${keyOf(stored.facts.login)}, ${sql.json(stored.facts)}::jsonb,
+        ${sql.json(player)}::jsonb, ${SCORE_VERSION}::int, ${player.ovr}::int,
+        ${stored.fetchedAt}::timestamptz, ${keepOld}::boolean
+      ) as outcome
+    `
+  )
+  return row?.outcome ?? "missing"
+}
+
+/** `renamePlayer` for the refresh job, whose role has its own connection. */
+export const renameRefreshedPlayer = (
+  input: StoredPlayer,
+  options: { keepOld: boolean }
+): Promise<RenameOutcome> => renamePlayer(getRefreshDb(), input, options)
+
+/** The username the account's card is stored under, or null when it has none. */
+export async function getLoginByGithubId(githubId: number): Promise<string | null> {
+  const sql = getDb()
+  const [row] = z
+    .array(z.object({ login: z.string() }))
+    .parse(await sql`select login from players where github_id = ${githubId}`)
+  return row?.login ?? null
+}
+
+/**
+ * Saves a new player. An account that already has a card under an older username gets that card moved instead of a
+ * second one; `keepOld` is then whether the old name should go on leading to it. If the record already exists
+ * nothing changes and the existing summary returns: of two simultaneous requests, the first wins.
+ */
+export async function insertPlayer(
+  input: StoredPlayer,
+  { keepOld = false }: { keepOld?: boolean } = {}
+): Promise<ScoredPlayer> {
   const stored = storedPlayerSchema.parse(input)
   const player = scoreStored(stored)
   const sql = getDb()
+  await renamePlayer(sql, stored, { keepOld })
   await sql`
     insert into players (login, facts, scored, score_version, ovr, fetched_at)
     values (
@@ -41,26 +92,31 @@ export async function insertPlayer(input: StoredPlayer): Promise<ScoredPlayer> {
       ${player.ovr},
       ${stored.fetchedAt}
     )
-    on conflict (login) do nothing
+    on conflict do nothing
   `
   return (await getScoredPlayer(stored.facts.login)) ?? player
 }
 
 /* ---------- Weekly refresh (only with the gitscout_refresher role) ---------- */
 
+/** A card due for a refresh, with the account it belongs to. */
+export type StalePlayer = { login: string; githubId: number | null }
+
 /**
  * Cards fetched before `before`, and verified owners' cards fetched before `verifiedBefore`, join the queue:
  * Türkiye first, then the oldest data.
  */
-export async function getStaleLogins(
+export async function getStalePlayers(
   limit: number,
   before: Date,
   verifiedBefore: Date
-): Promise<string[]> {
+): Promise<StalePlayer[]> {
   const sql = getRefreshDb()
-  const rows = z.array(z.object({ login: z.string() })).parse(
-    await sql`
-      select p.login from players p
+  const rows = z
+    .array(z.object({ login: z.string(), github_id: z.coerce.number().nullable() }))
+    .parse(
+      await sql`
+      select p.login, p.github_id from players p
       where p.fetched_at < ${before}
         or (
           p.fetched_at < ${verifiedBefore}
@@ -70,8 +126,8 @@ export async function getStaleLogins(
       order by coalesce(p.country = 'TR', false) desc, p.fetched_at asc
       limit ${limit}
     `
-  )
-  return rows.map((row) => row.login)
+    )
+  return rows.map((row) => ({ login: row.login, githubId: row.github_id }))
 }
 
 /** Cards fetched before `before`; the snapshot waits for them while the pre-snapshot refresh runs. */

@@ -379,6 +379,24 @@ export async function getCacheableProfiles(
   }
 }
 
+/**
+ * The username a card has now when `login` is one it used to have, else null. Ask only once `login` itself turned
+ * out to have no card: a name in use belongs to whoever holds it.
+ */
+export async function getRenamedLogin(login: string): Promise<string | null> {
+  if (usesSampleData) return null
+  const sql = getDb()
+  const [row] = z.array(z.object({ login: z.string() })).parse(
+    await sql`
+      select p.login
+      from player_former_logins f
+      join players p on p.github_id = f.github_id
+      where f.login = ${keyOf(login)}
+    `
+  )
+  return row?.login ?? null
+}
+
 export async function getScoredPlayer(login: string): Promise<ScoredPlayer | null> {
   return (await getProfile(login))?.player ?? null
 }

@@ -20,11 +20,12 @@ import {
 } from "@/features/og/server/og-image.server"
 import { findLeague } from "@/server/leagues.server"
 import { findListPlayers, loadSeasonReport } from "@/server/player-reads.server"
-import { getScoredPlayer } from "@/server/player-store.server"
+import { getRenamedLogin, getScoredPlayer } from "@/server/player-store.server"
 import { findTop } from "@/server/top-pages.server"
 import { server } from "@/test/server"
 
 vi.mock("@/server/player-store.server", () => ({
+  getRenamedLogin: vi.fn(async () => null),
   getScoredPlayer: vi.fn()
 }))
 
@@ -555,6 +556,19 @@ describe("previews drawn from the cached list", () => {
     expect(response.status).toBe(404)
     expect(getScoredPlayer).toHaveBeenCalledTimes(1)
     expect(getScoredPlayer).toHaveBeenCalledWith("ghost")
+  })
+
+  it("sends a shared image under a given-up username to the current one", async () => {
+    listWith()
+    vi.mocked(getRenamedLogin).mockResolvedValueOnce("after")
+    vi.mocked(getScoredPlayer)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(makeScoredPlayer("After", listedAt))
+
+    const response = await playerOgResponse("before", new URL("https://gitscout.io/og/before"))
+
+    expect(response.status).toBe(308)
+    expect(response.headers.get("location")).toContain("/og/After")
   })
 
   it("reads only the duel side missing from the list", async () => {

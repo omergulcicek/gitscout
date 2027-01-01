@@ -27,7 +27,7 @@ import {
   cachedSnapshotRatings
 } from "@/server/list-cache.server"
 import { loadSeasonReport } from "@/server/player-reads.server"
-import { cachedProfile } from "@/server/profile-cache.server"
+import { cachedProfileByAnyLogin } from "@/server/profile-cache.server"
 
 /** How many of the recap's people to learn from a profile shows: one row of cards. */
 const PROFILE_MENTORS = 2
@@ -49,7 +49,7 @@ export const getPlayer = createServerFn({ method: "GET" })
     const username = usernameSchema.safeParse(data.username)
     if (!username.success) throw notFound()
     const list = await cachedList()
-    const profile = await cachedProfile(username.data, list)
+    const profile = await cachedProfileByAnyLogin(username.data, list)
     if (!profile) throw notFound()
     const { player, dreamTeam, seasons } = profile
     // Read after the list and profile: queries share one connection.
@@ -64,7 +64,7 @@ export const getPlayer = createServerFn({ method: "GET" })
     const leagueTitles = await leagueTitlesOf(player.login)
     const pool = benchmarkPool(player, all)
     // Kept and purged with the profile page itself: a refresh or an owner's edit takes both out by tag.
-    const policy = pageCachePolicy(`/u/${username.data}`)
+    const policy = pageCachePolicy(`/u/${player.login}`)
     if (policy) cacheServerFnAnswer(policy)
     return {
       ...player,
